@@ -11,18 +11,10 @@ import { prisma } from '../src/shared/db';
 const API = process.env.API_URL ?? 'https://api.wormgod.site';
 const PLAYER_ID = '4177aad9-c6d8-44d8-a19c-1f490795849d';
 const SCENES = join(import.meta.dir, '..', 'static', 'images', 'scenes');
-const TEMP = join(
-  process.env.LOCALAPPDATA ?? '',
-  'Temp',
-  'cursor',
-  'screenshots'
-);
+const TEMP =
+  process.env.SCREENSHOTS_DIR ?? join(import.meta.dir, '..', '..', '.tmp', 'screenshots');
 
-const FILES = [
-  'presets-create.png',
-  'presets-view.png',
-  'presets-pick.png',
-] as const;
+const FILES = ['presets-create.png', 'presets-view.png', 'presets-pick.png'] as const;
 
 async function uploadExactName(fileName: (typeof FILES)[number]): Promise<string> {
   const bytes = await Bun.file(join(SCENES, fileName)).arrayBuffer();
@@ -63,7 +55,10 @@ async function main() {
   });
 
   let body = seed.body
-    .replaceAll(/\/static\/images\/scenes\/[^)\s]*presets-create\.png/g, urls['presets-create.png']!)
+    .replaceAll(
+      /\/static\/images\/scenes\/[^)\s]*presets-create\.png/g,
+      urls['presets-create.png']!
+    )
     .replaceAll(/\/static\/images\/scenes\/[^)\s]*presets-view\.png/g, urls['presets-view.png']!)
     .replaceAll(/\/static\/images\/scenes\/[^)\s]*presets-pick\.png/g, urls['presets-pick.png']!);
 
