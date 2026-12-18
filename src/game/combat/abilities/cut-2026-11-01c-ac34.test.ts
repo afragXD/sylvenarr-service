@@ -44,7 +44,7 @@ describe('CUT-2026-11-01c AC-3', () => {
     expect(seed('Mermaid').initiative).toBe(30); // CUT-2026-11-09 AC-2
     expect(seed('DemonLord').initiative).toBe(35); // CUT-2026-11-09 AC-5
     expect(seed('Herbalist').armor).toBe(10); // CUT-2026-11-09 AC-9
-    expect(seed('Titan').damage).toBe(36);
+    expect(seed('Titan').damage).toBe(43); // CUT-2026-12-18 (было 36)
     expect(seed('DemonLord').accuracy).toBe(95);
   });
 

@@ -53,8 +53,9 @@ const LEGACY_STATS_DICT: Record<
   },
   Inquisitor: {
     displayName: 'Инквизитор',
-    health: 220,
-    damage: 30,
+    // CUT-2026-12-18: ОЗ 220→205, урон 30→26.
+    health: 205,
+    damage: 26,
     armor: 5,
     initiative: 40,
     dodge: 0,
@@ -152,15 +153,16 @@ const LEGACY_STATS_DICT: Record<
   },
   Witch: {
     displayName: 'Ведьмочка',
-    health: 205,
-    damage: 34,
+    // CUT-2026-12-18: ОЗ 205→185, урон 34→28, сила 28→24.
+    health: 185,
+    damage: 28,
     armor: 0,
     initiative: 46,
     dodge: 5,
     luck: 8,
     morale: 0,
     mana: 12,
-    power: 28,
+    power: 24,
     gold: 400,
     accuracy: 95,
   },
@@ -321,7 +323,8 @@ const LEGACY_STATS_DICT: Record<
   },
   Pyro: {
     displayName: 'Гном-пироман',
-    health: 220,
+    // CUT-2026-12-18: ОЗ 220→230, сила 18→23.
+    health: 230,
     damage: 5,
     armor: 10,
     initiative: 41,
@@ -329,13 +332,14 @@ const LEGACY_STATS_DICT: Record<
     luck: 12,
     morale: 0,
     mana: 2,
-    power: 18,
+    power: 23,
     gold: 350,
     accuracy: 88,
   },
   EvilTree: {
     displayName: 'Злое дерево',
-    health: 200,
+    // CUT-2026-12-18: ОЗ 200→185, сила 30→25.
+    health: 185,
     damage: 0,
     armor: 10,
     initiative: 40,
@@ -343,7 +347,7 @@ const LEGACY_STATS_DICT: Record<
     luck: 0,
     morale: 0,
     mana: 8,
-    power: 30,
+    power: 25,
     gold: 320,
     accuracy: 92,
   },
@@ -476,18 +480,18 @@ const LEGACY_STATS_DICT: Record<
   },
   Titan: {
     displayName: 'Титан',
-    // CUT-2026-11-05 AC-3: урон 36.
-    health: 310,
-    damage: 36,
+    // CUT-2026-12-18: ОЗ 310→375, урон 36→43, точность 85→95, сила 22→28.
+    health: 375,
+    damage: 43,
     armor: 25,
     initiative: 47,
     dodge: 0,
     luck: 0,
     morale: 0,
     mana: 6,
-    power: 22,
+    power: 28,
     gold: 520,
-    accuracy: 85,
+    accuracy: 95,
   },
   Incub: {
     displayName: 'Инкуб',

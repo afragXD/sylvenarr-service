@@ -26,16 +26,16 @@
   ],
   "lifeThreadMults": {
     "melee": {
-      "withThread": 60,
+      "withThread": 63,
       "without": 42
     },
     "ranged": {
-      "withThread": 60,
-      "without": 41
+      "withThread": 62,
+      "without": 40
     },
     "magic": {
-      "withThread": 44,
-      "without": 32
+      "withThread": 48,
+      "without": 31
     }
   }
 }
