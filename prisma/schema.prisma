@@ -43,6 +43,61 @@ enum MatchPickSource {
   preset
 }
 
+enum TournamentVisibility {
+  open
+  closed
+}
+
+enum TournamentFormat {
+  single_elimination
+}
+
+enum TournamentStatus {
+  draft
+  registration
+  running
+  finished
+  cancelled
+}
+
+enum TournamentSeedingMode {
+  pts_desc
+  random
+  manual
+}
+
+enum TournamentParticipantStatus {
+  registered
+  eliminated
+  withdrawn
+  disqualified
+}
+
+enum TournamentInviteStatus {
+  pending
+  accepted
+  declined
+  revoked
+}
+
+enum TournamentMatchStatus {
+  pending
+  scheduled
+  ready_check
+  in_progress
+  finished
+  bye
+  cancelled
+}
+
+enum TournamentGameOutcome {
+  player1_win
+  player2_win
+  draw
+  walkover_p1
+  walkover_p2
+}
+
 /// Класс героя из каталога (статы из legacy stats_dict).
 model HeroClass {
   code         String   @id
@@ -127,6 +182,15 @@ model Player {
   pickStats      HeroPickStat[]
   news           News[]
   squadPresets   SquadPreset[]
+
+  createdTournaments      Tournament[]            @relation("TournamentCreator")
+  wonTournaments          Tournament[]            @relation("TournamentWinner")
+  tournamentEntries       TournamentParticipant[]
+  receivedTournamentInvs  TournamentInvite[]      @relation("TournamentInviteRecipient")
+  sentTournamentInvs      TournamentInvite[]      @relation("TournamentInviteSender")
+  tournamentMatchesAsP1   TournamentMatch[]       @relation("TournamentMatchPlayer1")
+  tournamentMatchesAsP2   TournamentMatch[]       @relation("TournamentMatchPlayer2")
+  tournamentMatchesWon    TournamentMatch[]       @relation("TournamentMatchWinner")
 }
 
 /// Новость хроники разработки.
@@ -183,9 +247,10 @@ model Match {
   createdAt          DateTime    @default(now())
   updatedAt          DateTime    @updatedAt
 
-  host  Player  @relation("MatchHost", fields: [hostId], references: [id])
-  guest Player? @relation("MatchGuest", fields: [guestId], references: [id])
-  picks MatchPick[]
+  host           Player               @relation("MatchHost", fields: [hostId], references: [id])
+  guest          Player?              @relation("MatchGuest", fields: [guestId], references: [id])
+  picks          MatchPick[]
+  tournamentGame TournamentMatchGame?
 
   @@index([status])
   @@index([hostId])
@@ -278,4 +343,160 @@ model RatingEntry {
 
   @@index([playerId])
   @@index([matchId])
+}
+
+/// Официальный турнир.
+model Tournament {
+  id                   String                @id @default(uuid()) @db.Uuid
+  slug                 String                @unique
+  title                String
+  description          String                @default("")
+  coverUrl             String?
+  visibility           TournamentVisibility  @default(open)
+  format               TournamentFormat      @default(single_elimination)
+  status               TournamentStatus      @default(draft)
+  seedingMode          TournamentSeedingMode @default(pts_desc)
+  maxParticipants      Int                   @default(16)
+  bestOf               Int                   @default(1)
+  finalBestOf          Int                   @default(3)
+  hasThirdPlaceMatch   Boolean               @default(false)
+  inviteCode           String?               @unique
+  minPts               Int?
+  maxPts               Int?
+  registrationStartsAt DateTime?
+  registrationEndsAt   DateTime?
+  startsAt             DateTime
+  endsAt               DateTime?
+  checkInWindowMinutes Int                   @default(15)
+  /// Снимок MatchRules для боёв турнира (включая presetsAllowed, allowDrawOffer, spectatorsAllowed, bannedHeroCodes).
+  rules                Json
+  createdById          String                @db.Uuid
+  winnerPlayerId       String?               @db.Uuid
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+
+  createdBy    Player                  @relation("TournamentCreator", fields: [createdById], references: [id])
+  winner       Player?                 @relation("TournamentWinner", fields: [winnerPlayerId], references: [id], onDelete: SetNull)
+  participants TournamentParticipant[]
+  invites      TournamentInvite[]
+  rounds       TournamentRound[]
+  matches      TournamentMatch[]
+
+  @@index([status, startsAt])
+  @@index([visibility, status])
+}
+
+/// Участник турнира.
+model TournamentParticipant {
+  id             String                      @id @default(uuid()) @db.Uuid
+  tournamentId   String                      @db.Uuid
+  playerId       String                      @db.Uuid
+  seed           Int?
+  status         TournamentParticipantStatus @default(registered)
+  finalPlacement Int?
+  registeredAt   DateTime                    @default(now())
+
+  tournament Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  player     Player     @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@unique([tournamentId, playerId])
+  @@index([tournamentId, seed])
+  @@index([playerId])
+}
+
+/// Персональное приглашение игрока в закрытый турнир.
+model TournamentInvite {
+  id           String                 @id @default(uuid()) @db.Uuid
+  tournamentId String                 @db.Uuid
+  playerId     String                 @db.Uuid
+  invitedById  String                 @db.Uuid
+  status       TournamentInviteStatus @default(pending)
+  message      String?
+  respondedAt  DateTime?
+  createdAt    DateTime               @default(now())
+
+  tournament Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  player     Player     @relation("TournamentInviteRecipient", fields: [playerId], references: [id], onDelete: Cascade)
+  invitedBy  Player     @relation("TournamentInviteSender", fields: [invitedById], references: [id])
+
+  @@unique([tournamentId, playerId])
+  @@index([playerId, status])
+}
+
+/// Раунд турнирной сетки и его базовое расписание.
+model TournamentRound {
+  id           String    @id @default(uuid()) @db.Uuid
+  tournamentId String    @db.Uuid
+  roundNumber  Int
+  name         String
+  isThirdPlace Boolean   @default(false)
+  bestOf       Int       @default(1)
+  scheduledAt  DateTime?
+
+  tournament Tournament        @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  matches    TournamentMatch[]
+
+  @@unique([tournamentId, roundNumber])
+}
+
+/// Пара (серия Bo1/Bo3/Bo5) в турнирной сетке.
+model TournamentMatch {
+  id                 String                @id @default(uuid()) @db.Uuid
+  tournamentId       String                @db.Uuid
+  roundId            String                @db.Uuid
+  roundNumber        Int
+  slotIndex          Int
+  isThirdPlace       Boolean               @default(false)
+  status             TournamentMatchStatus @default(pending)
+  player1Id          String?               @db.Uuid
+  player2Id          String?               @db.Uuid
+  player1Score       Int                   @default(0)
+  player2Score       Int                   @default(0)
+  winnerId           String?               @db.Uuid
+  player1ReadyAt     DateTime?
+  player2ReadyAt     DateTime?
+  scheduledAt        DateTime?
+  bestOf             Int                   @default(1)
+  nextMatchId        String?               @db.Uuid
+  nextMatchSlot      Int?
+  loserNextMatchId   String?               @db.Uuid
+  loserNextMatchSlot Int?
+  walkoverNote       String?
+  startedAt          DateTime?
+  finishedAt         DateTime?
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+
+  tournament     Tournament            @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  round          TournamentRound       @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  player1        Player?               @relation("TournamentMatchPlayer1", fields: [player1Id], references: [id], onDelete: SetNull)
+  player2        Player?               @relation("TournamentMatchPlayer2", fields: [player2Id], references: [id], onDelete: SetNull)
+  winner         Player?               @relation("TournamentMatchWinner", fields: [winnerId], references: [id], onDelete: SetNull)
+  nextMatch      TournamentMatch?      @relation("BracketNextMatch", fields: [nextMatchId], references: [id], onDelete: SetNull)
+  prevMatches    TournamentMatch[]     @relation("BracketNextMatch")
+  loserNextMatch TournamentMatch?      @relation("BracketLoserNextMatch", fields: [loserNextMatchId], references: [id], onDelete: SetNull)
+  prevLoserFrom  TournamentMatch[]     @relation("BracketLoserNextMatch")
+  games          TournamentMatchGame[]
+
+  @@unique([tournamentId, roundNumber, slotIndex])
+  @@index([tournamentId])
+  @@index([player1Id])
+  @@index([player2Id])
+}
+
+/// Отдельная партия (Match) в рамках турнирной серии.
+model TournamentMatchGame {
+  id                String                 @id @default(uuid()) @db.Uuid
+  tournamentMatchId String                 @db.Uuid
+  gameNumber        Int
+  matchId           String?                @unique @db.Uuid
+  winnerPlayerId    String?                @db.Uuid
+  outcome           TournamentGameOutcome?
+  createdAt         DateTime               @default(now())
+  finishedAt        DateTime?
+
+  tournamentMatch TournamentMatch @relation(fields: [tournamentMatchId], references: [id], onDelete: Cascade)
+  match           Match?          @relation(fields: [matchId], references: [id], onDelete: SetNull)
+
+  @@unique([tournamentMatchId, gameNumber])
 }

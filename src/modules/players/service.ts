@@ -158,4 +158,34 @@ export abstract class PlayersService {
     }
     return { ok: true, player };
   }
+
+  /**
+   * Поиск игроков по displayName (для приглашений в закрытые турниры).
+   */
+  static async searchByDisplayName(
+    rawQuery: string,
+    limit = 15
+  ): Promise<PlayersModel.playerSearchItem[]> {
+    const query = rawQuery.trim();
+    const capped = Math.min(Math.max(1, limit), 30);
+    const rows = await prisma.player.findMany({
+      where: query
+        ? {
+            displayName: {
+              contains: query,
+              mode: 'insensitive',
+            },
+          }
+        : undefined,
+      orderBy: [{ pts: 'desc' }, { displayName: 'asc' }],
+      take: capped,
+      select: {
+        id: true,
+        displayName: true,
+        avatarUrl: true,
+        pts: true,
+      },
+    });
+    return rows;
+  }
 }

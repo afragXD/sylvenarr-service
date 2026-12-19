@@ -7,11 +7,17 @@ export {
   forceSurrender,
   meleeTargets,
   toBattleSummary,
+  toSpectatorBattleSummary,
 } from './engine';
 export {
   type BattleEndedMeta,
   type BattleHubPayload,
+  type BattleSubscriberRole,
+  getSpectatorCount,
+  getSpectatorCounts,
+  MAX_SPECTATORS_PER_MATCH,
   publishBattle,
+  publishDraftUpdated,
   subscribeBattle,
 } from './hub';
 export {

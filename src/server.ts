@@ -14,6 +14,8 @@ import { newsController } from './modules/news';
 import { playersController } from './modules/players';
 import { presetsController } from './modules/presets';
 import { ratingController } from './modules/rating';
+import { tournamentsController } from './modules/tournaments';
+import { tournamentsWsController } from './modules/tournaments/ws';
 import { isDev } from './utils/isDev';
 
 export const app = new Elysia({
@@ -58,4 +60,6 @@ export const app = new Elysia({
   .use(ratingController)
   .use(newsController)
   .use(presetsController)
-  .use(creatorMatchesController);
+  .use(creatorMatchesController)
+  .use(tournamentsController)
+  .use(tournamentsWsController);

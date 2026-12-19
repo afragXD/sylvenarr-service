@@ -61,6 +61,10 @@ export namespace MatchesModel {
     goldBonus: t.Number(),
     heroDupes: t.Union([t.Literal('allow'), t.Literal('uniqueTeam'), t.Literal('uniqueMatch')]),
     rated: t.Boolean(),
+    presetsAllowed: t.Boolean(),
+    allowDrawOffer: t.Boolean(),
+    spectatorsAllowed: t.Boolean(),
+    bannedHeroCodes: t.Array(t.String()),
   });
   export type matchRules = typeof matchRules.static;
 
@@ -110,6 +114,13 @@ export namespace MatchesModel {
     accuracy: t.Number(),
     power: t.Number(),
     critBank: t.Number(),
+    dodgeBank: t.Optional(t.Number()),
+    armorPenetration: t.Optional(t.Number()),
+    healRate: t.Optional(t.Number()),
+    cumRage: t.Optional(t.Number()),
+    gun: t.Optional(t.Number()),
+    darts: t.Optional(t.Number()),
+    authority: t.Optional(t.Number()),
     ultaCharges: t.Number(),
     lvl: t.Number(),
     morale: t.Number(),
@@ -177,6 +188,7 @@ export namespace MatchesModel {
     previewAccuracyPenalty: t.Optional(t.Number()),
     previewHealMin: t.Optional(t.Number()),
     previewHealMax: t.Optional(t.Number()),
+    hint: t.Optional(t.Nullable(t.String())),
   });
   export type abilityInfo = typeof abilityInfo.static;
 
@@ -298,6 +310,18 @@ export namespace MatchesModel {
   });
   export type matchMyRating = typeof matchMyRating.static;
 
+  /** Контекст турнирного матча (null для обычных боёв). */
+  export const matchTournamentContext = t.Object({
+    tournamentId: t.String(),
+    tournamentSlug: t.String(),
+    tournamentTitle: t.String(),
+    tournamentMatchId: t.String(),
+    roundName: t.String(),
+    gameNumber: t.Number(),
+    bestOf: t.Number(),
+  });
+  export type matchTournamentContext = typeof matchTournamentContext.static;
+
   export const match = t.Object({
     id: t.String(),
     status: matchStatus,
@@ -311,11 +335,37 @@ export namespace MatchesModel {
     durationSeconds: t.Nullable(t.Number()),
     /** Рейтинг текущего игрока по матчу; null = «матч без рейтинга». */
     myRating: t.Nullable(matchMyRating),
+    /** Текущее число зрителей в комнате. */
+    spectatorCount: t.Optional(t.Number()),
+    /** Роль просматривающего: участник или зритель. */
+    viewerRole: t.Optional(t.Union([t.Literal('participant'), t.Literal('spectator')])),
+    /** Привязка к турниру (если это турнирная партия). */
+    tournamentContext: t.Optional(t.Nullable(matchTournamentContext)),
     rules: matchRules,
     draft: draftState,
     battle: t.Nullable(battleState),
   });
   export type match = typeof match.static;
+
+  export const liveMatchItem = t.Object({
+    id: t.String(),
+    status: t.Union([t.Literal('drafting'), t.Literal('fighting')]),
+    host: playerBrief,
+    guest: t.Nullable(playerBrief),
+    stage: t.Nullable(t.Number()),
+    spectatorCount: t.Number(),
+    rules: matchRules,
+    fightingStartedAt: t.Nullable(t.String()),
+    createdAt: t.String(),
+    tournamentContext: t.Nullable(matchTournamentContext),
+  });
+  export type liveMatchItem = typeof liveMatchItem.static;
+
+  export const liveMatchesQuery = t.Object({
+    onlyTournament: t.Optional(t.String()),
+    limit: t.Optional(t.String()),
+  });
+  export type liveMatchesQuery = typeof liveMatchesQuery.static;
 
   export const joinBody = t.Object({
     inviteCode: t.String({ minLength: 4, maxLength: 16 }),

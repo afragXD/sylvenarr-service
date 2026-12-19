@@ -392,6 +392,193 @@ export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
 }
 
+export type EnumTournamentVisibilityFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentVisibility | Prisma.EnumTournamentVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentVisibility[] | Prisma.ListEnumTournamentVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentVisibility[] | Prisma.ListEnumTournamentVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentVisibilityFilter<$PrismaModel> | $Enums.TournamentVisibility
+}
+
+export type EnumTournamentFormatFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentFormat | Prisma.EnumTournamentFormatFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentFormat[] | Prisma.ListEnumTournamentFormatFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentFormat[] | Prisma.ListEnumTournamentFormatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentFormatFilter<$PrismaModel> | $Enums.TournamentFormat
+}
+
+export type EnumTournamentStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentStatus | Prisma.EnumTournamentStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentStatus[] | Prisma.ListEnumTournamentStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentStatus[] | Prisma.ListEnumTournamentStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentStatusFilter<$PrismaModel> | $Enums.TournamentStatus
+}
+
+export type EnumTournamentSeedingModeFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentSeedingMode | Prisma.EnumTournamentSeedingModeFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentSeedingMode[] | Prisma.ListEnumTournamentSeedingModeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentSeedingMode[] | Prisma.ListEnumTournamentSeedingModeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentSeedingModeFilter<$PrismaModel> | $Enums.TournamentSeedingMode
+}
+
+export type JsonFilter<$PrismaModel = never> =
+| Prisma.PatchUndefined<
+    Prisma.Either<Required<JsonFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonFilterBase<$PrismaModel>>, 'path'>>,
+    Required<JsonFilterBase<$PrismaModel>>
+  >
+| Prisma.OptionalFlat<Omit<Required<JsonFilterBase<$PrismaModel>>, 'path'>>
+
+export type JsonFilterBase<$PrismaModel = never> = {
+  equals?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
+  path?: string[]
+  mode?: Prisma.QueryMode | Prisma.EnumQueryModeFieldRefInput<$PrismaModel>
+  string_contains?: string | Prisma.StringFieldRefInput<$PrismaModel>
+  string_starts_with?: string | Prisma.StringFieldRefInput<$PrismaModel>
+  string_ends_with?: string | Prisma.StringFieldRefInput<$PrismaModel>
+  array_starts_with?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | null
+  array_ends_with?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | null
+  array_contains?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | null
+  lt?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
+  lte?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
+  gt?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
+  gte?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
+  not?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
+}
+
+export type EnumTournamentVisibilityWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentVisibility | Prisma.EnumTournamentVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentVisibility[] | Prisma.ListEnumTournamentVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentVisibility[] | Prisma.ListEnumTournamentVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentVisibilityWithAggregatesFilter<$PrismaModel> | $Enums.TournamentVisibility
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTournamentVisibilityFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTournamentVisibilityFilter<$PrismaModel>
+}
+
+export type EnumTournamentFormatWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentFormat | Prisma.EnumTournamentFormatFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentFormat[] | Prisma.ListEnumTournamentFormatFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentFormat[] | Prisma.ListEnumTournamentFormatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentFormatWithAggregatesFilter<$PrismaModel> | $Enums.TournamentFormat
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTournamentFormatFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTournamentFormatFilter<$PrismaModel>
+}
+
+export type EnumTournamentStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentStatus | Prisma.EnumTournamentStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentStatus[] | Prisma.ListEnumTournamentStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentStatus[] | Prisma.ListEnumTournamentStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentStatusWithAggregatesFilter<$PrismaModel> | $Enums.TournamentStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTournamentStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTournamentStatusFilter<$PrismaModel>
+}
+
+export type EnumTournamentSeedingModeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentSeedingMode | Prisma.EnumTournamentSeedingModeFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentSeedingMode[] | Prisma.ListEnumTournamentSeedingModeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentSeedingMode[] | Prisma.ListEnumTournamentSeedingModeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentSeedingModeWithAggregatesFilter<$PrismaModel> | $Enums.TournamentSeedingMode
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTournamentSeedingModeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTournamentSeedingModeFilter<$PrismaModel>
+}
+
+export type JsonWithAggregatesFilter<$PrismaModel = never> =
+| Prisma.PatchUndefined<
+    Prisma.Either<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+    Required<JsonWithAggregatesFilterBase<$PrismaModel>>
+  >
+| Prisma.OptionalFlat<Omit<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+export type JsonWithAggregatesFilterBase<$PrismaModel = never> = {
+  equals?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
+  path?: string[]
+  mode?: Prisma.QueryMode | Prisma.EnumQueryModeFieldRefInput<$PrismaModel>
+  string_contains?: string | Prisma.StringFieldRefInput<$PrismaModel>
+  string_starts_with?: string | Prisma.StringFieldRefInput<$PrismaModel>
+  string_ends_with?: string | Prisma.StringFieldRefInput<$PrismaModel>
+  array_starts_with?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | null
+  array_ends_with?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | null
+  array_contains?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | null
+  lt?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
+  lte?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
+  gt?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
+  gte?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
+  not?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedJsonFilter<$PrismaModel>
+  _max?: Prisma.NestedJsonFilter<$PrismaModel>
+}
+
+export type EnumTournamentParticipantStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentParticipantStatus | Prisma.EnumTournamentParticipantStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentParticipantStatus[] | Prisma.ListEnumTournamentParticipantStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentParticipantStatus[] | Prisma.ListEnumTournamentParticipantStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentParticipantStatusFilter<$PrismaModel> | $Enums.TournamentParticipantStatus
+}
+
+export type EnumTournamentParticipantStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentParticipantStatus | Prisma.EnumTournamentParticipantStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentParticipantStatus[] | Prisma.ListEnumTournamentParticipantStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentParticipantStatus[] | Prisma.ListEnumTournamentParticipantStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentParticipantStatusWithAggregatesFilter<$PrismaModel> | $Enums.TournamentParticipantStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTournamentParticipantStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTournamentParticipantStatusFilter<$PrismaModel>
+}
+
+export type EnumTournamentInviteStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentInviteStatus | Prisma.EnumTournamentInviteStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentInviteStatus[] | Prisma.ListEnumTournamentInviteStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentInviteStatus[] | Prisma.ListEnumTournamentInviteStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentInviteStatusFilter<$PrismaModel> | $Enums.TournamentInviteStatus
+}
+
+export type EnumTournamentInviteStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentInviteStatus | Prisma.EnumTournamentInviteStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentInviteStatus[] | Prisma.ListEnumTournamentInviteStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentInviteStatus[] | Prisma.ListEnumTournamentInviteStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentInviteStatusWithAggregatesFilter<$PrismaModel> | $Enums.TournamentInviteStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTournamentInviteStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTournamentInviteStatusFilter<$PrismaModel>
+}
+
+export type EnumTournamentMatchStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentMatchStatus | Prisma.EnumTournamentMatchStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentMatchStatus[] | Prisma.ListEnumTournamentMatchStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentMatchStatus[] | Prisma.ListEnumTournamentMatchStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentMatchStatusFilter<$PrismaModel> | $Enums.TournamentMatchStatus
+}
+
+export type EnumTournamentMatchStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentMatchStatus | Prisma.EnumTournamentMatchStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentMatchStatus[] | Prisma.ListEnumTournamentMatchStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentMatchStatus[] | Prisma.ListEnumTournamentMatchStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentMatchStatusWithAggregatesFilter<$PrismaModel> | $Enums.TournamentMatchStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTournamentMatchStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTournamentMatchStatusFilter<$PrismaModel>
+}
+
+export type EnumTournamentGameOutcomeNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentGameOutcome | Prisma.EnumTournamentGameOutcomeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.TournamentGameOutcome[] | Prisma.ListEnumTournamentGameOutcomeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.TournamentGameOutcome[] | Prisma.ListEnumTournamentGameOutcomeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumTournamentGameOutcomeNullableFilter<$PrismaModel> | $Enums.TournamentGameOutcome | null
+}
+
+export type EnumTournamentGameOutcomeNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentGameOutcome | Prisma.EnumTournamentGameOutcomeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.TournamentGameOutcome[] | Prisma.ListEnumTournamentGameOutcomeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.TournamentGameOutcome[] | Prisma.ListEnumTournamentGameOutcomeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumTournamentGameOutcomeNullableWithAggregatesFilter<$PrismaModel> | $Enums.TournamentGameOutcome | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTournamentGameOutcomeNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTournamentGameOutcomeNullableFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -750,6 +937,166 @@ export type NestedFloatNullableFilter<$PrismaModel = never> = {
   gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   not?: Prisma.NestedFloatNullableFilter<$PrismaModel> | number | null
+}
+
+export type NestedEnumTournamentVisibilityFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentVisibility | Prisma.EnumTournamentVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentVisibility[] | Prisma.ListEnumTournamentVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentVisibility[] | Prisma.ListEnumTournamentVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentVisibilityFilter<$PrismaModel> | $Enums.TournamentVisibility
+}
+
+export type NestedEnumTournamentFormatFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentFormat | Prisma.EnumTournamentFormatFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentFormat[] | Prisma.ListEnumTournamentFormatFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentFormat[] | Prisma.ListEnumTournamentFormatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentFormatFilter<$PrismaModel> | $Enums.TournamentFormat
+}
+
+export type NestedEnumTournamentStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentStatus | Prisma.EnumTournamentStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentStatus[] | Prisma.ListEnumTournamentStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentStatus[] | Prisma.ListEnumTournamentStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentStatusFilter<$PrismaModel> | $Enums.TournamentStatus
+}
+
+export type NestedEnumTournamentSeedingModeFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentSeedingMode | Prisma.EnumTournamentSeedingModeFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentSeedingMode[] | Prisma.ListEnumTournamentSeedingModeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentSeedingMode[] | Prisma.ListEnumTournamentSeedingModeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentSeedingModeFilter<$PrismaModel> | $Enums.TournamentSeedingMode
+}
+
+export type NestedEnumTournamentVisibilityWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentVisibility | Prisma.EnumTournamentVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentVisibility[] | Prisma.ListEnumTournamentVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentVisibility[] | Prisma.ListEnumTournamentVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentVisibilityWithAggregatesFilter<$PrismaModel> | $Enums.TournamentVisibility
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTournamentVisibilityFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTournamentVisibilityFilter<$PrismaModel>
+}
+
+export type NestedEnumTournamentFormatWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentFormat | Prisma.EnumTournamentFormatFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentFormat[] | Prisma.ListEnumTournamentFormatFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentFormat[] | Prisma.ListEnumTournamentFormatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentFormatWithAggregatesFilter<$PrismaModel> | $Enums.TournamentFormat
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTournamentFormatFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTournamentFormatFilter<$PrismaModel>
+}
+
+export type NestedEnumTournamentStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentStatus | Prisma.EnumTournamentStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentStatus[] | Prisma.ListEnumTournamentStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentStatus[] | Prisma.ListEnumTournamentStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentStatusWithAggregatesFilter<$PrismaModel> | $Enums.TournamentStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTournamentStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTournamentStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumTournamentSeedingModeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentSeedingMode | Prisma.EnumTournamentSeedingModeFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentSeedingMode[] | Prisma.ListEnumTournamentSeedingModeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentSeedingMode[] | Prisma.ListEnumTournamentSeedingModeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentSeedingModeWithAggregatesFilter<$PrismaModel> | $Enums.TournamentSeedingMode
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTournamentSeedingModeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTournamentSeedingModeFilter<$PrismaModel>
+}
+
+export type NestedJsonFilter<$PrismaModel = never> =
+| Prisma.PatchUndefined<
+    Prisma.Either<Required<NestedJsonFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>,
+    Required<NestedJsonFilterBase<$PrismaModel>>
+  >
+| Prisma.OptionalFlat<Omit<Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>
+
+export type NestedJsonFilterBase<$PrismaModel = never> = {
+  equals?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
+  path?: string[]
+  mode?: Prisma.QueryMode | Prisma.EnumQueryModeFieldRefInput<$PrismaModel>
+  string_contains?: string | Prisma.StringFieldRefInput<$PrismaModel>
+  string_starts_with?: string | Prisma.StringFieldRefInput<$PrismaModel>
+  string_ends_with?: string | Prisma.StringFieldRefInput<$PrismaModel>
+  array_starts_with?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | null
+  array_ends_with?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | null
+  array_contains?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | null
+  lt?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
+  lte?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
+  gt?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
+  gte?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
+  not?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
+}
+
+export type NestedEnumTournamentParticipantStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentParticipantStatus | Prisma.EnumTournamentParticipantStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentParticipantStatus[] | Prisma.ListEnumTournamentParticipantStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentParticipantStatus[] | Prisma.ListEnumTournamentParticipantStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentParticipantStatusFilter<$PrismaModel> | $Enums.TournamentParticipantStatus
+}
+
+export type NestedEnumTournamentParticipantStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentParticipantStatus | Prisma.EnumTournamentParticipantStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentParticipantStatus[] | Prisma.ListEnumTournamentParticipantStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentParticipantStatus[] | Prisma.ListEnumTournamentParticipantStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentParticipantStatusWithAggregatesFilter<$PrismaModel> | $Enums.TournamentParticipantStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTournamentParticipantStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTournamentParticipantStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumTournamentInviteStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentInviteStatus | Prisma.EnumTournamentInviteStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentInviteStatus[] | Prisma.ListEnumTournamentInviteStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentInviteStatus[] | Prisma.ListEnumTournamentInviteStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentInviteStatusFilter<$PrismaModel> | $Enums.TournamentInviteStatus
+}
+
+export type NestedEnumTournamentInviteStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentInviteStatus | Prisma.EnumTournamentInviteStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentInviteStatus[] | Prisma.ListEnumTournamentInviteStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentInviteStatus[] | Prisma.ListEnumTournamentInviteStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentInviteStatusWithAggregatesFilter<$PrismaModel> | $Enums.TournamentInviteStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTournamentInviteStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTournamentInviteStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumTournamentMatchStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentMatchStatus | Prisma.EnumTournamentMatchStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentMatchStatus[] | Prisma.ListEnumTournamentMatchStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentMatchStatus[] | Prisma.ListEnumTournamentMatchStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentMatchStatusFilter<$PrismaModel> | $Enums.TournamentMatchStatus
+}
+
+export type NestedEnumTournamentMatchStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentMatchStatus | Prisma.EnumTournamentMatchStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TournamentMatchStatus[] | Prisma.ListEnumTournamentMatchStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TournamentMatchStatus[] | Prisma.ListEnumTournamentMatchStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTournamentMatchStatusWithAggregatesFilter<$PrismaModel> | $Enums.TournamentMatchStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTournamentMatchStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTournamentMatchStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumTournamentGameOutcomeNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentGameOutcome | Prisma.EnumTournamentGameOutcomeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.TournamentGameOutcome[] | Prisma.ListEnumTournamentGameOutcomeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.TournamentGameOutcome[] | Prisma.ListEnumTournamentGameOutcomeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumTournamentGameOutcomeNullableFilter<$PrismaModel> | $Enums.TournamentGameOutcome | null
+}
+
+export type NestedEnumTournamentGameOutcomeNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TournamentGameOutcome | Prisma.EnumTournamentGameOutcomeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.TournamentGameOutcome[] | Prisma.ListEnumTournamentGameOutcomeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.TournamentGameOutcome[] | Prisma.ListEnumTournamentGameOutcomeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumTournamentGameOutcomeNullableWithAggregatesFilter<$PrismaModel> | $Enums.TournamentGameOutcome | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTournamentGameOutcomeNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTournamentGameOutcomeNullableFilter<$PrismaModel>
 }
 
 

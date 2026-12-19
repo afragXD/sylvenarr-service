@@ -6,12 +6,14 @@ export type DraftLimits = {
   readonly initialTeamSize: number;
   readonly maxRowSize: number;
   readonly heroDupes: HeroDupesMode;
+  readonly bannedHeroCodes?: readonly string[];
 };
 
 const DEFAULT_LIMITS: DraftLimits = {
   initialTeamSize: INITIAL_TEAM_SIZE,
   maxRowSize: MAX_ROW_SIZE,
   heroDupes: 'allow',
+  bannedHeroCodes: [],
 };
 
 function limitsOrDefault(limits?: DraftLimits): DraftLimits {
@@ -90,9 +92,12 @@ export function validatePick(input: {
   readonly row: number;
   readonly limits?: DraftLimits;
 }): PickValidation {
-  const { initialTeamSize, maxRowSize, heroDupes } = limitsOrDefault(input.limits);
+  const { initialTeamSize, maxRowSize, heroDupes, bannedHeroCodes } = limitsOrDefault(input.limits);
   if (!input.hero.isPlayable) {
     return { ok: false, message: 'Этот класс нельзя выбрать в draft' };
+  }
+  if (bannedHeroCodes?.includes(input.hero.code)) {
+    return { ok: false, message: 'Этот герой запрещён правилами матча' };
   }
   if (input.row !== ROW_FRONT && input.row !== ROW_BACK) {
     return { ok: false, message: 'Некорректный ряд' };
@@ -164,7 +169,8 @@ export function pickRandomValid(input: {
   readonly preferredRow?: number;
   readonly limits?: DraftLimits;
 }): { hero: DraftHeroRef; row: number } | null {
-  const playable = input.heroes.filter((hero) => hero.isPlayable);
+  const banned = new Set(input.limits?.bannedHeroCodes ?? []);
+  const playable = input.heroes.filter((hero) => hero.isPlayable && !banned.has(hero.code));
   const shuffled = [...playable].sort(() => Math.random() - 0.5);
   const rows =
     input.preferredRow === ROW_BACK || input.preferredRow === ROW_FRONT

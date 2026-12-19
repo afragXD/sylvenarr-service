@@ -256,6 +256,14 @@ export type PlayerWhereInput = {
   pickStats?: Prisma.HeroPickStatListRelationFilter
   news?: Prisma.NewsListRelationFilter
   squadPresets?: Prisma.SquadPresetListRelationFilter
+  createdTournaments?: Prisma.TournamentListRelationFilter
+  wonTournaments?: Prisma.TournamentListRelationFilter
+  tournamentEntries?: Prisma.TournamentParticipantListRelationFilter
+  receivedTournamentInvs?: Prisma.TournamentInviteListRelationFilter
+  sentTournamentInvs?: Prisma.TournamentInviteListRelationFilter
+  tournamentMatchesAsP1?: Prisma.TournamentMatchListRelationFilter
+  tournamentMatchesAsP2?: Prisma.TournamentMatchListRelationFilter
+  tournamentMatchesWon?: Prisma.TournamentMatchListRelationFilter
 }
 
 export type PlayerOrderByWithRelationInput = {
@@ -276,6 +284,14 @@ export type PlayerOrderByWithRelationInput = {
   pickStats?: Prisma.HeroPickStatOrderByRelationAggregateInput
   news?: Prisma.NewsOrderByRelationAggregateInput
   squadPresets?: Prisma.SquadPresetOrderByRelationAggregateInput
+  createdTournaments?: Prisma.TournamentOrderByRelationAggregateInput
+  wonTournaments?: Prisma.TournamentOrderByRelationAggregateInput
+  tournamentEntries?: Prisma.TournamentParticipantOrderByRelationAggregateInput
+  receivedTournamentInvs?: Prisma.TournamentInviteOrderByRelationAggregateInput
+  sentTournamentInvs?: Prisma.TournamentInviteOrderByRelationAggregateInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchOrderByRelationAggregateInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchOrderByRelationAggregateInput
+  tournamentMatchesWon?: Prisma.TournamentMatchOrderByRelationAggregateInput
 }
 
 export type PlayerWhereUniqueInput = Prisma.AtLeast<{
@@ -299,6 +315,14 @@ export type PlayerWhereUniqueInput = Prisma.AtLeast<{
   pickStats?: Prisma.HeroPickStatListRelationFilter
   news?: Prisma.NewsListRelationFilter
   squadPresets?: Prisma.SquadPresetListRelationFilter
+  createdTournaments?: Prisma.TournamentListRelationFilter
+  wonTournaments?: Prisma.TournamentListRelationFilter
+  tournamentEntries?: Prisma.TournamentParticipantListRelationFilter
+  receivedTournamentInvs?: Prisma.TournamentInviteListRelationFilter
+  sentTournamentInvs?: Prisma.TournamentInviteListRelationFilter
+  tournamentMatchesAsP1?: Prisma.TournamentMatchListRelationFilter
+  tournamentMatchesAsP2?: Prisma.TournamentMatchListRelationFilter
+  tournamentMatchesWon?: Prisma.TournamentMatchListRelationFilter
 }, "id" | "displayName" | "email">
 
 export type PlayerOrderByWithAggregationInput = {
@@ -351,6 +375,14 @@ export type PlayerCreateInput = {
   pickStats?: Prisma.HeroPickStatCreateNestedManyWithoutPlayerInput
   news?: Prisma.NewsCreateNestedManyWithoutAuthorInput
   squadPresets?: Prisma.SquadPresetCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchCreateNestedManyWithoutWinnerInput
 }
 
 export type PlayerUncheckedCreateInput = {
@@ -371,6 +403,14 @@ export type PlayerUncheckedCreateInput = {
   pickStats?: Prisma.HeroPickStatUncheckedCreateNestedManyWithoutPlayerInput
   news?: Prisma.NewsUncheckedCreateNestedManyWithoutAuthorInput
   squadPresets?: Prisma.SquadPresetUncheckedCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput
 }
 
 export type PlayerUpdateInput = {
@@ -391,6 +431,14 @@ export type PlayerUpdateInput = {
   pickStats?: Prisma.HeroPickStatUpdateManyWithoutPlayerNestedInput
   news?: Prisma.NewsUpdateManyWithoutAuthorNestedInput
   squadPresets?: Prisma.SquadPresetUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUpdateManyWithoutWinnerNestedInput
 }
 
 export type PlayerUncheckedUpdateInput = {
@@ -411,6 +459,14 @@ export type PlayerUncheckedUpdateInput = {
   pickStats?: Prisma.HeroPickStatUncheckedUpdateManyWithoutPlayerNestedInput
   news?: Prisma.NewsUncheckedUpdateManyWithoutAuthorNestedInput
   squadPresets?: Prisma.SquadPresetUncheckedUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput
 }
 
 export type PlayerCreateManyInput = {
@@ -629,6 +685,126 @@ export type PlayerUpdateOneRequiredWithoutRatingEntriesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PlayerUpdateToOneWithWhereWithoutRatingEntriesInput, Prisma.PlayerUpdateWithoutRatingEntriesInput>, Prisma.PlayerUncheckedUpdateWithoutRatingEntriesInput>
 }
 
+export type PlayerCreateNestedOneWithoutCreatedTournamentsInput = {
+  create?: Prisma.XOR<Prisma.PlayerCreateWithoutCreatedTournamentsInput, Prisma.PlayerUncheckedCreateWithoutCreatedTournamentsInput>
+  connectOrCreate?: Prisma.PlayerCreateOrConnectWithoutCreatedTournamentsInput
+  connect?: Prisma.PlayerWhereUniqueInput
+}
+
+export type PlayerCreateNestedOneWithoutWonTournamentsInput = {
+  create?: Prisma.XOR<Prisma.PlayerCreateWithoutWonTournamentsInput, Prisma.PlayerUncheckedCreateWithoutWonTournamentsInput>
+  connectOrCreate?: Prisma.PlayerCreateOrConnectWithoutWonTournamentsInput
+  connect?: Prisma.PlayerWhereUniqueInput
+}
+
+export type PlayerUpdateOneRequiredWithoutCreatedTournamentsNestedInput = {
+  create?: Prisma.XOR<Prisma.PlayerCreateWithoutCreatedTournamentsInput, Prisma.PlayerUncheckedCreateWithoutCreatedTournamentsInput>
+  connectOrCreate?: Prisma.PlayerCreateOrConnectWithoutCreatedTournamentsInput
+  upsert?: Prisma.PlayerUpsertWithoutCreatedTournamentsInput
+  connect?: Prisma.PlayerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlayerUpdateToOneWithWhereWithoutCreatedTournamentsInput, Prisma.PlayerUpdateWithoutCreatedTournamentsInput>, Prisma.PlayerUncheckedUpdateWithoutCreatedTournamentsInput>
+}
+
+export type PlayerUpdateOneWithoutWonTournamentsNestedInput = {
+  create?: Prisma.XOR<Prisma.PlayerCreateWithoutWonTournamentsInput, Prisma.PlayerUncheckedCreateWithoutWonTournamentsInput>
+  connectOrCreate?: Prisma.PlayerCreateOrConnectWithoutWonTournamentsInput
+  upsert?: Prisma.PlayerUpsertWithoutWonTournamentsInput
+  disconnect?: Prisma.PlayerWhereInput | boolean
+  delete?: Prisma.PlayerWhereInput | boolean
+  connect?: Prisma.PlayerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlayerUpdateToOneWithWhereWithoutWonTournamentsInput, Prisma.PlayerUpdateWithoutWonTournamentsInput>, Prisma.PlayerUncheckedUpdateWithoutWonTournamentsInput>
+}
+
+export type PlayerCreateNestedOneWithoutTournamentEntriesInput = {
+  create?: Prisma.XOR<Prisma.PlayerCreateWithoutTournamentEntriesInput, Prisma.PlayerUncheckedCreateWithoutTournamentEntriesInput>
+  connectOrCreate?: Prisma.PlayerCreateOrConnectWithoutTournamentEntriesInput
+  connect?: Prisma.PlayerWhereUniqueInput
+}
+
+export type PlayerUpdateOneRequiredWithoutTournamentEntriesNestedInput = {
+  create?: Prisma.XOR<Prisma.PlayerCreateWithoutTournamentEntriesInput, Prisma.PlayerUncheckedCreateWithoutTournamentEntriesInput>
+  connectOrCreate?: Prisma.PlayerCreateOrConnectWithoutTournamentEntriesInput
+  upsert?: Prisma.PlayerUpsertWithoutTournamentEntriesInput
+  connect?: Prisma.PlayerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlayerUpdateToOneWithWhereWithoutTournamentEntriesInput, Prisma.PlayerUpdateWithoutTournamentEntriesInput>, Prisma.PlayerUncheckedUpdateWithoutTournamentEntriesInput>
+}
+
+export type PlayerCreateNestedOneWithoutReceivedTournamentInvsInput = {
+  create?: Prisma.XOR<Prisma.PlayerCreateWithoutReceivedTournamentInvsInput, Prisma.PlayerUncheckedCreateWithoutReceivedTournamentInvsInput>
+  connectOrCreate?: Prisma.PlayerCreateOrConnectWithoutReceivedTournamentInvsInput
+  connect?: Prisma.PlayerWhereUniqueInput
+}
+
+export type PlayerCreateNestedOneWithoutSentTournamentInvsInput = {
+  create?: Prisma.XOR<Prisma.PlayerCreateWithoutSentTournamentInvsInput, Prisma.PlayerUncheckedCreateWithoutSentTournamentInvsInput>
+  connectOrCreate?: Prisma.PlayerCreateOrConnectWithoutSentTournamentInvsInput
+  connect?: Prisma.PlayerWhereUniqueInput
+}
+
+export type PlayerUpdateOneRequiredWithoutReceivedTournamentInvsNestedInput = {
+  create?: Prisma.XOR<Prisma.PlayerCreateWithoutReceivedTournamentInvsInput, Prisma.PlayerUncheckedCreateWithoutReceivedTournamentInvsInput>
+  connectOrCreate?: Prisma.PlayerCreateOrConnectWithoutReceivedTournamentInvsInput
+  upsert?: Prisma.PlayerUpsertWithoutReceivedTournamentInvsInput
+  connect?: Prisma.PlayerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlayerUpdateToOneWithWhereWithoutReceivedTournamentInvsInput, Prisma.PlayerUpdateWithoutReceivedTournamentInvsInput>, Prisma.PlayerUncheckedUpdateWithoutReceivedTournamentInvsInput>
+}
+
+export type PlayerUpdateOneRequiredWithoutSentTournamentInvsNestedInput = {
+  create?: Prisma.XOR<Prisma.PlayerCreateWithoutSentTournamentInvsInput, Prisma.PlayerUncheckedCreateWithoutSentTournamentInvsInput>
+  connectOrCreate?: Prisma.PlayerCreateOrConnectWithoutSentTournamentInvsInput
+  upsert?: Prisma.PlayerUpsertWithoutSentTournamentInvsInput
+  connect?: Prisma.PlayerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlayerUpdateToOneWithWhereWithoutSentTournamentInvsInput, Prisma.PlayerUpdateWithoutSentTournamentInvsInput>, Prisma.PlayerUncheckedUpdateWithoutSentTournamentInvsInput>
+}
+
+export type PlayerCreateNestedOneWithoutTournamentMatchesAsP1Input = {
+  create?: Prisma.XOR<Prisma.PlayerCreateWithoutTournamentMatchesAsP1Input, Prisma.PlayerUncheckedCreateWithoutTournamentMatchesAsP1Input>
+  connectOrCreate?: Prisma.PlayerCreateOrConnectWithoutTournamentMatchesAsP1Input
+  connect?: Prisma.PlayerWhereUniqueInput
+}
+
+export type PlayerCreateNestedOneWithoutTournamentMatchesAsP2Input = {
+  create?: Prisma.XOR<Prisma.PlayerCreateWithoutTournamentMatchesAsP2Input, Prisma.PlayerUncheckedCreateWithoutTournamentMatchesAsP2Input>
+  connectOrCreate?: Prisma.PlayerCreateOrConnectWithoutTournamentMatchesAsP2Input
+  connect?: Prisma.PlayerWhereUniqueInput
+}
+
+export type PlayerCreateNestedOneWithoutTournamentMatchesWonInput = {
+  create?: Prisma.XOR<Prisma.PlayerCreateWithoutTournamentMatchesWonInput, Prisma.PlayerUncheckedCreateWithoutTournamentMatchesWonInput>
+  connectOrCreate?: Prisma.PlayerCreateOrConnectWithoutTournamentMatchesWonInput
+  connect?: Prisma.PlayerWhereUniqueInput
+}
+
+export type PlayerUpdateOneWithoutTournamentMatchesAsP1NestedInput = {
+  create?: Prisma.XOR<Prisma.PlayerCreateWithoutTournamentMatchesAsP1Input, Prisma.PlayerUncheckedCreateWithoutTournamentMatchesAsP1Input>
+  connectOrCreate?: Prisma.PlayerCreateOrConnectWithoutTournamentMatchesAsP1Input
+  upsert?: Prisma.PlayerUpsertWithoutTournamentMatchesAsP1Input
+  disconnect?: Prisma.PlayerWhereInput | boolean
+  delete?: Prisma.PlayerWhereInput | boolean
+  connect?: Prisma.PlayerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlayerUpdateToOneWithWhereWithoutTournamentMatchesAsP1Input, Prisma.PlayerUpdateWithoutTournamentMatchesAsP1Input>, Prisma.PlayerUncheckedUpdateWithoutTournamentMatchesAsP1Input>
+}
+
+export type PlayerUpdateOneWithoutTournamentMatchesAsP2NestedInput = {
+  create?: Prisma.XOR<Prisma.PlayerCreateWithoutTournamentMatchesAsP2Input, Prisma.PlayerUncheckedCreateWithoutTournamentMatchesAsP2Input>
+  connectOrCreate?: Prisma.PlayerCreateOrConnectWithoutTournamentMatchesAsP2Input
+  upsert?: Prisma.PlayerUpsertWithoutTournamentMatchesAsP2Input
+  disconnect?: Prisma.PlayerWhereInput | boolean
+  delete?: Prisma.PlayerWhereInput | boolean
+  connect?: Prisma.PlayerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlayerUpdateToOneWithWhereWithoutTournamentMatchesAsP2Input, Prisma.PlayerUpdateWithoutTournamentMatchesAsP2Input>, Prisma.PlayerUncheckedUpdateWithoutTournamentMatchesAsP2Input>
+}
+
+export type PlayerUpdateOneWithoutTournamentMatchesWonNestedInput = {
+  create?: Prisma.XOR<Prisma.PlayerCreateWithoutTournamentMatchesWonInput, Prisma.PlayerUncheckedCreateWithoutTournamentMatchesWonInput>
+  connectOrCreate?: Prisma.PlayerCreateOrConnectWithoutTournamentMatchesWonInput
+  upsert?: Prisma.PlayerUpsertWithoutTournamentMatchesWonInput
+  disconnect?: Prisma.PlayerWhereInput | boolean
+  delete?: Prisma.PlayerWhereInput | boolean
+  connect?: Prisma.PlayerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlayerUpdateToOneWithWhereWithoutTournamentMatchesWonInput, Prisma.PlayerUpdateWithoutTournamentMatchesWonInput>, Prisma.PlayerUncheckedUpdateWithoutTournamentMatchesWonInput>
+}
+
 export type PlayerCreateWithoutNewsInput = {
   id?: string
   displayName: string
@@ -646,6 +822,14 @@ export type PlayerCreateWithoutNewsInput = {
   matchPicks?: Prisma.MatchPickCreateNestedManyWithoutPlayerInput
   pickStats?: Prisma.HeroPickStatCreateNestedManyWithoutPlayerInput
   squadPresets?: Prisma.SquadPresetCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchCreateNestedManyWithoutWinnerInput
 }
 
 export type PlayerUncheckedCreateWithoutNewsInput = {
@@ -665,6 +849,14 @@ export type PlayerUncheckedCreateWithoutNewsInput = {
   matchPicks?: Prisma.MatchPickUncheckedCreateNestedManyWithoutPlayerInput
   pickStats?: Prisma.HeroPickStatUncheckedCreateNestedManyWithoutPlayerInput
   squadPresets?: Prisma.SquadPresetUncheckedCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput
 }
 
 export type PlayerCreateOrConnectWithoutNewsInput = {
@@ -700,6 +892,14 @@ export type PlayerUpdateWithoutNewsInput = {
   matchPicks?: Prisma.MatchPickUpdateManyWithoutPlayerNestedInput
   pickStats?: Prisma.HeroPickStatUpdateManyWithoutPlayerNestedInput
   squadPresets?: Prisma.SquadPresetUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUpdateManyWithoutWinnerNestedInput
 }
 
 export type PlayerUncheckedUpdateWithoutNewsInput = {
@@ -719,6 +919,14 @@ export type PlayerUncheckedUpdateWithoutNewsInput = {
   matchPicks?: Prisma.MatchPickUncheckedUpdateManyWithoutPlayerNestedInput
   pickStats?: Prisma.HeroPickStatUncheckedUpdateManyWithoutPlayerNestedInput
   squadPresets?: Prisma.SquadPresetUncheckedUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput
 }
 
 export type PlayerCreateWithoutOauthAccountsInput = {
@@ -738,6 +946,14 @@ export type PlayerCreateWithoutOauthAccountsInput = {
   pickStats?: Prisma.HeroPickStatCreateNestedManyWithoutPlayerInput
   news?: Prisma.NewsCreateNestedManyWithoutAuthorInput
   squadPresets?: Prisma.SquadPresetCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchCreateNestedManyWithoutWinnerInput
 }
 
 export type PlayerUncheckedCreateWithoutOauthAccountsInput = {
@@ -757,6 +973,14 @@ export type PlayerUncheckedCreateWithoutOauthAccountsInput = {
   pickStats?: Prisma.HeroPickStatUncheckedCreateNestedManyWithoutPlayerInput
   news?: Prisma.NewsUncheckedCreateNestedManyWithoutAuthorInput
   squadPresets?: Prisma.SquadPresetUncheckedCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput
 }
 
 export type PlayerCreateOrConnectWithoutOauthAccountsInput = {
@@ -792,6 +1016,14 @@ export type PlayerUpdateWithoutOauthAccountsInput = {
   pickStats?: Prisma.HeroPickStatUpdateManyWithoutPlayerNestedInput
   news?: Prisma.NewsUpdateManyWithoutAuthorNestedInput
   squadPresets?: Prisma.SquadPresetUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUpdateManyWithoutWinnerNestedInput
 }
 
 export type PlayerUncheckedUpdateWithoutOauthAccountsInput = {
@@ -811,6 +1043,14 @@ export type PlayerUncheckedUpdateWithoutOauthAccountsInput = {
   pickStats?: Prisma.HeroPickStatUncheckedUpdateManyWithoutPlayerNestedInput
   news?: Prisma.NewsUncheckedUpdateManyWithoutAuthorNestedInput
   squadPresets?: Prisma.SquadPresetUncheckedUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput
 }
 
 export type PlayerCreateWithoutHostedMatchesInput = {
@@ -830,6 +1070,14 @@ export type PlayerCreateWithoutHostedMatchesInput = {
   pickStats?: Prisma.HeroPickStatCreateNestedManyWithoutPlayerInput
   news?: Prisma.NewsCreateNestedManyWithoutAuthorInput
   squadPresets?: Prisma.SquadPresetCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchCreateNestedManyWithoutWinnerInput
 }
 
 export type PlayerUncheckedCreateWithoutHostedMatchesInput = {
@@ -849,6 +1097,14 @@ export type PlayerUncheckedCreateWithoutHostedMatchesInput = {
   pickStats?: Prisma.HeroPickStatUncheckedCreateNestedManyWithoutPlayerInput
   news?: Prisma.NewsUncheckedCreateNestedManyWithoutAuthorInput
   squadPresets?: Prisma.SquadPresetUncheckedCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput
 }
 
 export type PlayerCreateOrConnectWithoutHostedMatchesInput = {
@@ -873,6 +1129,14 @@ export type PlayerCreateWithoutGuestMatchesInput = {
   pickStats?: Prisma.HeroPickStatCreateNestedManyWithoutPlayerInput
   news?: Prisma.NewsCreateNestedManyWithoutAuthorInput
   squadPresets?: Prisma.SquadPresetCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchCreateNestedManyWithoutWinnerInput
 }
 
 export type PlayerUncheckedCreateWithoutGuestMatchesInput = {
@@ -892,6 +1156,14 @@ export type PlayerUncheckedCreateWithoutGuestMatchesInput = {
   pickStats?: Prisma.HeroPickStatUncheckedCreateNestedManyWithoutPlayerInput
   news?: Prisma.NewsUncheckedCreateNestedManyWithoutAuthorInput
   squadPresets?: Prisma.SquadPresetUncheckedCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput
 }
 
 export type PlayerCreateOrConnectWithoutGuestMatchesInput = {
@@ -927,6 +1199,14 @@ export type PlayerUpdateWithoutHostedMatchesInput = {
   pickStats?: Prisma.HeroPickStatUpdateManyWithoutPlayerNestedInput
   news?: Prisma.NewsUpdateManyWithoutAuthorNestedInput
   squadPresets?: Prisma.SquadPresetUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUpdateManyWithoutWinnerNestedInput
 }
 
 export type PlayerUncheckedUpdateWithoutHostedMatchesInput = {
@@ -946,6 +1226,14 @@ export type PlayerUncheckedUpdateWithoutHostedMatchesInput = {
   pickStats?: Prisma.HeroPickStatUncheckedUpdateManyWithoutPlayerNestedInput
   news?: Prisma.NewsUncheckedUpdateManyWithoutAuthorNestedInput
   squadPresets?: Prisma.SquadPresetUncheckedUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput
 }
 
 export type PlayerUpsertWithoutGuestMatchesInput = {
@@ -976,6 +1264,14 @@ export type PlayerUpdateWithoutGuestMatchesInput = {
   pickStats?: Prisma.HeroPickStatUpdateManyWithoutPlayerNestedInput
   news?: Prisma.NewsUpdateManyWithoutAuthorNestedInput
   squadPresets?: Prisma.SquadPresetUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUpdateManyWithoutWinnerNestedInput
 }
 
 export type PlayerUncheckedUpdateWithoutGuestMatchesInput = {
@@ -995,6 +1291,14 @@ export type PlayerUncheckedUpdateWithoutGuestMatchesInput = {
   pickStats?: Prisma.HeroPickStatUncheckedUpdateManyWithoutPlayerNestedInput
   news?: Prisma.NewsUncheckedUpdateManyWithoutAuthorNestedInput
   squadPresets?: Prisma.SquadPresetUncheckedUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput
 }
 
 export type PlayerCreateWithoutMatchPicksInput = {
@@ -1014,6 +1318,14 @@ export type PlayerCreateWithoutMatchPicksInput = {
   pickStats?: Prisma.HeroPickStatCreateNestedManyWithoutPlayerInput
   news?: Prisma.NewsCreateNestedManyWithoutAuthorInput
   squadPresets?: Prisma.SquadPresetCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchCreateNestedManyWithoutWinnerInput
 }
 
 export type PlayerUncheckedCreateWithoutMatchPicksInput = {
@@ -1033,6 +1345,14 @@ export type PlayerUncheckedCreateWithoutMatchPicksInput = {
   pickStats?: Prisma.HeroPickStatUncheckedCreateNestedManyWithoutPlayerInput
   news?: Prisma.NewsUncheckedCreateNestedManyWithoutAuthorInput
   squadPresets?: Prisma.SquadPresetUncheckedCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput
 }
 
 export type PlayerCreateOrConnectWithoutMatchPicksInput = {
@@ -1068,6 +1388,14 @@ export type PlayerUpdateWithoutMatchPicksInput = {
   pickStats?: Prisma.HeroPickStatUpdateManyWithoutPlayerNestedInput
   news?: Prisma.NewsUpdateManyWithoutAuthorNestedInput
   squadPresets?: Prisma.SquadPresetUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUpdateManyWithoutWinnerNestedInput
 }
 
 export type PlayerUncheckedUpdateWithoutMatchPicksInput = {
@@ -1087,6 +1415,14 @@ export type PlayerUncheckedUpdateWithoutMatchPicksInput = {
   pickStats?: Prisma.HeroPickStatUncheckedUpdateManyWithoutPlayerNestedInput
   news?: Prisma.NewsUncheckedUpdateManyWithoutAuthorNestedInput
   squadPresets?: Prisma.SquadPresetUncheckedUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput
 }
 
 export type PlayerCreateWithoutSquadPresetsInput = {
@@ -1106,6 +1442,14 @@ export type PlayerCreateWithoutSquadPresetsInput = {
   matchPicks?: Prisma.MatchPickCreateNestedManyWithoutPlayerInput
   pickStats?: Prisma.HeroPickStatCreateNestedManyWithoutPlayerInput
   news?: Prisma.NewsCreateNestedManyWithoutAuthorInput
+  createdTournaments?: Prisma.TournamentCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchCreateNestedManyWithoutWinnerInput
 }
 
 export type PlayerUncheckedCreateWithoutSquadPresetsInput = {
@@ -1125,6 +1469,14 @@ export type PlayerUncheckedCreateWithoutSquadPresetsInput = {
   matchPicks?: Prisma.MatchPickUncheckedCreateNestedManyWithoutPlayerInput
   pickStats?: Prisma.HeroPickStatUncheckedCreateNestedManyWithoutPlayerInput
   news?: Prisma.NewsUncheckedCreateNestedManyWithoutAuthorInput
+  createdTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput
 }
 
 export type PlayerCreateOrConnectWithoutSquadPresetsInput = {
@@ -1160,6 +1512,14 @@ export type PlayerUpdateWithoutSquadPresetsInput = {
   matchPicks?: Prisma.MatchPickUpdateManyWithoutPlayerNestedInput
   pickStats?: Prisma.HeroPickStatUpdateManyWithoutPlayerNestedInput
   news?: Prisma.NewsUpdateManyWithoutAuthorNestedInput
+  createdTournaments?: Prisma.TournamentUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUpdateManyWithoutWinnerNestedInput
 }
 
 export type PlayerUncheckedUpdateWithoutSquadPresetsInput = {
@@ -1179,6 +1539,14 @@ export type PlayerUncheckedUpdateWithoutSquadPresetsInput = {
   matchPicks?: Prisma.MatchPickUncheckedUpdateManyWithoutPlayerNestedInput
   pickStats?: Prisma.HeroPickStatUncheckedUpdateManyWithoutPlayerNestedInput
   news?: Prisma.NewsUncheckedUpdateManyWithoutAuthorNestedInput
+  createdTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput
 }
 
 export type PlayerCreateWithoutPickStatsInput = {
@@ -1198,6 +1566,14 @@ export type PlayerCreateWithoutPickStatsInput = {
   matchPicks?: Prisma.MatchPickCreateNestedManyWithoutPlayerInput
   news?: Prisma.NewsCreateNestedManyWithoutAuthorInput
   squadPresets?: Prisma.SquadPresetCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchCreateNestedManyWithoutWinnerInput
 }
 
 export type PlayerUncheckedCreateWithoutPickStatsInput = {
@@ -1217,6 +1593,14 @@ export type PlayerUncheckedCreateWithoutPickStatsInput = {
   matchPicks?: Prisma.MatchPickUncheckedCreateNestedManyWithoutPlayerInput
   news?: Prisma.NewsUncheckedCreateNestedManyWithoutAuthorInput
   squadPresets?: Prisma.SquadPresetUncheckedCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput
 }
 
 export type PlayerCreateOrConnectWithoutPickStatsInput = {
@@ -1252,6 +1636,14 @@ export type PlayerUpdateWithoutPickStatsInput = {
   matchPicks?: Prisma.MatchPickUpdateManyWithoutPlayerNestedInput
   news?: Prisma.NewsUpdateManyWithoutAuthorNestedInput
   squadPresets?: Prisma.SquadPresetUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUpdateManyWithoutWinnerNestedInput
 }
 
 export type PlayerUncheckedUpdateWithoutPickStatsInput = {
@@ -1271,6 +1663,14 @@ export type PlayerUncheckedUpdateWithoutPickStatsInput = {
   matchPicks?: Prisma.MatchPickUncheckedUpdateManyWithoutPlayerNestedInput
   news?: Prisma.NewsUncheckedUpdateManyWithoutAuthorNestedInput
   squadPresets?: Prisma.SquadPresetUncheckedUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput
 }
 
 export type PlayerCreateWithoutRatingEntriesInput = {
@@ -1290,6 +1690,14 @@ export type PlayerCreateWithoutRatingEntriesInput = {
   pickStats?: Prisma.HeroPickStatCreateNestedManyWithoutPlayerInput
   news?: Prisma.NewsCreateNestedManyWithoutAuthorInput
   squadPresets?: Prisma.SquadPresetCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchCreateNestedManyWithoutWinnerInput
 }
 
 export type PlayerUncheckedCreateWithoutRatingEntriesInput = {
@@ -1309,6 +1717,14 @@ export type PlayerUncheckedCreateWithoutRatingEntriesInput = {
   pickStats?: Prisma.HeroPickStatUncheckedCreateNestedManyWithoutPlayerInput
   news?: Prisma.NewsUncheckedCreateNestedManyWithoutAuthorInput
   squadPresets?: Prisma.SquadPresetUncheckedCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput
 }
 
 export type PlayerCreateOrConnectWithoutRatingEntriesInput = {
@@ -1344,6 +1760,14 @@ export type PlayerUpdateWithoutRatingEntriesInput = {
   pickStats?: Prisma.HeroPickStatUpdateManyWithoutPlayerNestedInput
   news?: Prisma.NewsUpdateManyWithoutAuthorNestedInput
   squadPresets?: Prisma.SquadPresetUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUpdateManyWithoutWinnerNestedInput
 }
 
 export type PlayerUncheckedUpdateWithoutRatingEntriesInput = {
@@ -1363,6 +1787,1006 @@ export type PlayerUncheckedUpdateWithoutRatingEntriesInput = {
   pickStats?: Prisma.HeroPickStatUncheckedUpdateManyWithoutPlayerNestedInput
   news?: Prisma.NewsUncheckedUpdateManyWithoutAuthorNestedInput
   squadPresets?: Prisma.SquadPresetUncheckedUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput
+}
+
+export type PlayerCreateWithoutCreatedTournamentsInput = {
+  id?: string
+  displayName: string
+  email?: string | null
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  pts?: number
+  role?: $Enums.PlayerRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  hostedMatches?: Prisma.MatchCreateNestedManyWithoutHostInput
+  guestMatches?: Prisma.MatchCreateNestedManyWithoutGuestInput
+  ratingEntries?: Prisma.RatingEntryCreateNestedManyWithoutPlayerInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutPlayerInput
+  matchPicks?: Prisma.MatchPickCreateNestedManyWithoutPlayerInput
+  pickStats?: Prisma.HeroPickStatCreateNestedManyWithoutPlayerInput
+  news?: Prisma.NewsCreateNestedManyWithoutAuthorInput
+  squadPresets?: Prisma.SquadPresetCreateNestedManyWithoutPlayerInput
+  wonTournaments?: Prisma.TournamentCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchCreateNestedManyWithoutWinnerInput
+}
+
+export type PlayerUncheckedCreateWithoutCreatedTournamentsInput = {
+  id?: string
+  displayName: string
+  email?: string | null
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  pts?: number
+  role?: $Enums.PlayerRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  hostedMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHostInput
+  guestMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutGuestInput
+  ratingEntries?: Prisma.RatingEntryUncheckedCreateNestedManyWithoutPlayerInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutPlayerInput
+  matchPicks?: Prisma.MatchPickUncheckedCreateNestedManyWithoutPlayerInput
+  pickStats?: Prisma.HeroPickStatUncheckedCreateNestedManyWithoutPlayerInput
+  news?: Prisma.NewsUncheckedCreateNestedManyWithoutAuthorInput
+  squadPresets?: Prisma.SquadPresetUncheckedCreateNestedManyWithoutPlayerInput
+  wonTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput
+}
+
+export type PlayerCreateOrConnectWithoutCreatedTournamentsInput = {
+  where: Prisma.PlayerWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlayerCreateWithoutCreatedTournamentsInput, Prisma.PlayerUncheckedCreateWithoutCreatedTournamentsInput>
+}
+
+export type PlayerCreateWithoutWonTournamentsInput = {
+  id?: string
+  displayName: string
+  email?: string | null
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  pts?: number
+  role?: $Enums.PlayerRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  hostedMatches?: Prisma.MatchCreateNestedManyWithoutHostInput
+  guestMatches?: Prisma.MatchCreateNestedManyWithoutGuestInput
+  ratingEntries?: Prisma.RatingEntryCreateNestedManyWithoutPlayerInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutPlayerInput
+  matchPicks?: Prisma.MatchPickCreateNestedManyWithoutPlayerInput
+  pickStats?: Prisma.HeroPickStatCreateNestedManyWithoutPlayerInput
+  news?: Prisma.NewsCreateNestedManyWithoutAuthorInput
+  squadPresets?: Prisma.SquadPresetCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentCreateNestedManyWithoutCreatedByInput
+  tournamentEntries?: Prisma.TournamentParticipantCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchCreateNestedManyWithoutWinnerInput
+}
+
+export type PlayerUncheckedCreateWithoutWonTournamentsInput = {
+  id?: string
+  displayName: string
+  email?: string | null
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  pts?: number
+  role?: $Enums.PlayerRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  hostedMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHostInput
+  guestMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutGuestInput
+  ratingEntries?: Prisma.RatingEntryUncheckedCreateNestedManyWithoutPlayerInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutPlayerInput
+  matchPicks?: Prisma.MatchPickUncheckedCreateNestedManyWithoutPlayerInput
+  pickStats?: Prisma.HeroPickStatUncheckedCreateNestedManyWithoutPlayerInput
+  news?: Prisma.NewsUncheckedCreateNestedManyWithoutAuthorInput
+  squadPresets?: Prisma.SquadPresetUncheckedCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutCreatedByInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput
+}
+
+export type PlayerCreateOrConnectWithoutWonTournamentsInput = {
+  where: Prisma.PlayerWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlayerCreateWithoutWonTournamentsInput, Prisma.PlayerUncheckedCreateWithoutWonTournamentsInput>
+}
+
+export type PlayerUpsertWithoutCreatedTournamentsInput = {
+  update: Prisma.XOR<Prisma.PlayerUpdateWithoutCreatedTournamentsInput, Prisma.PlayerUncheckedUpdateWithoutCreatedTournamentsInput>
+  create: Prisma.XOR<Prisma.PlayerCreateWithoutCreatedTournamentsInput, Prisma.PlayerUncheckedCreateWithoutCreatedTournamentsInput>
+  where?: Prisma.PlayerWhereInput
+}
+
+export type PlayerUpdateToOneWithWhereWithoutCreatedTournamentsInput = {
+  where?: Prisma.PlayerWhereInput
+  data: Prisma.XOR<Prisma.PlayerUpdateWithoutCreatedTournamentsInput, Prisma.PlayerUncheckedUpdateWithoutCreatedTournamentsInput>
+}
+
+export type PlayerUpdateWithoutCreatedTournamentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pts?: Prisma.IntFieldUpdateOperationsInput | number
+  role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hostedMatches?: Prisma.MatchUpdateManyWithoutHostNestedInput
+  guestMatches?: Prisma.MatchUpdateManyWithoutGuestNestedInput
+  ratingEntries?: Prisma.RatingEntryUpdateManyWithoutPlayerNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutPlayerNestedInput
+  matchPicks?: Prisma.MatchPickUpdateManyWithoutPlayerNestedInput
+  pickStats?: Prisma.HeroPickStatUpdateManyWithoutPlayerNestedInput
+  news?: Prisma.NewsUpdateManyWithoutAuthorNestedInput
+  squadPresets?: Prisma.SquadPresetUpdateManyWithoutPlayerNestedInput
+  wonTournaments?: Prisma.TournamentUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUpdateManyWithoutWinnerNestedInput
+}
+
+export type PlayerUncheckedUpdateWithoutCreatedTournamentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pts?: Prisma.IntFieldUpdateOperationsInput | number
+  role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hostedMatches?: Prisma.MatchUncheckedUpdateManyWithoutHostNestedInput
+  guestMatches?: Prisma.MatchUncheckedUpdateManyWithoutGuestNestedInput
+  ratingEntries?: Prisma.RatingEntryUncheckedUpdateManyWithoutPlayerNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutPlayerNestedInput
+  matchPicks?: Prisma.MatchPickUncheckedUpdateManyWithoutPlayerNestedInput
+  pickStats?: Prisma.HeroPickStatUncheckedUpdateManyWithoutPlayerNestedInput
+  news?: Prisma.NewsUncheckedUpdateManyWithoutAuthorNestedInput
+  squadPresets?: Prisma.SquadPresetUncheckedUpdateManyWithoutPlayerNestedInput
+  wonTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput
+}
+
+export type PlayerUpsertWithoutWonTournamentsInput = {
+  update: Prisma.XOR<Prisma.PlayerUpdateWithoutWonTournamentsInput, Prisma.PlayerUncheckedUpdateWithoutWonTournamentsInput>
+  create: Prisma.XOR<Prisma.PlayerCreateWithoutWonTournamentsInput, Prisma.PlayerUncheckedCreateWithoutWonTournamentsInput>
+  where?: Prisma.PlayerWhereInput
+}
+
+export type PlayerUpdateToOneWithWhereWithoutWonTournamentsInput = {
+  where?: Prisma.PlayerWhereInput
+  data: Prisma.XOR<Prisma.PlayerUpdateWithoutWonTournamentsInput, Prisma.PlayerUncheckedUpdateWithoutWonTournamentsInput>
+}
+
+export type PlayerUpdateWithoutWonTournamentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pts?: Prisma.IntFieldUpdateOperationsInput | number
+  role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hostedMatches?: Prisma.MatchUpdateManyWithoutHostNestedInput
+  guestMatches?: Prisma.MatchUpdateManyWithoutGuestNestedInput
+  ratingEntries?: Prisma.RatingEntryUpdateManyWithoutPlayerNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutPlayerNestedInput
+  matchPicks?: Prisma.MatchPickUpdateManyWithoutPlayerNestedInput
+  pickStats?: Prisma.HeroPickStatUpdateManyWithoutPlayerNestedInput
+  news?: Prisma.NewsUpdateManyWithoutAuthorNestedInput
+  squadPresets?: Prisma.SquadPresetUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUpdateManyWithoutCreatedByNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUpdateManyWithoutWinnerNestedInput
+}
+
+export type PlayerUncheckedUpdateWithoutWonTournamentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pts?: Prisma.IntFieldUpdateOperationsInput | number
+  role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hostedMatches?: Prisma.MatchUncheckedUpdateManyWithoutHostNestedInput
+  guestMatches?: Prisma.MatchUncheckedUpdateManyWithoutGuestNestedInput
+  ratingEntries?: Prisma.RatingEntryUncheckedUpdateManyWithoutPlayerNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutPlayerNestedInput
+  matchPicks?: Prisma.MatchPickUncheckedUpdateManyWithoutPlayerNestedInput
+  pickStats?: Prisma.HeroPickStatUncheckedUpdateManyWithoutPlayerNestedInput
+  news?: Prisma.NewsUncheckedUpdateManyWithoutAuthorNestedInput
+  squadPresets?: Prisma.SquadPresetUncheckedUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutCreatedByNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput
+}
+
+export type PlayerCreateWithoutTournamentEntriesInput = {
+  id?: string
+  displayName: string
+  email?: string | null
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  pts?: number
+  role?: $Enums.PlayerRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  hostedMatches?: Prisma.MatchCreateNestedManyWithoutHostInput
+  guestMatches?: Prisma.MatchCreateNestedManyWithoutGuestInput
+  ratingEntries?: Prisma.RatingEntryCreateNestedManyWithoutPlayerInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutPlayerInput
+  matchPicks?: Prisma.MatchPickCreateNestedManyWithoutPlayerInput
+  pickStats?: Prisma.HeroPickStatCreateNestedManyWithoutPlayerInput
+  news?: Prisma.NewsCreateNestedManyWithoutAuthorInput
+  squadPresets?: Prisma.SquadPresetCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentCreateNestedManyWithoutWinnerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchCreateNestedManyWithoutWinnerInput
+}
+
+export type PlayerUncheckedCreateWithoutTournamentEntriesInput = {
+  id?: string
+  displayName: string
+  email?: string | null
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  pts?: number
+  role?: $Enums.PlayerRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  hostedMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHostInput
+  guestMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutGuestInput
+  ratingEntries?: Prisma.RatingEntryUncheckedCreateNestedManyWithoutPlayerInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutPlayerInput
+  matchPicks?: Prisma.MatchPickUncheckedCreateNestedManyWithoutPlayerInput
+  pickStats?: Prisma.HeroPickStatUncheckedCreateNestedManyWithoutPlayerInput
+  news?: Prisma.NewsUncheckedCreateNestedManyWithoutAuthorInput
+  squadPresets?: Prisma.SquadPresetUncheckedCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutWinnerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput
+}
+
+export type PlayerCreateOrConnectWithoutTournamentEntriesInput = {
+  where: Prisma.PlayerWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlayerCreateWithoutTournamentEntriesInput, Prisma.PlayerUncheckedCreateWithoutTournamentEntriesInput>
+}
+
+export type PlayerUpsertWithoutTournamentEntriesInput = {
+  update: Prisma.XOR<Prisma.PlayerUpdateWithoutTournamentEntriesInput, Prisma.PlayerUncheckedUpdateWithoutTournamentEntriesInput>
+  create: Prisma.XOR<Prisma.PlayerCreateWithoutTournamentEntriesInput, Prisma.PlayerUncheckedCreateWithoutTournamentEntriesInput>
+  where?: Prisma.PlayerWhereInput
+}
+
+export type PlayerUpdateToOneWithWhereWithoutTournamentEntriesInput = {
+  where?: Prisma.PlayerWhereInput
+  data: Prisma.XOR<Prisma.PlayerUpdateWithoutTournamentEntriesInput, Prisma.PlayerUncheckedUpdateWithoutTournamentEntriesInput>
+}
+
+export type PlayerUpdateWithoutTournamentEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pts?: Prisma.IntFieldUpdateOperationsInput | number
+  role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hostedMatches?: Prisma.MatchUpdateManyWithoutHostNestedInput
+  guestMatches?: Prisma.MatchUpdateManyWithoutGuestNestedInput
+  ratingEntries?: Prisma.RatingEntryUpdateManyWithoutPlayerNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutPlayerNestedInput
+  matchPicks?: Prisma.MatchPickUpdateManyWithoutPlayerNestedInput
+  pickStats?: Prisma.HeroPickStatUpdateManyWithoutPlayerNestedInput
+  news?: Prisma.NewsUpdateManyWithoutAuthorNestedInput
+  squadPresets?: Prisma.SquadPresetUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUpdateManyWithoutWinnerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUpdateManyWithoutWinnerNestedInput
+}
+
+export type PlayerUncheckedUpdateWithoutTournamentEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pts?: Prisma.IntFieldUpdateOperationsInput | number
+  role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hostedMatches?: Prisma.MatchUncheckedUpdateManyWithoutHostNestedInput
+  guestMatches?: Prisma.MatchUncheckedUpdateManyWithoutGuestNestedInput
+  ratingEntries?: Prisma.RatingEntryUncheckedUpdateManyWithoutPlayerNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutPlayerNestedInput
+  matchPicks?: Prisma.MatchPickUncheckedUpdateManyWithoutPlayerNestedInput
+  pickStats?: Prisma.HeroPickStatUncheckedUpdateManyWithoutPlayerNestedInput
+  news?: Prisma.NewsUncheckedUpdateManyWithoutAuthorNestedInput
+  squadPresets?: Prisma.SquadPresetUncheckedUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutWinnerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput
+}
+
+export type PlayerCreateWithoutReceivedTournamentInvsInput = {
+  id?: string
+  displayName: string
+  email?: string | null
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  pts?: number
+  role?: $Enums.PlayerRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  hostedMatches?: Prisma.MatchCreateNestedManyWithoutHostInput
+  guestMatches?: Prisma.MatchCreateNestedManyWithoutGuestInput
+  ratingEntries?: Prisma.RatingEntryCreateNestedManyWithoutPlayerInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutPlayerInput
+  matchPicks?: Prisma.MatchPickCreateNestedManyWithoutPlayerInput
+  pickStats?: Prisma.HeroPickStatCreateNestedManyWithoutPlayerInput
+  news?: Prisma.NewsCreateNestedManyWithoutAuthorInput
+  squadPresets?: Prisma.SquadPresetCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchCreateNestedManyWithoutWinnerInput
+}
+
+export type PlayerUncheckedCreateWithoutReceivedTournamentInvsInput = {
+  id?: string
+  displayName: string
+  email?: string | null
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  pts?: number
+  role?: $Enums.PlayerRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  hostedMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHostInput
+  guestMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutGuestInput
+  ratingEntries?: Prisma.RatingEntryUncheckedCreateNestedManyWithoutPlayerInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutPlayerInput
+  matchPicks?: Prisma.MatchPickUncheckedCreateNestedManyWithoutPlayerInput
+  pickStats?: Prisma.HeroPickStatUncheckedCreateNestedManyWithoutPlayerInput
+  news?: Prisma.NewsUncheckedCreateNestedManyWithoutAuthorInput
+  squadPresets?: Prisma.SquadPresetUncheckedCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput
+}
+
+export type PlayerCreateOrConnectWithoutReceivedTournamentInvsInput = {
+  where: Prisma.PlayerWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlayerCreateWithoutReceivedTournamentInvsInput, Prisma.PlayerUncheckedCreateWithoutReceivedTournamentInvsInput>
+}
+
+export type PlayerCreateWithoutSentTournamentInvsInput = {
+  id?: string
+  displayName: string
+  email?: string | null
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  pts?: number
+  role?: $Enums.PlayerRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  hostedMatches?: Prisma.MatchCreateNestedManyWithoutHostInput
+  guestMatches?: Prisma.MatchCreateNestedManyWithoutGuestInput
+  ratingEntries?: Prisma.RatingEntryCreateNestedManyWithoutPlayerInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutPlayerInput
+  matchPicks?: Prisma.MatchPickCreateNestedManyWithoutPlayerInput
+  pickStats?: Prisma.HeroPickStatCreateNestedManyWithoutPlayerInput
+  news?: Prisma.NewsCreateNestedManyWithoutAuthorInput
+  squadPresets?: Prisma.SquadPresetCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutPlayerInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchCreateNestedManyWithoutWinnerInput
+}
+
+export type PlayerUncheckedCreateWithoutSentTournamentInvsInput = {
+  id?: string
+  displayName: string
+  email?: string | null
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  pts?: number
+  role?: $Enums.PlayerRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  hostedMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHostInput
+  guestMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutGuestInput
+  ratingEntries?: Prisma.RatingEntryUncheckedCreateNestedManyWithoutPlayerInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutPlayerInput
+  matchPicks?: Prisma.MatchPickUncheckedCreateNestedManyWithoutPlayerInput
+  pickStats?: Prisma.HeroPickStatUncheckedCreateNestedManyWithoutPlayerInput
+  news?: Prisma.NewsUncheckedCreateNestedManyWithoutAuthorInput
+  squadPresets?: Prisma.SquadPresetUncheckedCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutPlayerInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput
+}
+
+export type PlayerCreateOrConnectWithoutSentTournamentInvsInput = {
+  where: Prisma.PlayerWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlayerCreateWithoutSentTournamentInvsInput, Prisma.PlayerUncheckedCreateWithoutSentTournamentInvsInput>
+}
+
+export type PlayerUpsertWithoutReceivedTournamentInvsInput = {
+  update: Prisma.XOR<Prisma.PlayerUpdateWithoutReceivedTournamentInvsInput, Prisma.PlayerUncheckedUpdateWithoutReceivedTournamentInvsInput>
+  create: Prisma.XOR<Prisma.PlayerCreateWithoutReceivedTournamentInvsInput, Prisma.PlayerUncheckedCreateWithoutReceivedTournamentInvsInput>
+  where?: Prisma.PlayerWhereInput
+}
+
+export type PlayerUpdateToOneWithWhereWithoutReceivedTournamentInvsInput = {
+  where?: Prisma.PlayerWhereInput
+  data: Prisma.XOR<Prisma.PlayerUpdateWithoutReceivedTournamentInvsInput, Prisma.PlayerUncheckedUpdateWithoutReceivedTournamentInvsInput>
+}
+
+export type PlayerUpdateWithoutReceivedTournamentInvsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pts?: Prisma.IntFieldUpdateOperationsInput | number
+  role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hostedMatches?: Prisma.MatchUpdateManyWithoutHostNestedInput
+  guestMatches?: Prisma.MatchUpdateManyWithoutGuestNestedInput
+  ratingEntries?: Prisma.RatingEntryUpdateManyWithoutPlayerNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutPlayerNestedInput
+  matchPicks?: Prisma.MatchPickUpdateManyWithoutPlayerNestedInput
+  pickStats?: Prisma.HeroPickStatUpdateManyWithoutPlayerNestedInput
+  news?: Prisma.NewsUpdateManyWithoutAuthorNestedInput
+  squadPresets?: Prisma.SquadPresetUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUpdateManyWithoutWinnerNestedInput
+}
+
+export type PlayerUncheckedUpdateWithoutReceivedTournamentInvsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pts?: Prisma.IntFieldUpdateOperationsInput | number
+  role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hostedMatches?: Prisma.MatchUncheckedUpdateManyWithoutHostNestedInput
+  guestMatches?: Prisma.MatchUncheckedUpdateManyWithoutGuestNestedInput
+  ratingEntries?: Prisma.RatingEntryUncheckedUpdateManyWithoutPlayerNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutPlayerNestedInput
+  matchPicks?: Prisma.MatchPickUncheckedUpdateManyWithoutPlayerNestedInput
+  pickStats?: Prisma.HeroPickStatUncheckedUpdateManyWithoutPlayerNestedInput
+  news?: Prisma.NewsUncheckedUpdateManyWithoutAuthorNestedInput
+  squadPresets?: Prisma.SquadPresetUncheckedUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput
+}
+
+export type PlayerUpsertWithoutSentTournamentInvsInput = {
+  update: Prisma.XOR<Prisma.PlayerUpdateWithoutSentTournamentInvsInput, Prisma.PlayerUncheckedUpdateWithoutSentTournamentInvsInput>
+  create: Prisma.XOR<Prisma.PlayerCreateWithoutSentTournamentInvsInput, Prisma.PlayerUncheckedCreateWithoutSentTournamentInvsInput>
+  where?: Prisma.PlayerWhereInput
+}
+
+export type PlayerUpdateToOneWithWhereWithoutSentTournamentInvsInput = {
+  where?: Prisma.PlayerWhereInput
+  data: Prisma.XOR<Prisma.PlayerUpdateWithoutSentTournamentInvsInput, Prisma.PlayerUncheckedUpdateWithoutSentTournamentInvsInput>
+}
+
+export type PlayerUpdateWithoutSentTournamentInvsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pts?: Prisma.IntFieldUpdateOperationsInput | number
+  role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hostedMatches?: Prisma.MatchUpdateManyWithoutHostNestedInput
+  guestMatches?: Prisma.MatchUpdateManyWithoutGuestNestedInput
+  ratingEntries?: Prisma.RatingEntryUpdateManyWithoutPlayerNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutPlayerNestedInput
+  matchPicks?: Prisma.MatchPickUpdateManyWithoutPlayerNestedInput
+  pickStats?: Prisma.HeroPickStatUpdateManyWithoutPlayerNestedInput
+  news?: Prisma.NewsUpdateManyWithoutAuthorNestedInput
+  squadPresets?: Prisma.SquadPresetUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutPlayerNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUpdateManyWithoutWinnerNestedInput
+}
+
+export type PlayerUncheckedUpdateWithoutSentTournamentInvsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pts?: Prisma.IntFieldUpdateOperationsInput | number
+  role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hostedMatches?: Prisma.MatchUncheckedUpdateManyWithoutHostNestedInput
+  guestMatches?: Prisma.MatchUncheckedUpdateManyWithoutGuestNestedInput
+  ratingEntries?: Prisma.RatingEntryUncheckedUpdateManyWithoutPlayerNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutPlayerNestedInput
+  matchPicks?: Prisma.MatchPickUncheckedUpdateManyWithoutPlayerNestedInput
+  pickStats?: Prisma.HeroPickStatUncheckedUpdateManyWithoutPlayerNestedInput
+  news?: Prisma.NewsUncheckedUpdateManyWithoutAuthorNestedInput
+  squadPresets?: Prisma.SquadPresetUncheckedUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutPlayerNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput
+}
+
+export type PlayerCreateWithoutTournamentMatchesAsP1Input = {
+  id?: string
+  displayName: string
+  email?: string | null
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  pts?: number
+  role?: $Enums.PlayerRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  hostedMatches?: Prisma.MatchCreateNestedManyWithoutHostInput
+  guestMatches?: Prisma.MatchCreateNestedManyWithoutGuestInput
+  ratingEntries?: Prisma.RatingEntryCreateNestedManyWithoutPlayerInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutPlayerInput
+  matchPicks?: Prisma.MatchPickCreateNestedManyWithoutPlayerInput
+  pickStats?: Prisma.HeroPickStatCreateNestedManyWithoutPlayerInput
+  news?: Prisma.NewsCreateNestedManyWithoutAuthorInput
+  squadPresets?: Prisma.SquadPresetCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchCreateNestedManyWithoutWinnerInput
+}
+
+export type PlayerUncheckedCreateWithoutTournamentMatchesAsP1Input = {
+  id?: string
+  displayName: string
+  email?: string | null
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  pts?: number
+  role?: $Enums.PlayerRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  hostedMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHostInput
+  guestMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutGuestInput
+  ratingEntries?: Prisma.RatingEntryUncheckedCreateNestedManyWithoutPlayerInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutPlayerInput
+  matchPicks?: Prisma.MatchPickUncheckedCreateNestedManyWithoutPlayerInput
+  pickStats?: Prisma.HeroPickStatUncheckedCreateNestedManyWithoutPlayerInput
+  news?: Prisma.NewsUncheckedCreateNestedManyWithoutAuthorInput
+  squadPresets?: Prisma.SquadPresetUncheckedCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput
+}
+
+export type PlayerCreateOrConnectWithoutTournamentMatchesAsP1Input = {
+  where: Prisma.PlayerWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlayerCreateWithoutTournamentMatchesAsP1Input, Prisma.PlayerUncheckedCreateWithoutTournamentMatchesAsP1Input>
+}
+
+export type PlayerCreateWithoutTournamentMatchesAsP2Input = {
+  id?: string
+  displayName: string
+  email?: string | null
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  pts?: number
+  role?: $Enums.PlayerRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  hostedMatches?: Prisma.MatchCreateNestedManyWithoutHostInput
+  guestMatches?: Prisma.MatchCreateNestedManyWithoutGuestInput
+  ratingEntries?: Prisma.RatingEntryCreateNestedManyWithoutPlayerInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutPlayerInput
+  matchPicks?: Prisma.MatchPickCreateNestedManyWithoutPlayerInput
+  pickStats?: Prisma.HeroPickStatCreateNestedManyWithoutPlayerInput
+  news?: Prisma.NewsCreateNestedManyWithoutAuthorInput
+  squadPresets?: Prisma.SquadPresetCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesWon?: Prisma.TournamentMatchCreateNestedManyWithoutWinnerInput
+}
+
+export type PlayerUncheckedCreateWithoutTournamentMatchesAsP2Input = {
+  id?: string
+  displayName: string
+  email?: string | null
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  pts?: number
+  role?: $Enums.PlayerRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  hostedMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHostInput
+  guestMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutGuestInput
+  ratingEntries?: Prisma.RatingEntryUncheckedCreateNestedManyWithoutPlayerInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutPlayerInput
+  matchPicks?: Prisma.MatchPickUncheckedCreateNestedManyWithoutPlayerInput
+  pickStats?: Prisma.HeroPickStatUncheckedCreateNestedManyWithoutPlayerInput
+  news?: Prisma.NewsUncheckedCreateNestedManyWithoutAuthorInput
+  squadPresets?: Prisma.SquadPresetUncheckedCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutWinnerInput
+}
+
+export type PlayerCreateOrConnectWithoutTournamentMatchesAsP2Input = {
+  where: Prisma.PlayerWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlayerCreateWithoutTournamentMatchesAsP2Input, Prisma.PlayerUncheckedCreateWithoutTournamentMatchesAsP2Input>
+}
+
+export type PlayerCreateWithoutTournamentMatchesWonInput = {
+  id?: string
+  displayName: string
+  email?: string | null
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  pts?: number
+  role?: $Enums.PlayerRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  hostedMatches?: Prisma.MatchCreateNestedManyWithoutHostInput
+  guestMatches?: Prisma.MatchCreateNestedManyWithoutGuestInput
+  ratingEntries?: Prisma.RatingEntryCreateNestedManyWithoutPlayerInput
+  oauthAccounts?: Prisma.OAuthAccountCreateNestedManyWithoutPlayerInput
+  matchPicks?: Prisma.MatchPickCreateNestedManyWithoutPlayerInput
+  pickStats?: Prisma.HeroPickStatCreateNestedManyWithoutPlayerInput
+  news?: Prisma.NewsCreateNestedManyWithoutAuthorInput
+  squadPresets?: Prisma.SquadPresetCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchCreateNestedManyWithoutPlayer2Input
+}
+
+export type PlayerUncheckedCreateWithoutTournamentMatchesWonInput = {
+  id?: string
+  displayName: string
+  email?: string | null
+  passwordHash?: string | null
+  avatarUrl?: string | null
+  pts?: number
+  role?: $Enums.PlayerRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  hostedMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHostInput
+  guestMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutGuestInput
+  ratingEntries?: Prisma.RatingEntryUncheckedCreateNestedManyWithoutPlayerInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedCreateNestedManyWithoutPlayerInput
+  matchPicks?: Prisma.MatchPickUncheckedCreateNestedManyWithoutPlayerInput
+  pickStats?: Prisma.HeroPickStatUncheckedCreateNestedManyWithoutPlayerInput
+  news?: Prisma.NewsUncheckedCreateNestedManyWithoutAuthorInput
+  squadPresets?: Prisma.SquadPresetUncheckedCreateNestedManyWithoutPlayerInput
+  createdTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutCreatedByInput
+  wonTournaments?: Prisma.TournamentUncheckedCreateNestedManyWithoutWinnerInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedCreateNestedManyWithoutPlayerInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutPlayerInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedCreateNestedManyWithoutInvitedByInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer1Input
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedCreateNestedManyWithoutPlayer2Input
+}
+
+export type PlayerCreateOrConnectWithoutTournamentMatchesWonInput = {
+  where: Prisma.PlayerWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlayerCreateWithoutTournamentMatchesWonInput, Prisma.PlayerUncheckedCreateWithoutTournamentMatchesWonInput>
+}
+
+export type PlayerUpsertWithoutTournamentMatchesAsP1Input = {
+  update: Prisma.XOR<Prisma.PlayerUpdateWithoutTournamentMatchesAsP1Input, Prisma.PlayerUncheckedUpdateWithoutTournamentMatchesAsP1Input>
+  create: Prisma.XOR<Prisma.PlayerCreateWithoutTournamentMatchesAsP1Input, Prisma.PlayerUncheckedCreateWithoutTournamentMatchesAsP1Input>
+  where?: Prisma.PlayerWhereInput
+}
+
+export type PlayerUpdateToOneWithWhereWithoutTournamentMatchesAsP1Input = {
+  where?: Prisma.PlayerWhereInput
+  data: Prisma.XOR<Prisma.PlayerUpdateWithoutTournamentMatchesAsP1Input, Prisma.PlayerUncheckedUpdateWithoutTournamentMatchesAsP1Input>
+}
+
+export type PlayerUpdateWithoutTournamentMatchesAsP1Input = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pts?: Prisma.IntFieldUpdateOperationsInput | number
+  role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hostedMatches?: Prisma.MatchUpdateManyWithoutHostNestedInput
+  guestMatches?: Prisma.MatchUpdateManyWithoutGuestNestedInput
+  ratingEntries?: Prisma.RatingEntryUpdateManyWithoutPlayerNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutPlayerNestedInput
+  matchPicks?: Prisma.MatchPickUpdateManyWithoutPlayerNestedInput
+  pickStats?: Prisma.HeroPickStatUpdateManyWithoutPlayerNestedInput
+  news?: Prisma.NewsUpdateManyWithoutAuthorNestedInput
+  squadPresets?: Prisma.SquadPresetUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUpdateManyWithoutWinnerNestedInput
+}
+
+export type PlayerUncheckedUpdateWithoutTournamentMatchesAsP1Input = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pts?: Prisma.IntFieldUpdateOperationsInput | number
+  role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hostedMatches?: Prisma.MatchUncheckedUpdateManyWithoutHostNestedInput
+  guestMatches?: Prisma.MatchUncheckedUpdateManyWithoutGuestNestedInput
+  ratingEntries?: Prisma.RatingEntryUncheckedUpdateManyWithoutPlayerNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutPlayerNestedInput
+  matchPicks?: Prisma.MatchPickUncheckedUpdateManyWithoutPlayerNestedInput
+  pickStats?: Prisma.HeroPickStatUncheckedUpdateManyWithoutPlayerNestedInput
+  news?: Prisma.NewsUncheckedUpdateManyWithoutAuthorNestedInput
+  squadPresets?: Prisma.SquadPresetUncheckedUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput
+}
+
+export type PlayerUpsertWithoutTournamentMatchesAsP2Input = {
+  update: Prisma.XOR<Prisma.PlayerUpdateWithoutTournamentMatchesAsP2Input, Prisma.PlayerUncheckedUpdateWithoutTournamentMatchesAsP2Input>
+  create: Prisma.XOR<Prisma.PlayerCreateWithoutTournamentMatchesAsP2Input, Prisma.PlayerUncheckedCreateWithoutTournamentMatchesAsP2Input>
+  where?: Prisma.PlayerWhereInput
+}
+
+export type PlayerUpdateToOneWithWhereWithoutTournamentMatchesAsP2Input = {
+  where?: Prisma.PlayerWhereInput
+  data: Prisma.XOR<Prisma.PlayerUpdateWithoutTournamentMatchesAsP2Input, Prisma.PlayerUncheckedUpdateWithoutTournamentMatchesAsP2Input>
+}
+
+export type PlayerUpdateWithoutTournamentMatchesAsP2Input = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pts?: Prisma.IntFieldUpdateOperationsInput | number
+  role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hostedMatches?: Prisma.MatchUpdateManyWithoutHostNestedInput
+  guestMatches?: Prisma.MatchUpdateManyWithoutGuestNestedInput
+  ratingEntries?: Prisma.RatingEntryUpdateManyWithoutPlayerNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutPlayerNestedInput
+  matchPicks?: Prisma.MatchPickUpdateManyWithoutPlayerNestedInput
+  pickStats?: Prisma.HeroPickStatUpdateManyWithoutPlayerNestedInput
+  news?: Prisma.NewsUpdateManyWithoutAuthorNestedInput
+  squadPresets?: Prisma.SquadPresetUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUpdateManyWithoutWinnerNestedInput
+}
+
+export type PlayerUncheckedUpdateWithoutTournamentMatchesAsP2Input = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pts?: Prisma.IntFieldUpdateOperationsInput | number
+  role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hostedMatches?: Prisma.MatchUncheckedUpdateManyWithoutHostNestedInput
+  guestMatches?: Prisma.MatchUncheckedUpdateManyWithoutGuestNestedInput
+  ratingEntries?: Prisma.RatingEntryUncheckedUpdateManyWithoutPlayerNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutPlayerNestedInput
+  matchPicks?: Prisma.MatchPickUncheckedUpdateManyWithoutPlayerNestedInput
+  pickStats?: Prisma.HeroPickStatUncheckedUpdateManyWithoutPlayerNestedInput
+  news?: Prisma.NewsUncheckedUpdateManyWithoutAuthorNestedInput
+  squadPresets?: Prisma.SquadPresetUncheckedUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesWon?: Prisma.TournamentMatchUncheckedUpdateManyWithoutWinnerNestedInput
+}
+
+export type PlayerUpsertWithoutTournamentMatchesWonInput = {
+  update: Prisma.XOR<Prisma.PlayerUpdateWithoutTournamentMatchesWonInput, Prisma.PlayerUncheckedUpdateWithoutTournamentMatchesWonInput>
+  create: Prisma.XOR<Prisma.PlayerCreateWithoutTournamentMatchesWonInput, Prisma.PlayerUncheckedCreateWithoutTournamentMatchesWonInput>
+  where?: Prisma.PlayerWhereInput
+}
+
+export type PlayerUpdateToOneWithWhereWithoutTournamentMatchesWonInput = {
+  where?: Prisma.PlayerWhereInput
+  data: Prisma.XOR<Prisma.PlayerUpdateWithoutTournamentMatchesWonInput, Prisma.PlayerUncheckedUpdateWithoutTournamentMatchesWonInput>
+}
+
+export type PlayerUpdateWithoutTournamentMatchesWonInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pts?: Prisma.IntFieldUpdateOperationsInput | number
+  role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hostedMatches?: Prisma.MatchUpdateManyWithoutHostNestedInput
+  guestMatches?: Prisma.MatchUpdateManyWithoutGuestNestedInput
+  ratingEntries?: Prisma.RatingEntryUpdateManyWithoutPlayerNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUpdateManyWithoutPlayerNestedInput
+  matchPicks?: Prisma.MatchPickUpdateManyWithoutPlayerNestedInput
+  pickStats?: Prisma.HeroPickStatUpdateManyWithoutPlayerNestedInput
+  news?: Prisma.NewsUpdateManyWithoutAuthorNestedInput
+  squadPresets?: Prisma.SquadPresetUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUpdateManyWithoutPlayer2NestedInput
+}
+
+export type PlayerUncheckedUpdateWithoutTournamentMatchesWonInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pts?: Prisma.IntFieldUpdateOperationsInput | number
+  role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hostedMatches?: Prisma.MatchUncheckedUpdateManyWithoutHostNestedInput
+  guestMatches?: Prisma.MatchUncheckedUpdateManyWithoutGuestNestedInput
+  ratingEntries?: Prisma.RatingEntryUncheckedUpdateManyWithoutPlayerNestedInput
+  oauthAccounts?: Prisma.OAuthAccountUncheckedUpdateManyWithoutPlayerNestedInput
+  matchPicks?: Prisma.MatchPickUncheckedUpdateManyWithoutPlayerNestedInput
+  pickStats?: Prisma.HeroPickStatUncheckedUpdateManyWithoutPlayerNestedInput
+  news?: Prisma.NewsUncheckedUpdateManyWithoutAuthorNestedInput
+  squadPresets?: Prisma.SquadPresetUncheckedUpdateManyWithoutPlayerNestedInput
+  createdTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutCreatedByNestedInput
+  wonTournaments?: Prisma.TournamentUncheckedUpdateManyWithoutWinnerNestedInput
+  tournamentEntries?: Prisma.TournamentParticipantUncheckedUpdateManyWithoutPlayerNestedInput
+  receivedTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutPlayerNestedInput
+  sentTournamentInvs?: Prisma.TournamentInviteUncheckedUpdateManyWithoutInvitedByNestedInput
+  tournamentMatchesAsP1?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer1NestedInput
+  tournamentMatchesAsP2?: Prisma.TournamentMatchUncheckedUpdateManyWithoutPlayer2NestedInput
 }
 
 
@@ -1379,6 +2803,14 @@ export type PlayerCountOutputType = {
   pickStats: number
   news: number
   squadPresets: number
+  createdTournaments: number
+  wonTournaments: number
+  tournamentEntries: number
+  receivedTournamentInvs: number
+  sentTournamentInvs: number
+  tournamentMatchesAsP1: number
+  tournamentMatchesAsP2: number
+  tournamentMatchesWon: number
 }
 
 export type PlayerCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1390,6 +2822,14 @@ export type PlayerCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   pickStats?: boolean | PlayerCountOutputTypeCountPickStatsArgs
   news?: boolean | PlayerCountOutputTypeCountNewsArgs
   squadPresets?: boolean | PlayerCountOutputTypeCountSquadPresetsArgs
+  createdTournaments?: boolean | PlayerCountOutputTypeCountCreatedTournamentsArgs
+  wonTournaments?: boolean | PlayerCountOutputTypeCountWonTournamentsArgs
+  tournamentEntries?: boolean | PlayerCountOutputTypeCountTournamentEntriesArgs
+  receivedTournamentInvs?: boolean | PlayerCountOutputTypeCountReceivedTournamentInvsArgs
+  sentTournamentInvs?: boolean | PlayerCountOutputTypeCountSentTournamentInvsArgs
+  tournamentMatchesAsP1?: boolean | PlayerCountOutputTypeCountTournamentMatchesAsP1Args
+  tournamentMatchesAsP2?: boolean | PlayerCountOutputTypeCountTournamentMatchesAsP2Args
+  tournamentMatchesWon?: boolean | PlayerCountOutputTypeCountTournamentMatchesWonArgs
 }
 
 /**
@@ -1458,6 +2898,62 @@ export type PlayerCountOutputTypeCountSquadPresetsArgs<ExtArgs extends runtime.T
   where?: Prisma.SquadPresetWhereInput
 }
 
+/**
+ * PlayerCountOutputType without action
+ */
+export type PlayerCountOutputTypeCountCreatedTournamentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TournamentWhereInput
+}
+
+/**
+ * PlayerCountOutputType without action
+ */
+export type PlayerCountOutputTypeCountWonTournamentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TournamentWhereInput
+}
+
+/**
+ * PlayerCountOutputType without action
+ */
+export type PlayerCountOutputTypeCountTournamentEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TournamentParticipantWhereInput
+}
+
+/**
+ * PlayerCountOutputType without action
+ */
+export type PlayerCountOutputTypeCountReceivedTournamentInvsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TournamentInviteWhereInput
+}
+
+/**
+ * PlayerCountOutputType without action
+ */
+export type PlayerCountOutputTypeCountSentTournamentInvsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TournamentInviteWhereInput
+}
+
+/**
+ * PlayerCountOutputType without action
+ */
+export type PlayerCountOutputTypeCountTournamentMatchesAsP1Args<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TournamentMatchWhereInput
+}
+
+/**
+ * PlayerCountOutputType without action
+ */
+export type PlayerCountOutputTypeCountTournamentMatchesAsP2Args<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TournamentMatchWhereInput
+}
+
+/**
+ * PlayerCountOutputType without action
+ */
+export type PlayerCountOutputTypeCountTournamentMatchesWonArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TournamentMatchWhereInput
+}
+
 
 export type PlayerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1477,6 +2973,14 @@ export type PlayerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   pickStats?: boolean | Prisma.Player$pickStatsArgs<ExtArgs>
   news?: boolean | Prisma.Player$newsArgs<ExtArgs>
   squadPresets?: boolean | Prisma.Player$squadPresetsArgs<ExtArgs>
+  createdTournaments?: boolean | Prisma.Player$createdTournamentsArgs<ExtArgs>
+  wonTournaments?: boolean | Prisma.Player$wonTournamentsArgs<ExtArgs>
+  tournamentEntries?: boolean | Prisma.Player$tournamentEntriesArgs<ExtArgs>
+  receivedTournamentInvs?: boolean | Prisma.Player$receivedTournamentInvsArgs<ExtArgs>
+  sentTournamentInvs?: boolean | Prisma.Player$sentTournamentInvsArgs<ExtArgs>
+  tournamentMatchesAsP1?: boolean | Prisma.Player$tournamentMatchesAsP1Args<ExtArgs>
+  tournamentMatchesAsP2?: boolean | Prisma.Player$tournamentMatchesAsP2Args<ExtArgs>
+  tournamentMatchesWon?: boolean | Prisma.Player$tournamentMatchesWonArgs<ExtArgs>
   _count?: boolean | Prisma.PlayerCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["player"]>
 
@@ -1526,6 +3030,14 @@ export type PlayerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   pickStats?: boolean | Prisma.Player$pickStatsArgs<ExtArgs>
   news?: boolean | Prisma.Player$newsArgs<ExtArgs>
   squadPresets?: boolean | Prisma.Player$squadPresetsArgs<ExtArgs>
+  createdTournaments?: boolean | Prisma.Player$createdTournamentsArgs<ExtArgs>
+  wonTournaments?: boolean | Prisma.Player$wonTournamentsArgs<ExtArgs>
+  tournamentEntries?: boolean | Prisma.Player$tournamentEntriesArgs<ExtArgs>
+  receivedTournamentInvs?: boolean | Prisma.Player$receivedTournamentInvsArgs<ExtArgs>
+  sentTournamentInvs?: boolean | Prisma.Player$sentTournamentInvsArgs<ExtArgs>
+  tournamentMatchesAsP1?: boolean | Prisma.Player$tournamentMatchesAsP1Args<ExtArgs>
+  tournamentMatchesAsP2?: boolean | Prisma.Player$tournamentMatchesAsP2Args<ExtArgs>
+  tournamentMatchesWon?: boolean | Prisma.Player$tournamentMatchesWonArgs<ExtArgs>
   _count?: boolean | Prisma.PlayerCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PlayerIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1542,6 +3054,14 @@ export type $PlayerPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     pickStats: Prisma.$HeroPickStatPayload<ExtArgs>[]
     news: Prisma.$NewsPayload<ExtArgs>[]
     squadPresets: Prisma.$SquadPresetPayload<ExtArgs>[]
+    createdTournaments: Prisma.$TournamentPayload<ExtArgs>[]
+    wonTournaments: Prisma.$TournamentPayload<ExtArgs>[]
+    tournamentEntries: Prisma.$TournamentParticipantPayload<ExtArgs>[]
+    receivedTournamentInvs: Prisma.$TournamentInvitePayload<ExtArgs>[]
+    sentTournamentInvs: Prisma.$TournamentInvitePayload<ExtArgs>[]
+    tournamentMatchesAsP1: Prisma.$TournamentMatchPayload<ExtArgs>[]
+    tournamentMatchesAsP2: Prisma.$TournamentMatchPayload<ExtArgs>[]
+    tournamentMatchesWon: Prisma.$TournamentMatchPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1961,6 +3481,14 @@ export interface Prisma__PlayerClient<T, Null = never, ExtArgs extends runtime.T
   pickStats<T extends Prisma.Player$pickStatsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Player$pickStatsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HeroPickStatPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   news<T extends Prisma.Player$newsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Player$newsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NewsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   squadPresets<T extends Prisma.Player$squadPresetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Player$squadPresetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SquadPresetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdTournaments<T extends Prisma.Player$createdTournamentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Player$createdTournamentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TournamentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  wonTournaments<T extends Prisma.Player$wonTournamentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Player$wonTournamentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TournamentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tournamentEntries<T extends Prisma.Player$tournamentEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Player$tournamentEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TournamentParticipantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  receivedTournamentInvs<T extends Prisma.Player$receivedTournamentInvsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Player$receivedTournamentInvsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TournamentInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sentTournamentInvs<T extends Prisma.Player$sentTournamentInvsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Player$sentTournamentInvsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TournamentInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tournamentMatchesAsP1<T extends Prisma.Player$tournamentMatchesAsP1Args<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Player$tournamentMatchesAsP1Args<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TournamentMatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tournamentMatchesAsP2<T extends Prisma.Player$tournamentMatchesAsP2Args<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Player$tournamentMatchesAsP2Args<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TournamentMatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tournamentMatchesWon<T extends Prisma.Player$tournamentMatchesWonArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Player$tournamentMatchesWonArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TournamentMatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2576,6 +4104,198 @@ export type Player$squadPresetsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.SquadPresetScalarFieldEnum | Prisma.SquadPresetScalarFieldEnum[]
+}
+
+/**
+ * Player.createdTournaments
+ */
+export type Player$createdTournamentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Tournament
+   */
+  select?: Prisma.TournamentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Tournament
+   */
+  omit?: Prisma.TournamentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TournamentInclude<ExtArgs> | null
+  where?: Prisma.TournamentWhereInput
+  orderBy?: Prisma.TournamentOrderByWithRelationInput | Prisma.TournamentOrderByWithRelationInput[]
+  cursor?: Prisma.TournamentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TournamentScalarFieldEnum | Prisma.TournamentScalarFieldEnum[]
+}
+
+/**
+ * Player.wonTournaments
+ */
+export type Player$wonTournamentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Tournament
+   */
+  select?: Prisma.TournamentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Tournament
+   */
+  omit?: Prisma.TournamentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TournamentInclude<ExtArgs> | null
+  where?: Prisma.TournamentWhereInput
+  orderBy?: Prisma.TournamentOrderByWithRelationInput | Prisma.TournamentOrderByWithRelationInput[]
+  cursor?: Prisma.TournamentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TournamentScalarFieldEnum | Prisma.TournamentScalarFieldEnum[]
+}
+
+/**
+ * Player.tournamentEntries
+ */
+export type Player$tournamentEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TournamentParticipant
+   */
+  select?: Prisma.TournamentParticipantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TournamentParticipant
+   */
+  omit?: Prisma.TournamentParticipantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TournamentParticipantInclude<ExtArgs> | null
+  where?: Prisma.TournamentParticipantWhereInput
+  orderBy?: Prisma.TournamentParticipantOrderByWithRelationInput | Prisma.TournamentParticipantOrderByWithRelationInput[]
+  cursor?: Prisma.TournamentParticipantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TournamentParticipantScalarFieldEnum | Prisma.TournamentParticipantScalarFieldEnum[]
+}
+
+/**
+ * Player.receivedTournamentInvs
+ */
+export type Player$receivedTournamentInvsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TournamentInvite
+   */
+  select?: Prisma.TournamentInviteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TournamentInvite
+   */
+  omit?: Prisma.TournamentInviteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TournamentInviteInclude<ExtArgs> | null
+  where?: Prisma.TournamentInviteWhereInput
+  orderBy?: Prisma.TournamentInviteOrderByWithRelationInput | Prisma.TournamentInviteOrderByWithRelationInput[]
+  cursor?: Prisma.TournamentInviteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TournamentInviteScalarFieldEnum | Prisma.TournamentInviteScalarFieldEnum[]
+}
+
+/**
+ * Player.sentTournamentInvs
+ */
+export type Player$sentTournamentInvsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TournamentInvite
+   */
+  select?: Prisma.TournamentInviteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TournamentInvite
+   */
+  omit?: Prisma.TournamentInviteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TournamentInviteInclude<ExtArgs> | null
+  where?: Prisma.TournamentInviteWhereInput
+  orderBy?: Prisma.TournamentInviteOrderByWithRelationInput | Prisma.TournamentInviteOrderByWithRelationInput[]
+  cursor?: Prisma.TournamentInviteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TournamentInviteScalarFieldEnum | Prisma.TournamentInviteScalarFieldEnum[]
+}
+
+/**
+ * Player.tournamentMatchesAsP1
+ */
+export type Player$tournamentMatchesAsP1Args<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TournamentMatch
+   */
+  select?: Prisma.TournamentMatchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TournamentMatch
+   */
+  omit?: Prisma.TournamentMatchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TournamentMatchInclude<ExtArgs> | null
+  where?: Prisma.TournamentMatchWhereInput
+  orderBy?: Prisma.TournamentMatchOrderByWithRelationInput | Prisma.TournamentMatchOrderByWithRelationInput[]
+  cursor?: Prisma.TournamentMatchWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TournamentMatchScalarFieldEnum | Prisma.TournamentMatchScalarFieldEnum[]
+}
+
+/**
+ * Player.tournamentMatchesAsP2
+ */
+export type Player$tournamentMatchesAsP2Args<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TournamentMatch
+   */
+  select?: Prisma.TournamentMatchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TournamentMatch
+   */
+  omit?: Prisma.TournamentMatchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TournamentMatchInclude<ExtArgs> | null
+  where?: Prisma.TournamentMatchWhereInput
+  orderBy?: Prisma.TournamentMatchOrderByWithRelationInput | Prisma.TournamentMatchOrderByWithRelationInput[]
+  cursor?: Prisma.TournamentMatchWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TournamentMatchScalarFieldEnum | Prisma.TournamentMatchScalarFieldEnum[]
+}
+
+/**
+ * Player.tournamentMatchesWon
+ */
+export type Player$tournamentMatchesWonArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TournamentMatch
+   */
+  select?: Prisma.TournamentMatchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TournamentMatch
+   */
+  omit?: Prisma.TournamentMatchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TournamentMatchInclude<ExtArgs> | null
+  where?: Prisma.TournamentMatchWhereInput
+  orderBy?: Prisma.TournamentMatchOrderByWithRelationInput | Prisma.TournamentMatchOrderByWithRelationInput[]
+  cursor?: Prisma.TournamentMatchWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TournamentMatchScalarFieldEnum | Prisma.TournamentMatchScalarFieldEnum[]
 }
 
 /**

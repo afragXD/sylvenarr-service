@@ -146,4 +146,26 @@ export const playersController = new Elysia({ prefix: '/players', tags: ['Player
         summary: 'Детали завершённого матча текущего игрока',
       },
     }
+  )
+  .get(
+    '/search',
+    async ({ query }) => {
+      const limit = query.limit ? Number(query.limit) : 15;
+      return await PlayersService.searchByDisplayName(
+        query.q ?? '',
+        Number.isFinite(limit) ? limit : 15
+      );
+    },
+    {
+      requireAdmin: true,
+      query: PlayersModel.searchPlayersQuery,
+      response: {
+        200: t.Array(PlayersModel.playerSearchItem),
+        401: PlayersModel.errorResponse,
+        403: PlayersModel.errorResponse,
+      },
+      detail: {
+        summary: 'Поиск игроков по нику (для приглашений в турниры)',
+      },
+    }
   );

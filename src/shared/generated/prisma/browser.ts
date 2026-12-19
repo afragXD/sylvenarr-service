@@ -77,3 +77,33 @@ export type HeroPickStat = Prisma.HeroPickStatModel
  * Запись результата матча для рейтинга.
  */
 export type RatingEntry = Prisma.RatingEntryModel
+/**
+ * Model Tournament
+ * Официальный турнир.
+ */
+export type Tournament = Prisma.TournamentModel
+/**
+ * Model TournamentParticipant
+ * Участник турнира.
+ */
+export type TournamentParticipant = Prisma.TournamentParticipantModel
+/**
+ * Model TournamentInvite
+ * Персональное приглашение игрока в закрытый турнир.
+ */
+export type TournamentInvite = Prisma.TournamentInviteModel
+/**
+ * Model TournamentRound
+ * Раунд турнирной сетки и его базовое расписание.
+ */
+export type TournamentRound = Prisma.TournamentRoundModel
+/**
+ * Model TournamentMatch
+ * Пара (серия Bo1/Bo3/Bo5) в турнирной сетке.
+ */
+export type TournamentMatch = Prisma.TournamentMatchModel
+/**
+ * Model TournamentMatchGame
+ * Отдельная партия (Match) в рамках турнирной серии.
+ */
+export type TournamentMatchGame = Prisma.TournamentMatchGameModel

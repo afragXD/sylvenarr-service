@@ -53,6 +53,47 @@ export const matchesController = new Elysia({ prefix: '/matches', tags: ['Matche
     }
   )
   .get(
+    '/live',
+    async ({ query }) => {
+      const onlyTournament = query.onlyTournament === 'true' || query.onlyTournament === '1';
+      const limit = query.limit ? Number(query.limit) : undefined;
+      return await MatchesService.listLiveMatches({
+        onlyTournament,
+        limit: limit && Number.isFinite(limit) ? limit : undefined,
+      });
+    },
+    {
+      query: MatchesModel.liveMatchesQuery,
+      response: {
+        200: t.Array(MatchesModel.liveMatchItem),
+      },
+      detail: {
+        summary: 'Активные публичные бои для просмотра в реальном времени',
+      },
+    }
+  )
+  .get(
+    '/:id/spectate',
+    async ({ params, status }) => {
+      const result = await MatchesService.findForSpectator(params.id);
+      if (!result.ok) {
+        return status(result.status, { message: result.message });
+      }
+      return result.match;
+    },
+    {
+      params: MatchesModel.idParams,
+      response: {
+        200: MatchesModel.match,
+        403: MatchesModel.errorResponse,
+        404: MatchesModel.errorResponse,
+      },
+      detail: {
+        summary: 'Получить состояние матча в режиме зрителя (доступно гостям)',
+      },
+    }
+  )
+  .get(
     '/:id',
     async ({ params, player, status }) => {
       const match = await MatchesService.findById(params.id, player.id);

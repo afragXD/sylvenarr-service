@@ -25,8 +25,14 @@ import {
   neighbourBehind,
   runPreChoice,
 } from './abilities';
+import { applyBeerCompanyMoraleRoundStart } from './abilities/beer-elemental';
 import { maybeKillHorse } from './abilities/knight';
-import { CONCEALED_TARGET_MESSAGE, isConcealedFrom, moveToOtherRow, omitConcealed } from './abilities/targets';
+import {
+  CONCEALED_TARGET_MESSAGE,
+  isConcealedFrom,
+  moveToOtherRow,
+  omitConcealed,
+} from './abilities/targets';
 import { basicAttackKind } from './attack-style';
 import {
   dealDamage,
@@ -46,8 +52,8 @@ import {
   tickEffectsOnTurnStart,
 } from './effects';
 import { setEffectState } from './effects/context';
+import { genderForClass } from './gender';
 import { levelUpLivingUnits, levelUpUnit } from './level';
-import { applyBeerCompanyMoraleRoundStart } from './abilities/beer-elemental';
 import {
   applyIllnessTurnStart,
   applyMasochismRoundStart,
@@ -56,7 +62,6 @@ import {
   maybeRewardHighMorale,
   normalizeUnit,
 } from './morale';
-import { genderForClass } from './gender';
 import { summarizeResists } from './resists';
 import { HEALTH_BONUS, MAX_ROUNDS, MAX_ROW_SIZE, MAX_TEAM_SIZE, ROW_FRONT } from './settings';
 import { dropSfx, pushSfx } from './sfx';
@@ -569,7 +574,7 @@ export function applyAction(
           choice: input.choice,
           continuingPrompt: true,
         }),
-        wasHidden,
+        wasHidden
       );
     }
     if (input.action !== 'ability' || !input.choice) {
@@ -712,7 +717,7 @@ export function applyAction(
         targetId: input.targetId,
         choice: input.choice,
       }),
-      wasHidden,
+      wasHidden
     );
   }
 
@@ -764,7 +769,7 @@ export function applyAction(
 function rejectConcealedAction(
   state: BattleState,
   actor: BattleUnit,
-  ids: readonly (string | undefined)[],
+  ids: readonly (string | undefined)[]
 ): string | null {
   for (const id of ids) {
     if (!id) {
@@ -787,7 +792,7 @@ function settleAbility(
     keepTurn?: boolean;
     extraTurnForUnitId?: string;
   },
-  wasHidden: boolean,
+  wasHidden: boolean
 ): { ok: true } | { ok: false; message: string } {
   if (outcome.status === 'reject') {
     return { ok: false, message: outcome.message ?? 'Способность недоступна' };
@@ -822,7 +827,7 @@ function settleItem(
   state: BattleState,
   actor: BattleUnit,
   result: ReturnType<typeof applyItemAction>,
-  wasHidden: boolean,
+  wasHidden: boolean
 ): { ok: true } | { ok: false; message: string } {
   if (!result.ok) {
     return { ok: false, message: result.message };
@@ -872,7 +877,7 @@ function applySkillAction(
   if (skill.kind === 'cleave') {
     const enemies = omitConcealed(
       actor,
-      state.units.filter((unit) => unit.alive && unit.team !== actor.team),
+      state.units.filter((unit) => unit.alive && unit.team !== actor.team)
     );
     if (enemies.length === 0) {
       return { ok: false, message: 'Нет целей' };
@@ -1025,8 +1030,8 @@ function resolveAttackWithClassMods(
       actor,
       state.units.filter(
         (unit) =>
-          unit.alive && unit.team !== actor.team && unit.row === ROW_FRONT && unit.id !== target.id,
-      ),
+          unit.alive && unit.team !== actor.team && unit.row === ROW_FRONT && unit.id !== target.id
+      )
     );
     for (const enemy of extras) {
       const cleave = dealDamage(
@@ -1318,6 +1323,13 @@ export function toBattleSummary(state: BattleState) {
       accuracy: unit.accuracy,
       power: unit.power,
       critBank: unit.critBank,
+      dodgeBank: unit.dodgeBank ?? 0,
+      armorPenetration: unit.armorPenetration ?? 0,
+      healRate: unit.healRate ?? 1,
+      cumRage: unit.cumRage ?? 0,
+      gun: unit.gun ?? 0,
+      darts: unit.darts ?? 0,
+      authority: unit.authority ?? 0,
       ultaCharges: unit.ultaCharges,
       lvl: unit.lvl,
       morale: unit.morale,
@@ -1343,3 +1355,26 @@ export function toBattleSummary(state: BattleState) {
 }
 
 export type BattleSummary = ReturnType<typeof toBattleSummary>;
+
+/**
+ * Санитайзнутый снимок боя для зрителей: скрывает личные варианты выбора перков
+ * и интерактивные подсказки/цели активного игрока (anti-ghosting).
+ */
+export function toSpectatorBattleSummary(state: BattleState): BattleSummary {
+  const full = toBattleSummary(state);
+  return {
+    ...full,
+    legalTargetIds: [],
+    legalSkillTargetIds: [],
+    abilities: [],
+    pendingPrompt: null,
+    perkOffers: full.perkOffers
+      ? full.perkOffers.map((offer) => ({
+          unitId: offer.unitId,
+          playerId: offer.playerId,
+          done: offer.done,
+          options: [],
+        }))
+      : null,
+  };
+}

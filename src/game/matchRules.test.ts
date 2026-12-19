@@ -101,4 +101,29 @@ describe('parseMatchRules', () => {
       expect(friendly.rules.rated).toBe(false);
     }
   });
+
+  test('defaults presetsAllowed, allowDrawOffer, spectatorsAllowed, bannedHeroCodes', () => {
+    const def = parseMatchRules({});
+    expect(def.ok).toBe(true);
+    if (def.ok) {
+      expect(def.rules.presetsAllowed).toBe(true);
+      expect(def.rules.allowDrawOffer).toBe(true);
+      expect(def.rules.spectatorsAllowed).toBe(true);
+      expect(def.rules.bannedHeroCodes).toEqual([]);
+    }
+
+    const custom = parseMatchRules({
+      presetsAllowed: false,
+      allowDrawOffer: false,
+      spectatorsAllowed: false,
+      bannedHeroCodes: ['Archlich', 'Archlich', '  ', 'Titan'],
+    });
+    expect(custom.ok).toBe(true);
+    if (custom.ok) {
+      expect(custom.rules.presetsAllowed).toBe(false);
+      expect(custom.rules.allowDrawOffer).toBe(false);
+      expect(custom.rules.spectatorsAllowed).toBe(false);
+      expect(custom.rules.bannedHeroCodes).toEqual(['Archlich', 'Titan']);
+    }
+  });
 });

@@ -395,7 +395,13 @@ export const ModelName = {
   SquadPreset: 'SquadPreset',
   SquadPresetSlot: 'SquadPresetSlot',
   HeroPickStat: 'HeroPickStat',
-  RatingEntry: 'RatingEntry'
+  RatingEntry: 'RatingEntry',
+  Tournament: 'Tournament',
+  TournamentParticipant: 'TournamentParticipant',
+  TournamentInvite: 'TournamentInvite',
+  TournamentRound: 'TournamentRound',
+  TournamentMatch: 'TournamentMatch',
+  TournamentMatchGame: 'TournamentMatchGame'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -411,7 +417,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "heroClass" | "heroRoleTag" | "heroClassRoleTag" | "player" | "news" | "oAuthAccount" | "match" | "matchPick" | "squadPreset" | "squadPresetSlot" | "heroPickStat" | "ratingEntry"
+    modelProps: "heroClass" | "heroRoleTag" | "heroClassRoleTag" | "player" | "news" | "oAuthAccount" | "match" | "matchPick" | "squadPreset" | "squadPresetSlot" | "heroPickStat" | "ratingEntry" | "tournament" | "tournamentParticipant" | "tournamentInvite" | "tournamentRound" | "tournamentMatch" | "tournamentMatchGame"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1303,6 +1309,450 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Tournament: {
+      payload: Prisma.$TournamentPayload<ExtArgs>
+      fields: Prisma.TournamentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TournamentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TournamentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentPayload>
+        }
+        findFirst: {
+          args: Prisma.TournamentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TournamentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentPayload>
+        }
+        findMany: {
+          args: Prisma.TournamentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentPayload>[]
+        }
+        create: {
+          args: Prisma.TournamentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentPayload>
+        }
+        createMany: {
+          args: Prisma.TournamentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TournamentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentPayload>[]
+        }
+        delete: {
+          args: Prisma.TournamentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentPayload>
+        }
+        update: {
+          args: Prisma.TournamentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentPayload>
+        }
+        deleteMany: {
+          args: Prisma.TournamentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TournamentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TournamentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentPayload>[]
+        }
+        upsert: {
+          args: Prisma.TournamentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentPayload>
+        }
+        aggregate: {
+          args: Prisma.TournamentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTournament>
+        }
+        groupBy: {
+          args: Prisma.TournamentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TournamentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TournamentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TournamentCountAggregateOutputType> | number
+        }
+      }
+    }
+    TournamentParticipant: {
+      payload: Prisma.$TournamentParticipantPayload<ExtArgs>
+      fields: Prisma.TournamentParticipantFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TournamentParticipantFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentParticipantPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TournamentParticipantFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentParticipantPayload>
+        }
+        findFirst: {
+          args: Prisma.TournamentParticipantFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentParticipantPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TournamentParticipantFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentParticipantPayload>
+        }
+        findMany: {
+          args: Prisma.TournamentParticipantFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentParticipantPayload>[]
+        }
+        create: {
+          args: Prisma.TournamentParticipantCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentParticipantPayload>
+        }
+        createMany: {
+          args: Prisma.TournamentParticipantCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TournamentParticipantCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentParticipantPayload>[]
+        }
+        delete: {
+          args: Prisma.TournamentParticipantDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentParticipantPayload>
+        }
+        update: {
+          args: Prisma.TournamentParticipantUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentParticipantPayload>
+        }
+        deleteMany: {
+          args: Prisma.TournamentParticipantDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TournamentParticipantUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TournamentParticipantUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentParticipantPayload>[]
+        }
+        upsert: {
+          args: Prisma.TournamentParticipantUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentParticipantPayload>
+        }
+        aggregate: {
+          args: Prisma.TournamentParticipantAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTournamentParticipant>
+        }
+        groupBy: {
+          args: Prisma.TournamentParticipantGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TournamentParticipantGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TournamentParticipantCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TournamentParticipantCountAggregateOutputType> | number
+        }
+      }
+    }
+    TournamentInvite: {
+      payload: Prisma.$TournamentInvitePayload<ExtArgs>
+      fields: Prisma.TournamentInviteFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TournamentInviteFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentInvitePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TournamentInviteFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentInvitePayload>
+        }
+        findFirst: {
+          args: Prisma.TournamentInviteFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentInvitePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TournamentInviteFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentInvitePayload>
+        }
+        findMany: {
+          args: Prisma.TournamentInviteFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentInvitePayload>[]
+        }
+        create: {
+          args: Prisma.TournamentInviteCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentInvitePayload>
+        }
+        createMany: {
+          args: Prisma.TournamentInviteCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TournamentInviteCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentInvitePayload>[]
+        }
+        delete: {
+          args: Prisma.TournamentInviteDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentInvitePayload>
+        }
+        update: {
+          args: Prisma.TournamentInviteUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentInvitePayload>
+        }
+        deleteMany: {
+          args: Prisma.TournamentInviteDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TournamentInviteUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TournamentInviteUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentInvitePayload>[]
+        }
+        upsert: {
+          args: Prisma.TournamentInviteUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentInvitePayload>
+        }
+        aggregate: {
+          args: Prisma.TournamentInviteAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTournamentInvite>
+        }
+        groupBy: {
+          args: Prisma.TournamentInviteGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TournamentInviteGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TournamentInviteCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TournamentInviteCountAggregateOutputType> | number
+        }
+      }
+    }
+    TournamentRound: {
+      payload: Prisma.$TournamentRoundPayload<ExtArgs>
+      fields: Prisma.TournamentRoundFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TournamentRoundFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentRoundPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TournamentRoundFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentRoundPayload>
+        }
+        findFirst: {
+          args: Prisma.TournamentRoundFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentRoundPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TournamentRoundFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentRoundPayload>
+        }
+        findMany: {
+          args: Prisma.TournamentRoundFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentRoundPayload>[]
+        }
+        create: {
+          args: Prisma.TournamentRoundCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentRoundPayload>
+        }
+        createMany: {
+          args: Prisma.TournamentRoundCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TournamentRoundCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentRoundPayload>[]
+        }
+        delete: {
+          args: Prisma.TournamentRoundDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentRoundPayload>
+        }
+        update: {
+          args: Prisma.TournamentRoundUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentRoundPayload>
+        }
+        deleteMany: {
+          args: Prisma.TournamentRoundDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TournamentRoundUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TournamentRoundUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentRoundPayload>[]
+        }
+        upsert: {
+          args: Prisma.TournamentRoundUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentRoundPayload>
+        }
+        aggregate: {
+          args: Prisma.TournamentRoundAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTournamentRound>
+        }
+        groupBy: {
+          args: Prisma.TournamentRoundGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TournamentRoundGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TournamentRoundCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TournamentRoundCountAggregateOutputType> | number
+        }
+      }
+    }
+    TournamentMatch: {
+      payload: Prisma.$TournamentMatchPayload<ExtArgs>
+      fields: Prisma.TournamentMatchFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TournamentMatchFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentMatchPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TournamentMatchFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentMatchPayload>
+        }
+        findFirst: {
+          args: Prisma.TournamentMatchFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentMatchPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TournamentMatchFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentMatchPayload>
+        }
+        findMany: {
+          args: Prisma.TournamentMatchFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentMatchPayload>[]
+        }
+        create: {
+          args: Prisma.TournamentMatchCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentMatchPayload>
+        }
+        createMany: {
+          args: Prisma.TournamentMatchCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TournamentMatchCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentMatchPayload>[]
+        }
+        delete: {
+          args: Prisma.TournamentMatchDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentMatchPayload>
+        }
+        update: {
+          args: Prisma.TournamentMatchUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentMatchPayload>
+        }
+        deleteMany: {
+          args: Prisma.TournamentMatchDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TournamentMatchUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TournamentMatchUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentMatchPayload>[]
+        }
+        upsert: {
+          args: Prisma.TournamentMatchUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentMatchPayload>
+        }
+        aggregate: {
+          args: Prisma.TournamentMatchAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTournamentMatch>
+        }
+        groupBy: {
+          args: Prisma.TournamentMatchGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TournamentMatchGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TournamentMatchCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TournamentMatchCountAggregateOutputType> | number
+        }
+      }
+    }
+    TournamentMatchGame: {
+      payload: Prisma.$TournamentMatchGamePayload<ExtArgs>
+      fields: Prisma.TournamentMatchGameFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TournamentMatchGameFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentMatchGamePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TournamentMatchGameFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentMatchGamePayload>
+        }
+        findFirst: {
+          args: Prisma.TournamentMatchGameFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentMatchGamePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TournamentMatchGameFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentMatchGamePayload>
+        }
+        findMany: {
+          args: Prisma.TournamentMatchGameFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentMatchGamePayload>[]
+        }
+        create: {
+          args: Prisma.TournamentMatchGameCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentMatchGamePayload>
+        }
+        createMany: {
+          args: Prisma.TournamentMatchGameCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TournamentMatchGameCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentMatchGamePayload>[]
+        }
+        delete: {
+          args: Prisma.TournamentMatchGameDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentMatchGamePayload>
+        }
+        update: {
+          args: Prisma.TournamentMatchGameUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentMatchGamePayload>
+        }
+        deleteMany: {
+          args: Prisma.TournamentMatchGameDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TournamentMatchGameUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TournamentMatchGameUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentMatchGamePayload>[]
+        }
+        upsert: {
+          args: Prisma.TournamentMatchGameUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TournamentMatchGamePayload>
+        }
+        aggregate: {
+          args: Prisma.TournamentMatchGameAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTournamentMatchGame>
+        }
+        groupBy: {
+          args: Prisma.TournamentMatchGameGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TournamentMatchGameGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TournamentMatchGameCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TournamentMatchGameCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1517,6 +1967,123 @@ export const RatingEntryScalarFieldEnum = {
 export type RatingEntryScalarFieldEnum = (typeof RatingEntryScalarFieldEnum)[keyof typeof RatingEntryScalarFieldEnum]
 
 
+export const TournamentScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  title: 'title',
+  description: 'description',
+  coverUrl: 'coverUrl',
+  visibility: 'visibility',
+  format: 'format',
+  status: 'status',
+  seedingMode: 'seedingMode',
+  maxParticipants: 'maxParticipants',
+  bestOf: 'bestOf',
+  finalBestOf: 'finalBestOf',
+  hasThirdPlaceMatch: 'hasThirdPlaceMatch',
+  inviteCode: 'inviteCode',
+  minPts: 'minPts',
+  maxPts: 'maxPts',
+  registrationStartsAt: 'registrationStartsAt',
+  registrationEndsAt: 'registrationEndsAt',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  checkInWindowMinutes: 'checkInWindowMinutes',
+  rules: 'rules',
+  createdById: 'createdById',
+  winnerPlayerId: 'winnerPlayerId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TournamentScalarFieldEnum = (typeof TournamentScalarFieldEnum)[keyof typeof TournamentScalarFieldEnum]
+
+
+export const TournamentParticipantScalarFieldEnum = {
+  id: 'id',
+  tournamentId: 'tournamentId',
+  playerId: 'playerId',
+  seed: 'seed',
+  status: 'status',
+  finalPlacement: 'finalPlacement',
+  registeredAt: 'registeredAt'
+} as const
+
+export type TournamentParticipantScalarFieldEnum = (typeof TournamentParticipantScalarFieldEnum)[keyof typeof TournamentParticipantScalarFieldEnum]
+
+
+export const TournamentInviteScalarFieldEnum = {
+  id: 'id',
+  tournamentId: 'tournamentId',
+  playerId: 'playerId',
+  invitedById: 'invitedById',
+  status: 'status',
+  message: 'message',
+  respondedAt: 'respondedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type TournamentInviteScalarFieldEnum = (typeof TournamentInviteScalarFieldEnum)[keyof typeof TournamentInviteScalarFieldEnum]
+
+
+export const TournamentRoundScalarFieldEnum = {
+  id: 'id',
+  tournamentId: 'tournamentId',
+  roundNumber: 'roundNumber',
+  name: 'name',
+  isThirdPlace: 'isThirdPlace',
+  bestOf: 'bestOf',
+  scheduledAt: 'scheduledAt'
+} as const
+
+export type TournamentRoundScalarFieldEnum = (typeof TournamentRoundScalarFieldEnum)[keyof typeof TournamentRoundScalarFieldEnum]
+
+
+export const TournamentMatchScalarFieldEnum = {
+  id: 'id',
+  tournamentId: 'tournamentId',
+  roundId: 'roundId',
+  roundNumber: 'roundNumber',
+  slotIndex: 'slotIndex',
+  isThirdPlace: 'isThirdPlace',
+  status: 'status',
+  player1Id: 'player1Id',
+  player2Id: 'player2Id',
+  player1Score: 'player1Score',
+  player2Score: 'player2Score',
+  winnerId: 'winnerId',
+  player1ReadyAt: 'player1ReadyAt',
+  player2ReadyAt: 'player2ReadyAt',
+  scheduledAt: 'scheduledAt',
+  bestOf: 'bestOf',
+  nextMatchId: 'nextMatchId',
+  nextMatchSlot: 'nextMatchSlot',
+  loserNextMatchId: 'loserNextMatchId',
+  loserNextMatchSlot: 'loserNextMatchSlot',
+  walkoverNote: 'walkoverNote',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TournamentMatchScalarFieldEnum = (typeof TournamentMatchScalarFieldEnum)[keyof typeof TournamentMatchScalarFieldEnum]
+
+
+export const TournamentMatchGameScalarFieldEnum = {
+  id: 'id',
+  tournamentMatchId: 'tournamentMatchId',
+  gameNumber: 'gameNumber',
+  matchId: 'matchId',
+  winnerPlayerId: 'winnerPlayerId',
+  outcome: 'outcome',
+  createdAt: 'createdAt',
+  finishedAt: 'finishedAt'
+} as const
+
+export type TournamentMatchGameScalarFieldEnum = (typeof TournamentMatchGameScalarFieldEnum)[keyof typeof TournamentMatchGameScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1531,6 +2098,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -1698,6 +2272,118 @@ export type ListEnumRatingResultFieldRefInput<$PrismaModel> = FieldRefInputType<
 
 
 /**
+ * Reference to a field of type 'TournamentVisibility'
+ */
+export type EnumTournamentVisibilityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TournamentVisibility'>
+    
+
+
+/**
+ * Reference to a field of type 'TournamentVisibility[]'
+ */
+export type ListEnumTournamentVisibilityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TournamentVisibility[]'>
+    
+
+
+/**
+ * Reference to a field of type 'TournamentFormat'
+ */
+export type EnumTournamentFormatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TournamentFormat'>
+    
+
+
+/**
+ * Reference to a field of type 'TournamentFormat[]'
+ */
+export type ListEnumTournamentFormatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TournamentFormat[]'>
+    
+
+
+/**
+ * Reference to a field of type 'TournamentStatus'
+ */
+export type EnumTournamentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TournamentStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'TournamentStatus[]'
+ */
+export type ListEnumTournamentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TournamentStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'TournamentSeedingMode'
+ */
+export type EnumTournamentSeedingModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TournamentSeedingMode'>
+    
+
+
+/**
+ * Reference to a field of type 'TournamentSeedingMode[]'
+ */
+export type ListEnumTournamentSeedingModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TournamentSeedingMode[]'>
+    
+
+
+/**
+ * Reference to a field of type 'TournamentParticipantStatus'
+ */
+export type EnumTournamentParticipantStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TournamentParticipantStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'TournamentParticipantStatus[]'
+ */
+export type ListEnumTournamentParticipantStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TournamentParticipantStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'TournamentInviteStatus'
+ */
+export type EnumTournamentInviteStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TournamentInviteStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'TournamentInviteStatus[]'
+ */
+export type ListEnumTournamentInviteStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TournamentInviteStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'TournamentMatchStatus'
+ */
+export type EnumTournamentMatchStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TournamentMatchStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'TournamentMatchStatus[]'
+ */
+export type ListEnumTournamentMatchStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TournamentMatchStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'TournamentGameOutcome'
+ */
+export type EnumTournamentGameOutcomeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TournamentGameOutcome'>
+    
+
+
+/**
+ * Reference to a field of type 'TournamentGameOutcome[]'
+ */
+export type ListEnumTournamentGameOutcomeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TournamentGameOutcome[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -1817,6 +2503,12 @@ export type GlobalOmitConfig = {
   squadPresetSlot?: Prisma.SquadPresetSlotOmit
   heroPickStat?: Prisma.HeroPickStatOmit
   ratingEntry?: Prisma.RatingEntryOmit
+  tournament?: Prisma.TournamentOmit
+  tournamentParticipant?: Prisma.TournamentParticipantOmit
+  tournamentInvite?: Prisma.TournamentInviteOmit
+  tournamentRound?: Prisma.TournamentRoundOmit
+  tournamentMatch?: Prisma.TournamentMatchOmit
+  tournamentMatchGame?: Prisma.TournamentMatchGameOmit
 }
 
 /* Types for Logging */

@@ -44,6 +44,20 @@ export namespace PlayersModel {
   });
   export type favoriteHeroesQuery = typeof favoriteHeroesQuery.static;
 
+  export const searchPlayersQuery = t.Object({
+    q: t.Optional(t.String()),
+    limit: t.Optional(t.String()),
+  });
+  export type searchPlayersQuery = typeof searchPlayersQuery.static;
+
+  export const playerSearchItem = t.Object({
+    id: t.String(),
+    displayName: t.String(),
+    avatarUrl: t.Nullable(t.String()),
+    pts: t.Number(),
+  });
+  export type playerSearchItem = typeof playerSearchItem.static;
+
   export const errorResponse = t.Object({
     message: t.String(),
   });

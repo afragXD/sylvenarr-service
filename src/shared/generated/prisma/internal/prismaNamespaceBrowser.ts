@@ -62,7 +62,13 @@ export const ModelName = {
   SquadPreset: 'SquadPreset',
   SquadPresetSlot: 'SquadPresetSlot',
   HeroPickStat: 'HeroPickStat',
-  RatingEntry: 'RatingEntry'
+  RatingEntry: 'RatingEntry',
+  Tournament: 'Tournament',
+  TournamentParticipant: 'TournamentParticipant',
+  TournamentInvite: 'TournamentInvite',
+  TournamentRound: 'TournamentRound',
+  TournamentMatch: 'TournamentMatch',
+  TournamentMatchGame: 'TournamentMatchGame'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -256,6 +262,123 @@ export const RatingEntryScalarFieldEnum = {
 export type RatingEntryScalarFieldEnum = (typeof RatingEntryScalarFieldEnum)[keyof typeof RatingEntryScalarFieldEnum]
 
 
+export const TournamentScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  title: 'title',
+  description: 'description',
+  coverUrl: 'coverUrl',
+  visibility: 'visibility',
+  format: 'format',
+  status: 'status',
+  seedingMode: 'seedingMode',
+  maxParticipants: 'maxParticipants',
+  bestOf: 'bestOf',
+  finalBestOf: 'finalBestOf',
+  hasThirdPlaceMatch: 'hasThirdPlaceMatch',
+  inviteCode: 'inviteCode',
+  minPts: 'minPts',
+  maxPts: 'maxPts',
+  registrationStartsAt: 'registrationStartsAt',
+  registrationEndsAt: 'registrationEndsAt',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  checkInWindowMinutes: 'checkInWindowMinutes',
+  rules: 'rules',
+  createdById: 'createdById',
+  winnerPlayerId: 'winnerPlayerId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TournamentScalarFieldEnum = (typeof TournamentScalarFieldEnum)[keyof typeof TournamentScalarFieldEnum]
+
+
+export const TournamentParticipantScalarFieldEnum = {
+  id: 'id',
+  tournamentId: 'tournamentId',
+  playerId: 'playerId',
+  seed: 'seed',
+  status: 'status',
+  finalPlacement: 'finalPlacement',
+  registeredAt: 'registeredAt'
+} as const
+
+export type TournamentParticipantScalarFieldEnum = (typeof TournamentParticipantScalarFieldEnum)[keyof typeof TournamentParticipantScalarFieldEnum]
+
+
+export const TournamentInviteScalarFieldEnum = {
+  id: 'id',
+  tournamentId: 'tournamentId',
+  playerId: 'playerId',
+  invitedById: 'invitedById',
+  status: 'status',
+  message: 'message',
+  respondedAt: 'respondedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type TournamentInviteScalarFieldEnum = (typeof TournamentInviteScalarFieldEnum)[keyof typeof TournamentInviteScalarFieldEnum]
+
+
+export const TournamentRoundScalarFieldEnum = {
+  id: 'id',
+  tournamentId: 'tournamentId',
+  roundNumber: 'roundNumber',
+  name: 'name',
+  isThirdPlace: 'isThirdPlace',
+  bestOf: 'bestOf',
+  scheduledAt: 'scheduledAt'
+} as const
+
+export type TournamentRoundScalarFieldEnum = (typeof TournamentRoundScalarFieldEnum)[keyof typeof TournamentRoundScalarFieldEnum]
+
+
+export const TournamentMatchScalarFieldEnum = {
+  id: 'id',
+  tournamentId: 'tournamentId',
+  roundId: 'roundId',
+  roundNumber: 'roundNumber',
+  slotIndex: 'slotIndex',
+  isThirdPlace: 'isThirdPlace',
+  status: 'status',
+  player1Id: 'player1Id',
+  player2Id: 'player2Id',
+  player1Score: 'player1Score',
+  player2Score: 'player2Score',
+  winnerId: 'winnerId',
+  player1ReadyAt: 'player1ReadyAt',
+  player2ReadyAt: 'player2ReadyAt',
+  scheduledAt: 'scheduledAt',
+  bestOf: 'bestOf',
+  nextMatchId: 'nextMatchId',
+  nextMatchSlot: 'nextMatchSlot',
+  loserNextMatchId: 'loserNextMatchId',
+  loserNextMatchSlot: 'loserNextMatchSlot',
+  walkoverNote: 'walkoverNote',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TournamentMatchScalarFieldEnum = (typeof TournamentMatchScalarFieldEnum)[keyof typeof TournamentMatchScalarFieldEnum]
+
+
+export const TournamentMatchGameScalarFieldEnum = {
+  id: 'id',
+  tournamentMatchId: 'tournamentMatchId',
+  gameNumber: 'gameNumber',
+  matchId: 'matchId',
+  winnerPlayerId: 'winnerPlayerId',
+  outcome: 'outcome',
+  createdAt: 'createdAt',
+  finishedAt: 'finishedAt'
+} as const
+
+export type TournamentMatchGameScalarFieldEnum = (typeof TournamentMatchGameScalarFieldEnum)[keyof typeof TournamentMatchGameScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -270,6 +393,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: 'JsonNull'
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {

@@ -56,3 +56,82 @@ export const MatchPickSource = {
 } as const
 
 export type MatchPickSource = (typeof MatchPickSource)[keyof typeof MatchPickSource]
+
+
+export const TournamentVisibility = {
+  open: 'open',
+  closed: 'closed'
+} as const
+
+export type TournamentVisibility = (typeof TournamentVisibility)[keyof typeof TournamentVisibility]
+
+
+export const TournamentFormat = {
+  single_elimination: 'single_elimination'
+} as const
+
+export type TournamentFormat = (typeof TournamentFormat)[keyof typeof TournamentFormat]
+
+
+export const TournamentStatus = {
+  draft: 'draft',
+  registration: 'registration',
+  running: 'running',
+  finished: 'finished',
+  cancelled: 'cancelled'
+} as const
+
+export type TournamentStatus = (typeof TournamentStatus)[keyof typeof TournamentStatus]
+
+
+export const TournamentSeedingMode = {
+  pts_desc: 'pts_desc',
+  random: 'random',
+  manual: 'manual'
+} as const
+
+export type TournamentSeedingMode = (typeof TournamentSeedingMode)[keyof typeof TournamentSeedingMode]
+
+
+export const TournamentParticipantStatus = {
+  registered: 'registered',
+  eliminated: 'eliminated',
+  withdrawn: 'withdrawn',
+  disqualified: 'disqualified'
+} as const
+
+export type TournamentParticipantStatus = (typeof TournamentParticipantStatus)[keyof typeof TournamentParticipantStatus]
+
+
+export const TournamentInviteStatus = {
+  pending: 'pending',
+  accepted: 'accepted',
+  declined: 'declined',
+  revoked: 'revoked'
+} as const
+
+export type TournamentInviteStatus = (typeof TournamentInviteStatus)[keyof typeof TournamentInviteStatus]
+
+
+export const TournamentMatchStatus = {
+  pending: 'pending',
+  scheduled: 'scheduled',
+  ready_check: 'ready_check',
+  in_progress: 'in_progress',
+  finished: 'finished',
+  bye: 'bye',
+  cancelled: 'cancelled'
+} as const
+
+export type TournamentMatchStatus = (typeof TournamentMatchStatus)[keyof typeof TournamentMatchStatus]
+
+
+export const TournamentGameOutcome = {
+  player1_win: 'player1_win',
+  player2_win: 'player2_win',
+  draw: 'draw',
+  walkover_p1: 'walkover_p1',
+  walkover_p2: 'walkover_p2'
+} as const
+
+export type TournamentGameOutcome = (typeof TournamentGameOutcome)[keyof typeof TournamentGameOutcome]

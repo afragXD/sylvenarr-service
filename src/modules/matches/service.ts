@@ -8,10 +8,13 @@ import {
   forceDraw,
   forceSurrender,
   getBattleStore,
+  getSpectatorCount,
   type HeroClassStats,
   type MatchResultSnapshot,
   publishBattle,
+  publishDraftUpdated,
   toBattleSummary,
+  toSpectatorBattleSummary,
 } from '../../game/combat';
 import {
   type DraftLimits,
@@ -67,6 +70,35 @@ type PickRow = {
   heroClass: { displayName: string; size: number };
 };
 
+type MatchFinishedPayload = {
+  readonly matchId: string;
+  readonly winnerPlayerId: string | null;
+};
+
+type MatchFinishedListener = (payload: MatchFinishedPayload) => Promise<void> | void;
+
+const matchFinishedListeners = new Set<MatchFinishedListener>();
+
+/**
+ * Регистрирует обработчик завершения боя (например, продвижение сетки турнира).
+ */
+export function registerMatchFinishedListener(listener: MatchFinishedListener): () => void {
+  matchFinishedListeners.add(listener);
+  return () => {
+    matchFinishedListeners.delete(listener);
+  };
+}
+
+type TournamentGameRow = {
+  gameNumber: number;
+  tournamentMatch: {
+    id: string;
+    bestOf: number;
+    round: { name: string };
+    tournament: { id: string; slug: string; title: string };
+  };
+};
+
 type MatchRow = {
   id: string;
   status: MatchesModel.matchStatus;
@@ -81,6 +113,7 @@ type MatchRow = {
   host: { id: string; displayName: string; avatarUrl: string | null };
   guest: { id: string; displayName: string; avatarUrl: string | null } | null;
   picks: PickRow[];
+  tournamentGame?: TournamentGameRow | null;
 };
 
 function rulesOf(row: { rules: unknown }): MatchRules {
@@ -93,8 +126,40 @@ function draftLimitsOf(row: { rules: unknown }): DraftLimits {
     initialTeamSize: rules.initialTeamSize,
     maxRowSize: rules.maxRowSize,
     heroDupes: rules.heroDupes,
+    bannedHeroCodes: rules.bannedHeroCodes,
   };
 }
+
+function mapTournamentContext(
+  game: TournamentGameRow | null | undefined
+): MatchesModel.matchTournamentContext | null {
+  if (!game) {
+    return null;
+  }
+  return {
+    tournamentId: game.tournamentMatch.tournament.id,
+    tournamentSlug: game.tournamentMatch.tournament.slug,
+    tournamentTitle: game.tournamentMatch.tournament.title,
+    tournamentMatchId: game.tournamentMatch.id,
+    roundName: game.tournamentMatch.round.name,
+    gameNumber: game.gameNumber,
+    bestOf: game.tournamentMatch.bestOf,
+  };
+}
+
+const tournamentGameInclude = {
+  select: {
+    gameNumber: true,
+    tournamentMatch: {
+      select: {
+        id: true,
+        bestOf: true,
+        round: { select: { name: true } },
+        tournament: { select: { id: true, slug: true, title: true } },
+      },
+    },
+  },
+} as const;
 
 const matchInclude = {
   host: { select: { id: true, displayName: true, avatarUrl: true } },
@@ -111,6 +176,7 @@ const matchInclude = {
       heroClass: { select: { displayName: true, size: true } },
     },
   },
+  tournamentGame: tournamentGameInclude,
 };
 
 function draftEntryOf(picks: ReadonlyArray<DraftPick>, playerId: string): MatchesModel.draftEntry {
@@ -199,10 +265,15 @@ export abstract class MatchesService {
     const guestPresetName =
       typeof rawRules.guestPresetName === 'string' ? rawRules.guestPresetName : null;
 
+    const isParticipant = Boolean(
+      viewerId && (viewerId === row.hostId || viewerId === row.guestId)
+    );
+    const viewerRole: 'participant' | 'spectator' = isParticipant ? 'participant' : 'spectator';
+
     return {
       id: row.id,
       status: row.status,
-      inviteCode: row.inviteCode,
+      inviteCode: isParticipant ? row.inviteCode : '',
       host: row.host,
       guest: row.guest,
       createdAt: row.createdAt.toISOString(),
@@ -210,6 +281,9 @@ export abstract class MatchesService {
       winnerPlayerId: row.winnerPlayerId,
       durationSeconds: durationSeconds(row.fightingStartedAt, row.finishedAt),
       myRating: null,
+      spectatorCount: getSpectatorCount(row.id),
+      viewerRole,
+      tournamentContext: mapTournamentContext(row.tournamentGame),
       rules,
       draft: {
         turnPlayerId,
@@ -234,15 +308,18 @@ export abstract class MatchesService {
     row: MatchRow,
     viewerId: string | null = null
   ): Promise<MatchesModel.match> {
+    const isParticipant = Boolean(
+      viewerId && (viewerId === row.hostId || viewerId === row.guestId)
+    );
     let battle: BattleSummary | null = null;
     if (row.status === 'fighting' || row.status === 'finished') {
       const state = await getBattleStore().get(row.id);
       if (state) {
-        battle = toBattleSummary(state);
+        battle = isParticipant ? toBattleSummary(state) : toSpectatorBattleSummary(state);
       }
     }
     const match = MatchesService.mapMatch(row, battle, viewerId);
-    if (row.status === 'finished' && viewerId) {
+    if (row.status === 'finished' && isParticipant && viewerId) {
       match.myRating = await MatchesService.loadMyRating(row.id, viewerId);
     }
     return match;
@@ -294,6 +371,32 @@ export abstract class MatchesService {
   }
 
   /**
+   * Создаёт матч сразу с обоими игроками в статусе drafting (для турнирных серий).
+   */
+  static async createPairedMatch(input: {
+    readonly hostId: string;
+    readonly guestId: string;
+    readonly rules: Partial<MatchRules>;
+  }): Promise<{ ok: true; matchId: string } | { ok: false; message: string }> {
+    const parsed = parseMatchRules(input.rules);
+    if (!parsed.ok) {
+      return { ok: false, message: parsed.message };
+    }
+    const inviteCode = createInviteCode();
+    const row = await prisma.match.create({
+      data: {
+        hostId: input.hostId,
+        guestId: input.guestId,
+        inviteCode,
+        status: 'drafting',
+        rules: parsed.rules as Prisma.InputJsonValue,
+      },
+      select: { id: true },
+    });
+    return { ok: true, matchId: row.id };
+  }
+
+  /**
    * Присоединяет гостя к лобби по коду → drafting.
    */
   static async joinMatch(input: {
@@ -334,6 +437,7 @@ export abstract class MatchesService {
       },
       include: matchInclude,
     });
+    publishDraftUpdated(existing.id);
     return { ok: true, match: MatchesService.mapMatch(row, null, input.guestId) };
   }
 
@@ -352,6 +456,95 @@ export abstract class MatchesService {
       return null;
     }
     return MatchesService.mapMatchWithBattle(row, viewerId);
+  }
+
+  /**
+   * Возвращает матч в режиме зрителя (доступно и гостям).
+   */
+  static async findForSpectator(
+    id: string
+  ): Promise<
+    { ok: true; match: MatchesModel.match } | { ok: false; status: 403 | 404; message: string }
+  > {
+    const row = await prisma.match.findUnique({
+      where: { id },
+      include: matchInclude,
+    });
+    if (!row) {
+      return { ok: false, status: 404, message: 'Матч не найден' };
+    }
+    const rules = rulesOf(row);
+    if (!rules.spectatorsAllowed) {
+      return { ok: false, status: 403, message: 'Зрители отключены правилами этого боя' };
+    }
+    if (row.status === 'waiting' || row.status === 'cancelled') {
+      return { ok: false, status: 403, message: 'Бой ещё не начался или был отменён' };
+    }
+    return { ok: true, match: await MatchesService.mapMatchWithBattle(row, null) };
+  }
+
+  /**
+   * Список активных публичных боёв, за которыми можно наблюдать в реальном времени.
+   */
+  static async listLiveMatches(input?: {
+    readonly onlyTournament?: boolean;
+    readonly limit?: number;
+  }): Promise<MatchesModel.liveMatchItem[]> {
+    const limit = Math.min(Math.max(1, input?.limit ?? 24), 50);
+    const rows = await prisma.match.findMany({
+      where: {
+        status: { in: ['drafting', 'fighting'] },
+        guestId: { not: null },
+        ...(input?.onlyTournament ? { tournamentGame: { isNot: null } } : {}),
+      },
+      orderBy: [{ fightingStartedAt: 'desc' }, { createdAt: 'desc' }],
+      take: limit * 2,
+      include: {
+        host: { select: { id: true, displayName: true, avatarUrl: true } },
+        guest: { select: { id: true, displayName: true, avatarUrl: true } },
+        tournamentGame: tournamentGameInclude,
+      },
+    });
+
+    const visible = rows.filter((row) => rulesOf(row).spectatorsAllowed);
+    const store = getBattleStore();
+    const items = await Promise.all(
+      visible.map(async (row) => {
+        let stage: number | null = null;
+        if (row.status === 'fighting') {
+          const state = await store.get(row.id);
+          stage = state?.stage ?? null;
+        }
+        return {
+          id: row.id,
+          status: row.status as 'drafting' | 'fighting',
+          host: row.host,
+          guest: row.guest,
+          stage,
+          spectatorCount: getSpectatorCount(row.id),
+          rules: rulesOf(row),
+          fightingStartedAt: row.fightingStartedAt?.toISOString() ?? null,
+          createdAt: row.createdAt.toISOString(),
+          tournamentContext: mapTournamentContext(row.tournamentGame),
+        };
+      })
+    );
+
+    items.sort((a, b) => {
+      const tourneyDiff =
+        Number(Boolean(b.tournamentContext)) - Number(Boolean(a.tournamentContext));
+      if (tourneyDiff !== 0) {
+        return tourneyDiff;
+      }
+      if (b.spectatorCount !== a.spectatorCount) {
+        return b.spectatorCount - a.spectatorCount;
+      }
+      const aTime = Date.parse(a.fightingStartedAt ?? a.createdAt);
+      const bTime = Date.parse(b.fightingStartedAt ?? b.createdAt);
+      return bTime - aTime;
+    });
+
+    return items.slice(0, limit);
   }
 
   /**
@@ -449,6 +642,8 @@ export abstract class MatchesService {
         guestId: existing.guestId,
         rules: rulesOf(existing),
       });
+    } else {
+      publishDraftUpdated(existing.id);
     }
 
     const row = await prisma.match.findUniqueOrThrow({
@@ -496,6 +691,13 @@ export abstract class MatchesService {
     }
 
     const rules = rulesOf(existing);
+    if (!rules.presetsAllowed) {
+      return {
+        ok: false,
+        message: 'Использование пресетов запрещено правилами матча',
+        status: 400,
+      };
+    }
     if (rules.initialTeamSize < 3) {
       return {
         ok: false,
@@ -599,6 +801,8 @@ export abstract class MatchesService {
         guestId: existing.guestId,
         rules,
       });
+    } else {
+      publishDraftUpdated(existing.id);
     }
 
     const row = await prisma.match.findUniqueOrThrow({
@@ -677,7 +881,14 @@ export abstract class MatchesService {
       where: { id: input.matchId },
       data: { status: 'fighting', fightingStartedAt: new Date() },
     });
-    publishBattle(input.matchId, 'battle:state', toBattleSummary(state));
+    publishDraftUpdated(input.matchId);
+    publishBattle(
+      input.matchId,
+      'battle:state',
+      toBattleSummary(state),
+      undefined,
+      toSpectatorBattleSummary(state)
+    );
   }
 
   /**
@@ -734,6 +945,7 @@ export abstract class MatchesService {
       where: { id: input.pickId },
       data: { row: input.row },
     });
+    publishDraftUpdated(existing.id);
 
     const row = await prisma.match.findUniqueOrThrow({
       where: { id: existing.id },
@@ -893,7 +1105,13 @@ export abstract class MatchesService {
       guestDisplayName: existing.guest?.displayName ?? '—',
     });
     await store.set(state);
-    publishBattle(existing.id, 'battle:ended', toBattleSummary(state), resultMeta ?? undefined);
+    publishBattle(
+      existing.id,
+      'battle:ended',
+      toBattleSummary(state),
+      resultMeta ?? undefined,
+      toSpectatorBattleSummary(state)
+    );
 
     const row = await prisma.match.findUniqueOrThrow({
       where: { id: existing.id },
@@ -927,12 +1145,25 @@ export abstract class MatchesService {
       return loaded;
     }
     const { existing, state, store } = loaded;
+    if (!rulesOf(existing).allowDrawOffer) {
+      return {
+        ok: false,
+        message: 'Предложение ничьей запрещено правилами матча',
+        status: 400,
+      };
+    }
 
     if (state.drawOfferByPlayerId && state.drawOfferByPlayerId !== input.playerId) {
       return MatchesService.acceptDrawUnlocked(input);
     }
     if (state.drawOfferByPlayerId === input.playerId) {
-      publishBattle(existing.id, 'battle:state', toBattleSummary(state));
+      publishBattle(
+        existing.id,
+        'battle:state',
+        toBattleSummary(state),
+        undefined,
+        toSpectatorBattleSummary(state)
+      );
       const row = await prisma.match.findUniqueOrThrow({
         where: { id: existing.id },
         include: matchInclude,
@@ -943,7 +1174,13 @@ export abstract class MatchesService {
     state.drawOfferByPlayerId = input.playerId;
     state.log.push('Предложена ничья.');
     await store.set(state);
-    publishBattle(existing.id, 'battle:state', toBattleSummary(state));
+    publishBattle(
+      existing.id,
+      'battle:state',
+      toBattleSummary(state),
+      undefined,
+      toSpectatorBattleSummary(state)
+    );
 
     const row = await prisma.match.findUniqueOrThrow({
       where: { id: existing.id },
@@ -994,7 +1231,13 @@ export abstract class MatchesService {
       guestDisplayName: existing.guest?.displayName ?? '—',
     });
     await store.set(state);
-    publishBattle(existing.id, 'battle:ended', toBattleSummary(state), resultMeta ?? undefined);
+    publishBattle(
+      existing.id,
+      'battle:ended',
+      toBattleSummary(state),
+      resultMeta ?? undefined,
+      toSpectatorBattleSummary(state)
+    );
 
     const row = await prisma.match.findUniqueOrThrow({
       where: { id: existing.id },
@@ -1039,7 +1282,13 @@ export abstract class MatchesService {
     state.drawOfferByPlayerId = null;
     state.log.push('Предложение ничьей отклонено.');
     await store.set(state);
-    publishBattle(existing.id, 'battle:state', toBattleSummary(state));
+    publishBattle(
+      existing.id,
+      'battle:state',
+      toBattleSummary(state),
+      undefined,
+      toSpectatorBattleSummary(state)
+    );
 
     const row = await prisma.match.findUniqueOrThrow({
       where: { id: existing.id },
@@ -1150,10 +1399,22 @@ export abstract class MatchesService {
       });
       await store.set(state);
       const summary = toBattleSummary(state);
-      publishBattle(existing.id, 'battle:ended', summary, resultMeta ?? undefined);
+      publishBattle(
+        existing.id,
+        'battle:ended',
+        summary,
+        resultMeta ?? undefined,
+        toSpectatorBattleSummary(state)
+      );
     } else {
       await store.set(state);
-      publishBattle(existing.id, 'battle:state', toBattleSummary(state));
+      publishBattle(
+        existing.id,
+        'battle:state',
+        toBattleSummary(state),
+        undefined,
+        toSpectatorBattleSummary(state)
+      );
     }
 
     const row = await prisma.match.findUniqueOrThrow({
@@ -1236,6 +1497,10 @@ export abstract class MatchesService {
 
     if (!rated) {
       await prisma.$transaction(finishOps);
+      await MatchesService.notifyMatchFinished({
+        matchId: input.matchId,
+        winnerPlayerId: input.winnerPlayerId,
+      });
       return {
         durationSeconds: durationSeconds(match.fightingStartedAt, finishedAt),
         ratings: [],
@@ -1282,6 +1547,10 @@ export abstract class MatchesService {
         },
       }),
     ]);
+    await MatchesService.notifyMatchFinished({
+      matchId: input.matchId,
+      winnerPlayerId: input.winnerPlayerId,
+    });
     return {
       durationSeconds: durationSeconds(match.fightingStartedAt, finishedAt),
       ratings: [
@@ -1299,6 +1568,16 @@ export abstract class MatchesService {
         },
       ],
     };
+  }
+
+  private static async notifyMatchFinished(payload: MatchFinishedPayload): Promise<void> {
+    for (const listener of matchFinishedListeners) {
+      try {
+        await listener(payload);
+      } catch (error) {
+        console.error('[matches] matchFinished listener failed', error);
+      }
+    }
   }
 
   /**

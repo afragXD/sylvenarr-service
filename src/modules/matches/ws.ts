@@ -1,6 +1,14 @@
 import { Elysia, t } from 'elysia';
 
-import { getBattleStore, subscribeBattle, toBattleSummary } from '../../game/combat';
+import {
+  type BattleSubscriberRole,
+  getBattleStore,
+  getSpectatorCount,
+  subscribeBattle,
+  toBattleSummary,
+  toSpectatorBattleSummary,
+} from '../../game/combat';
+import { resolveMatchRules } from '../../game/matchRules';
 import { PLAYER_COOKIE_NAME } from '../../shared/constants/session';
 import { prisma } from '../../shared/db';
 import { MatchesService } from './service';
@@ -21,17 +29,20 @@ const BATTLE_ACTIONS = new Set([
   'fair_stop',
 ]);
 const ABILITY_SLOTS = new Set([1, 2, 3, 4, 5]);
+const SPECTATABLE_STATUSES = new Set(['drafting', 'drafted', 'fighting', 'finished']);
 
 type SocketSession = {
-  playerId?: string;
+  playerId?: string | null;
   matchId?: string;
+  role?: BattleSubscriberRole;
   ready?: boolean;
   unsub?: () => void;
 };
 
 /**
  * WebSocket комнаты боя: /matches/ws/:id
- * Клиент шлёт action / surrender / draw-*; сервер пушит battle:state / battle:ended.
+ * Участники шлют action / surrender / draw-*; зрители — только ping (read-only).
+ * Сервер пушит battle:state / battle:ended / battle:spectators / match:draft-updated.
  */
 export const matchesWsController = new Elysia({ prefix: '/matches' }).ws('/ws/:id', {
   params: t.Object({ id: t.String() }),
@@ -41,36 +52,66 @@ export const matchesWsController = new Elysia({ prefix: '/matches' }).ws('/ws/:i
     const playerId = readCookie(cookieHeader, PLAYER_COOKIE_NAME);
     const session = ws.data as SocketSession;
     session.matchId = matchId;
-    if (!playerId) {
-      ws.send(JSON.stringify({ type: 'error', message: 'Нужна авторизация' }));
-      ws.close();
-      return;
-    }
     session.playerId = playerId;
 
     void (async () => {
       const match = await prisma.match.findUnique({
         where: { id: matchId },
-        select: { hostId: true, guestId: true, status: true },
+        select: { hostId: true, guestId: true, status: true, rules: true },
       });
-      if (!match || (match.hostId !== playerId && match.guestId !== playerId)) {
-        ws.send(JSON.stringify({ type: 'error', message: 'Нет доступа к матчу' }));
+      if (!match) {
+        ws.send(JSON.stringify({ type: 'error', message: 'Матч не найден' }));
         ws.close();
         return;
       }
 
-      const unsub = subscribeBattle(matchId, (payload) => {
-        ws.send(JSON.stringify(payload));
-      });
+      const isParticipant = Boolean(
+        playerId && (match.hostId === playerId || match.guestId === playerId)
+      );
+      let role: BattleSubscriberRole = 'participant';
+
+      if (!isParticipant) {
+        const rules = resolveMatchRules(match.rules);
+        if (!rules.spectatorsAllowed || !SPECTATABLE_STATUSES.has(match.status)) {
+          ws.send(JSON.stringify({ type: 'error', message: 'Наблюдение за этим боем недоступно' }));
+          ws.close();
+          return;
+        }
+        role = 'spectator';
+      }
+
+      const unsub = subscribeBattle(
+        matchId,
+        (payload) => {
+          ws.send(JSON.stringify(payload));
+        },
+        role
+      );
+      if (!unsub) {
+        ws.send(
+          JSON.stringify({ type: 'error', message: 'Достигнут лимит зрителей для этого боя' })
+        );
+        ws.close();
+        return;
+      }
+
+      session.role = role;
       session.unsub = unsub;
       session.ready = true;
+
+      ws.send(
+        JSON.stringify({
+          type: 'battle:spectators',
+          count: getSpectatorCount(matchId),
+        })
+      );
 
       const state = await getBattleStore().get(matchId);
       if (state) {
         ws.send(
           JSON.stringify({
             type: state.outcome === 'ongoing' ? 'battle:state' : 'battle:ended',
-            battle: toBattleSummary(state),
+            battle: role === 'spectator' ? toSpectatorBattleSummary(state) : toBattleSummary(state),
           })
         );
       }
@@ -94,8 +135,12 @@ export const matchesWsController = new Elysia({ prefix: '/matches' }).ws('/ws/:i
       }
       return;
     }
-    if (!session.ready || !session.playerId || !session.matchId) {
+    if (!session.ready || !session.matchId) {
       ws.send(JSON.stringify({ type: 'error', message: 'Соединение ещё не готово' }));
+      return;
+    }
+    if (session.role !== 'participant' || !session.playerId) {
+      ws.send(JSON.stringify({ type: 'error', message: 'Режим зрителя: действия недоступны' }));
       return;
     }
     void handleBattleMessage(ws, session.matchId, session.playerId, message);

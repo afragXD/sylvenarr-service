@@ -29,6 +29,7 @@ export async function cleanupUnusedMatches(
     where: {
       status: { in: [...ABANDONED_STATUSES] },
       updatedAt: { lt: cutoff },
+      tournamentGame: { is: null },
     },
     select: { id: true },
   });

@@ -23,6 +23,14 @@ export type MatchRules = {
   readonly heroDupes: HeroDupesMode;
   /** false = товарищеский матч без изменения ПТС. */
   readonly rated: boolean;
+  /** Разрешено ли применение готовых пресетов отряда на драфте. */
+  readonly presetsAllowed: boolean;
+  /** Разрешено ли предложение ничьей по соглашению во время боя. */
+  readonly allowDrawOffer: boolean;
+  /** Разрешено ли наблюдение за боем другим игрокам и гостям. */
+  readonly spectatorsAllowed: boolean;
+  /** Коды классов героев, запрещённых для выбора на драфте. */
+  readonly bannedHeroCodes: string[];
 };
 
 export const DEFAULT_MATCH_RULES: MatchRules = {
@@ -38,7 +46,13 @@ export const DEFAULT_MATCH_RULES: MatchRules = {
   goldBonus: 1,
   heroDupes: 'allow',
   rated: true,
+  presetsAllowed: true,
+  allowDrawOffer: true,
+  spectatorsAllowed: true,
+  bannedHeroCodes: [],
 };
+
+const MAX_BANNED_HERO_CODES = 20;
 
 export const MATCH_RULES_LIMITS = {
   initialTeamSize: { min: 1, max: 6 },
@@ -74,6 +88,27 @@ function parseHeroDupes(value: unknown): HeroDupesMode {
   return typeof value === 'string' && HERO_DUPES_MODES.has(value)
     ? (value as HeroDupesMode)
     : DEFAULT_MATCH_RULES.heroDupes;
+}
+
+function parseBannedHeroCodes(value: unknown): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  const unique = new Set<string>();
+  for (const item of value) {
+    if (typeof item !== 'string') {
+      continue;
+    }
+    const trimmed = item.trim();
+    if (trimmed.length === 0 || trimmed.length > 64) {
+      continue;
+    }
+    unique.add(trimmed);
+    if (unique.size >= MAX_BANNED_HERO_CODES) {
+      break;
+    }
+  }
+  return [...unique];
 }
 
 /**
@@ -134,6 +169,19 @@ export function parseMatchRules(input: unknown): ParseMatchRulesResult {
   );
   const heroDupes = parseHeroDupes(raw.heroDupes);
   const rated = typeof raw.rated === 'boolean' ? raw.rated : DEFAULT_MATCH_RULES.rated;
+  const presetsAllowed =
+    typeof raw.presetsAllowed === 'boolean'
+      ? raw.presetsAllowed
+      : DEFAULT_MATCH_RULES.presetsAllowed;
+  const allowDrawOffer =
+    typeof raw.allowDrawOffer === 'boolean'
+      ? raw.allowDrawOffer
+      : DEFAULT_MATCH_RULES.allowDrawOffer;
+  const spectatorsAllowed =
+    typeof raw.spectatorsAllowed === 'boolean'
+      ? raw.spectatorsAllowed
+      : DEFAULT_MATCH_RULES.spectatorsAllowed;
+  const bannedHeroCodes = parseBannedHeroCodes(raw.bannedHeroCodes);
 
   if (initialTeamSize > maxTeamSize) {
     return {
@@ -163,6 +211,10 @@ export function parseMatchRules(input: unknown): ParseMatchRulesResult {
       goldBonus,
       heroDupes,
       rated,
+      presetsAllowed,
+      allowDrawOffer,
+      spectatorsAllowed,
+      bannedHeroCodes,
     },
   };
 }
