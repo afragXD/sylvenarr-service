@@ -453,7 +453,7 @@ const rawHeroes: ReadonlyArray<RawHero> = [
     luck: 12,
     morale: 0,
     mana: 2,
-    power: 20,
+    power: 23,
     gold: 350,
     accuracy: 88,
   },

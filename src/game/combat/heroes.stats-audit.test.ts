@@ -329,7 +329,7 @@ const LEGACY_STATS_DICT: Record<
   },
   Pyro: {
     displayName: 'Гном-пироман',
-    // CUT-2026-12-19: сила 23→20.
+    // CUT-2026-12-18: ОЗ 220→230, сила 18→23.
     health: 230,
     damage: 5,
     armor: 10,
@@ -338,7 +338,7 @@ const LEGACY_STATS_DICT: Record<
     luck: 12,
     morale: 0,
     mana: 2,
-    power: 20,
+    power: 23,
     gold: 350,
     accuracy: 88,
   },
