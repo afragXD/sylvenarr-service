@@ -1,7 +1,13 @@
 import { economyOn } from '../../economy';
 import { getItem } from '../../items/catalog';
 import { addItem, itemCount, removeItem, teamInventory } from '../../items/inventory';
-import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from '../damage';
+import {
+  dealDamage,
+  formatLastLogDamage,
+  harmWithSource,
+  markDeadIfNeeded,
+  randInt,
+} from '../damage';
 import { formatLogDamage } from '../damageSources';
 import { grantEffect, hasEffect } from '../effects';
 import { ROW_BACK, ROW_FRONT } from '../settings';
@@ -110,6 +116,10 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 4,
         label: 'Выпад дуэлянта',
         needsTarget: true,
+        attackKind: 'melee',
+        previewSource: 'WEAPON',
+        previewDamageMult: 0.5,
+        previewArmorIgnore: 0.1,
         disabledReason:
           actor.row !== ROW_BACK ? 'Нужен задний ряд' : targets.length === 0 ? 'Нет целей' : null,
         legalTargetIds: targets.map((unit) => unit.id),
@@ -130,6 +140,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 5,
         label: 'Выстрел в упор',
         needsTarget: true,
+        previewSource: 'WEAPON',
         disabledReason:
           actor.row !== ROW_FRONT
             ? 'Нужен передний ряд'
@@ -342,10 +353,10 @@ export const detectiveAbilities: AbilityHandler = {
       0,
       Math.round((actor.damage * 1.25 - target.armor * 1.5) * rowMult) + randInt(10, 15)
     );
-    target.health -= shotgun;
+    const dealt = harmWithSource(state, target, shotgun, 'WEAPON');
     actor.gun = 0;
     state.log.push(
-      `${actor.displayName} стреляет в упор в ${target.displayName} ${formatLogDamage(shotgun, 'WEAPON')}.`
+      `${actor.displayName} стреляет в упор в ${target.displayName} ${formatLogDamage(dealt, 'WEAPON')}.`
     );
     if (randInt(1, 100) <= 50) {
       moveToOtherRow(actor);

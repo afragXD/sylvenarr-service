@@ -49,7 +49,7 @@ export function healWithCrit(
     if (healer.luck > 0 && randInt(1, 100) <= healer.luck) {
       crit = true;
     }
-  } else if (randInt(1, 100) <= Math.abs(healer.luck)) {
+  } else if (healer.luck < 0 && randInt(1, 100) <= Math.abs(healer.luck)) {
     const dealt = harmWithSource(state, target, base, 'HOLY');
     healer.morale -= 5;
     state.log.push(

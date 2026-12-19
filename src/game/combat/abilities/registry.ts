@@ -1,14 +1,13 @@
 import { hasEffect } from '../effects';
-import { chargeHintFor } from './charge-hints';
 import { baseMaxSummonsForClass } from '../transform';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
-import { CONCEALED_TARGET_MESSAGE, isConcealedFrom } from './targets';
 import { abbessAbilities } from './abbess';
 import { angelAbilities } from './angel';
 import { antipaladinAbilities } from './antipaladin';
 import { archlichAbilities } from './archlich';
 import { assassinAbilities } from './assassin';
 import { beerElementalAbilities } from './beer-elemental';
+import { chargeHintFor } from './charge-hints';
 import { demiurgeAbilities } from './demiurge';
 import { demonLordAbilities } from './demon-lord';
 import { detectiveAbilities } from './detective';
@@ -33,6 +32,7 @@ import { patriarchAbilities } from './patriarch';
 import { pyroAbilities } from './pyro';
 import { skeletonChampionAbilities } from './skeleton-champion';
 import { specterAbilities } from './specter';
+import { CONCEALED_TARGET_MESSAGE, isConcealedFrom } from './targets';
 import { titanAbilities } from './titan';
 import type { AbilityHandler, AbilityOutcome } from './types';
 import { witchAbilities } from './witch';
@@ -89,7 +89,7 @@ export function isPilotClass(code: string): boolean {
 function publishAbilities(
   state: BattleState,
   actor: BattleUnit,
-  abilities: readonly AbilityInfo[],
+  abilities: readonly AbilityInfo[]
 ): AbilityInfo[] {
   return abilities.map((ability) => {
     const legalTargetIds = ability.legalTargetIds.filter((id) => {
@@ -115,7 +115,7 @@ function publishAbilities(
 function rejectConcealedSelection(
   state: BattleState,
   actor: BattleUnit,
-  ids: readonly (string | undefined)[],
+  ids: readonly (string | undefined)[]
 ): AbilityOutcome | null {
   for (const id of ids) {
     if (!id) {
@@ -242,9 +242,6 @@ export function initPilotFlags(unit: BattleUnit): void {
       unit.ultaCharges = 1;
       break;
     case 'Zombie':
-      unit.ultaCharges = 1;
-      break;
-    case 'Titan':
       unit.ultaCharges = 1;
       break;
     default:

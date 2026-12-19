@@ -1,3 +1,4 @@
+import { defaultWeaponReach } from '../combat/abilities/targets';
 import { grantEffect } from '../combat/effects';
 import { changeResist } from '../combat/resists';
 import type { BattleState, BattleUnit } from '../combat/types';
@@ -31,7 +32,7 @@ export function applyPerkInstant(state: BattleState, unit: BattleUnit, perkId: s
       grantEffect(unit, 'REFLECTION', 5);
       break;
     case 'LONGWEAPON':
-      unit.weaponReach = (unit.weaponReach ?? 1) + 1;
+      unit.weaponReach = (unit.weaponReach ?? defaultWeaponReach(unit.heroClassCode)) + 1;
       break;
     case 'MORESUMMONS':
       unit.maxSummons += 1;

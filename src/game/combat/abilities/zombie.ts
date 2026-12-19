@@ -1,4 +1,10 @@
-import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from '../damage';
+import {
+  dealDamage,
+  formatLastLogDamage,
+  markDeadIfNeeded,
+  randInt,
+  transferFettersDamage,
+} from '../damage';
 import { formatLogDamage } from '../damageSources';
 import { delEffect, grantEffect, hasEffect } from '../effects';
 import { isArtificialClass, isUndeadClass } from '../races';
@@ -67,8 +73,12 @@ function harmWithDeath(state: BattleState, target: BattleUnit, raw: number): num
     }
     return 0;
   }
+  if (resist.multiplier <= 0) {
+    return 0;
+  }
   const dealt = Math.max(1, Math.round(amount * resist.multiplier));
   target.health -= dealt;
+  transferFettersDamage(state, target, dealt);
   return dealt;
 }
 
@@ -104,7 +114,6 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 3,
         label: `Инфицирование (${chance}%)`,
         needsTarget: true,
-        attackKind: 'melee',
         disabledReason:
           actor.lvl < 5 ? 'Нужен 5+ уровень' : targets.length === 0 ? 'Нет саммонов вблизи' : null,
         legalTargetIds: targets.map((unit) => unit.id),
@@ -247,7 +256,7 @@ export const zombieAbilities: AbilityHandler = {
         }
       }
       actor.health = 0;
-      markDeadIfNeeded(state, actor);
+      markDeadIfNeeded(state, actor, { ignoreSaves: true });
       return { status: 'done' };
     }
 

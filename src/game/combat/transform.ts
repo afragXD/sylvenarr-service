@@ -1,7 +1,53 @@
+import { defaultWeaponReach } from './abilities/targets';
 import { resistsForClass } from './defaultResists';
 import { genderForClass } from './gender';
 import { cloneResists } from './resists';
 import type { BattleState, BattleUnit, ResistMap } from './types';
+
+type TransformStatSnapshot = {
+  maxHp: number;
+  damage: number;
+  armor: number;
+  initiative: number;
+  dodge: number;
+  luck: number;
+  accuracy: number;
+  power: number;
+  maxSummons: number;
+};
+
+type BattleUnitWithTransformStats = BattleUnit & {
+  transformStatSnapshots?: TransformStatSnapshot[];
+};
+
+function pushStatSnapshot(unit: BattleUnit): void {
+  const target = unit as BattleUnitWithTransformStats;
+  const stack = target.transformStatSnapshots ? [...target.transformStatSnapshots] : [];
+  stack.push({
+    maxHp: unit.maxHp,
+    damage: unit.damage,
+    armor: unit.armor,
+    initiative: unit.initiative,
+    dodge: unit.dodge,
+    luck: unit.luck,
+    accuracy: unit.accuracy,
+    power: unit.power,
+    maxSummons: unit.maxSummons,
+  });
+  target.transformStatSnapshots = stack;
+}
+
+function popStatSnapshot(unit: BattleUnit): TransformStatSnapshot | null {
+  const target = unit as BattleUnitWithTransformStats;
+  const stack = target.transformStatSnapshots;
+  if (!stack || stack.length === 0) {
+    return null;
+  }
+  const next = [...stack];
+  const snap = next.pop() ?? null;
+  target.transformStatSnapshots = next.length > 0 ? next : undefined;
+  return snap;
+}
 
 /**
  * Базовый лимит саммонов класса (без бонусов с левелапа вроде Орк-короля).
@@ -61,36 +107,45 @@ export function applyCatalogStats(
   state: BattleState,
   unit: BattleUnit,
   code: string,
-  opts?: { readonly resistMode?: 'replace' | 'restore' },
+  opts?: { readonly resistMode?: 'replace' | 'restore' }
 ): boolean {
   const hero = state.catalog[code];
   if (!hero) {
     return false;
   }
   const ratio = unit.maxHp > 0 ? unit.health / unit.maxHp : 1;
-  const maxHp = Math.max(1, Math.round(hero.health * state.rules.healthBonus));
+  const isRestore = opts?.resistMode === 'restore';
+  const statSnap = isRestore ? popStatSnapshot(unit) : null;
+  if (!isRestore) {
+    pushStatSnapshot(unit);
+  }
+  const maxHp = statSnap
+    ? Math.max(1, statSnap.maxHp)
+    : Math.max(1, Math.round(hero.health * state.rules.healthBonus));
   unit.heroClassCode = hero.code;
   unit.displayName = hero.displayName;
   unit.gender = genderForClass(hero.code);
   unit.maxHp = maxHp;
   unit.health = Math.max(1, Math.min(maxHp, Math.round(maxHp * ratio)));
-  unit.damage = hero.damage;
-  unit.armor = hero.armor;
-  unit.initiative = hero.initiative;
-  unit.dodge = hero.dodge;
-  unit.luck = hero.luck;
-  unit.accuracy = hero.accuracy;
-  unit.power = hero.power;
+  unit.damage = statSnap ? statSnap.damage : hero.damage;
+  unit.armor = statSnap ? statSnap.armor : hero.armor;
+  unit.initiative = statSnap ? statSnap.initiative : hero.initiative;
+  unit.dodge = statSnap ? statSnap.dodge : hero.dodge;
+  unit.luck = statSnap ? statSnap.luck : hero.luck;
+  unit.accuracy = statSnap ? statSnap.accuracy : hero.accuracy;
+  unit.power = statSnap ? statSnap.power : hero.power;
   unit.mana = Math.max(unit.mana, hero.mana);
   unit.maxMana = Math.max(unit.maxMana, hero.maxMana ?? hero.mana);
-  if (opts?.resistMode === 'restore') {
+  unit.weaponReach =
+    defaultWeaponReach(hero.code) + ((unit.perks ?? []).includes('LONGWEAPON') ? 1 : 0);
+  if (isRestore) {
     unit.resists = popResistSnapshot(unit) ?? resistsForClass(hero.code);
   } else {
     pushResistSnapshot(unit);
     unit.resists = resistsForClass(hero.code);
   }
   // Мимик / снятие облика: лимит призывов класса (иначе Ассасин остаётся с 0).
-  unit.maxSummons = baseMaxSummonsForClass(hero.code);
+  unit.maxSummons = statSnap ? statSnap.maxSummons : baseMaxSummonsForClass(hero.code);
   return true;
 }
 

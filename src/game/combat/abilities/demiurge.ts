@@ -9,12 +9,12 @@ import {
   randInt,
 } from '../damage';
 import { grantEffect, hasEffect, trySpendMana, tryStun } from '../effects';
-import { rollMindChance } from '../resists';
+import { rollMindChance, rollSrcChance } from '../resists';
 import { ROW_BACK, ROW_FRONT } from '../settings';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
+import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
 import { firstActionAttackKind } from './primary-attack';
 import { createPhantomCopy, createSummon, preferPhantomRow, preferSummonRow } from './summon';
-import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
 import { alliesOf, enemiesOf } from './targets';
 import type { AbilityHandler, AbilityOutcome } from './types';
 
@@ -171,13 +171,13 @@ export const demiurgeAbilities: AbilityHandler = {
     }
 
     if (input.slot === 1) {
-      const err = trySpendMana(actor, 3);
-      if (err) {
-        return { status: 'reject', message: err };
-      }
       const primary = enemiesOf(state, actor).find((unit) => unit.id === input.targetId);
       if (!primary) {
         return { status: 'reject', message: 'Цель не найдена' };
+      }
+      const err = trySpendMana(actor, 3);
+      if (err) {
+        return { status: 'reject', message: err };
       }
       const fromFront = actor.row === ROW_FRONT;
       const d1 = dealDamage(
@@ -217,10 +217,6 @@ export const demiurgeAbilities: AbilityHandler = {
     }
 
     if (input.slot === 2) {
-      const err = trySpendMana(actor, 5);
-      if (err) {
-        return { status: 'reject', message: err };
-      }
       const template = state.units.find(
         (unit) => unit.alive && unit.id === input.targetId && unit.id !== actor.id
       );
@@ -229,7 +225,14 @@ export const demiurgeAbilities: AbilityHandler = {
       }
       const row = preferPhantomRow(state, actor);
       if (row === null) {
-        state.log.push(`${actor.displayName}: нет места для фантома.`);
+        return { status: 'reject', message: 'Нет места для фантома' };
+      }
+      const err = trySpendMana(actor, 5);
+      if (err) {
+        return { status: 'reject', message: err };
+      }
+      if (!rollSrcChance(state, template, 100, 'IMITATION')) {
+        state.log.push(`${actor.displayName}: не удалось создать фантом ${template.displayName}.`);
         return { status: 'done' };
       }
       const phantom = createPhantomCopy(state, actor, template, row);
@@ -242,13 +245,13 @@ export const demiurgeAbilities: AbilityHandler = {
     }
 
     if (input.slot === 3) {
-      const err = trySpendMana(actor, 2);
-      if (err) {
-        return { status: 'reject', message: err };
-      }
       const victim = enemiesOf(state, actor).find((unit) => unit.id === input.targetId);
       if (!victim) {
         return { status: 'reject', message: 'Цель не найдена' };
+      }
+      const err = trySpendMana(actor, 2);
+      if (err) {
+        return { status: 'reject', message: err };
       }
       actor.mindCloudCd = 2;
       if (hasEffect(victim, 'MIND_WARD')) {
@@ -332,7 +335,7 @@ export const demiurgeAbilities: AbilityHandler = {
       }
     } else {
       for (const ally of state.units.filter(
-        (unit) => unit.alive && unit.team === actor.team && !unit.isSummon,
+        (unit) => unit.alive && unit.team === actor.team && !unit.isSummon
       )) {
         const size = state.catalog[ally.heroClassCode]?.size ?? 1;
         const gain = actor.lvl + randInt(5, 7);

@@ -2,7 +2,7 @@ import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from '../d
 import { grantEffect, hasEffect } from '../effects';
 import { ROW_BACK, ROW_FRONT } from '../settings';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
-import { alliesOf, enemiesOf, moveToOtherRow } from './targets';
+import { alliesOf, enemiesOf, tryForcedRowMove } from './targets';
 import type { AbilityHandler, AbilityOutcome } from './types';
 
 function pickRandom<T>(items: T[], count: number): T[] {
@@ -115,9 +115,7 @@ export const pyroAbilities: AbilityHandler = {
           if (randInt(1, 100) <= 70) {
             const gain = randInt(1, 3);
             actor.morale += gain;
-            state.log.push(
-              `${actor.displayName}: огнемёт поднимает боевой дух (+${gain}).`
-            );
+            state.log.push(`${actor.displayName}: огнемёт поднимает боевой дух (+${gain}).`);
           }
         } else {
           state.log.push(`${actor.displayName}: огнемёт — промах по ${enemy.displayName}.`);
@@ -159,8 +157,7 @@ export const pyroAbilities: AbilityHandler = {
       const retreatChance = 35 + actor.lvl;
       for (const unit of fronts) {
         grantEffect(unit, 'BURNING', 2, burnPower);
-        if (unit.row === ROW_FRONT && randInt(1, 100) <= retreatChance) {
-          moveToOtherRow(unit);
+        if (unit.row === ROW_FRONT && tryForcedRowMove(state, unit, retreatChance, ROW_BACK)) {
           state.log.push(`${unit.displayName} отступает назад от огненной бомбы.`);
         }
       }
@@ -183,7 +180,7 @@ export const pyroAbilities: AbilityHandler = {
     // slot 5 — самосожжение
     const allies = alliesOf(state, actor).filter((unit) => unit.id !== actor.id);
     actor.health = 0;
-    markDeadIfNeeded(state, actor);
+    markDeadIfNeeded(state, actor, { ignoreSaves: true });
     for (const ally of allies) {
       grantEffect(ally, 'FOCUSED', 2, 15 + actor.lvl);
       ally.critBank += 1;

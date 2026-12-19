@@ -10,7 +10,7 @@ import type { AbilityHandler, AbilityOutcome } from './types';
 /** Дрожь земли: все живые враги, включая GUARDED/SANCTUM; невидимых пропускает (AC-1). */
 function tremorTargets(state: BattleState, actor: BattleUnit): BattleUnit[] {
   return state.units.filter(
-    (unit) => unit.alive && unit.team !== actor.team && !hasEffect(unit, 'INVISIBLE'),
+    (unit) => unit.alive && unit.team !== actor.team && !hasEffect(unit, 'INVISIBLE')
   );
 }
 
@@ -84,8 +84,10 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 5,
         label: `Дрожь земли (${actor.ultaCharges})`,
         needsTarget: false,
-        disabledReason:
-          actor.ultaCharges <= 0 ? 'Нет зарядов' : (manaReason(actor, 2) ?? null),
+        attackKind: 'magic',
+        previewSource: 'EARTH',
+        previewDamageMult: 0.75,
+        disabledReason: actor.ultaCharges <= 0 ? 'Нет зарядов' : (manaReason(actor, 2) ?? null),
         legalTargetIds: [],
       };
   }

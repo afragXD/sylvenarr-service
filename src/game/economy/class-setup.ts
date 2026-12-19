@@ -26,7 +26,7 @@ const CLASS_SETUP: Record<string, ClassSetup> = {
   Marauder: { perks: [...BASE_PERKS, 'DOUBLE_USING_INVENTORY'] },
   DemonLord: { perks: [...BASE_PERKS, 'TALISMANS'] },
   Abbess: { perks: [...BASE_PERKS, 'RELICS'], merchant: 0 },
-  Titan: { perks: [...BASE_PERKS, 'GRAND_MERCHANT'], merchant: 0.2 },
+  Titan: { perks: [...BASE_PERKS, 'GRAND_MERCHANT'], merchant: 0.25 },
   Antipaladin: { perks: [...BASE_PERKS, 'CORPSE_BONUS'] },
   Angel: { perks: [...BASE_PERKS, 'RELICS'] },
   Incub: { perks: [...BASE_PERKS, 'STAFFS'] },

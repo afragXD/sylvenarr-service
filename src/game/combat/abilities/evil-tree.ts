@@ -2,7 +2,7 @@ import { economyOn } from '../../economy';
 import { addPerkToUnit, applyPerkInstant, pickUnlearnedPerkId } from '../../perks/apply';
 import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from '../damage';
 import { effectLogLabel } from '../effect-labels';
-import { addMana, delEffect, grantEffect, hasEffect, healUnit, trySpendMana } from '../effects';
+import { delEffect, grantEffect, healUnit, trySpendMana } from '../effects';
 import { levelUpUnit } from '../level';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
 import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
@@ -86,7 +86,11 @@ export const evilTreeAbilities: AbilityHandler = {
     tickSlotCds(actor);
     const bonus = 2 + Math.floor(actor.lvl / 5);
     for (const ally of ownRowAllies(state, actor)) {
-      if (hasEffect(ally, 'ROW_FORTIFY')) {
+      const existing = ally.effects.find((effect) => effect.id === 'ROW_FORTIFY');
+      if (existing) {
+        if (existing.power > bonus || (existing.power === bonus && existing.rounds > 1)) {
+          continue;
+        }
         delEffect(ally, 'ROW_FORTIFY');
       }
       grantEffect(ally, 'ROW_FORTIFY', 1, bonus);
@@ -114,13 +118,13 @@ export const evilTreeAbilities: AbilityHandler = {
     }
 
     if (input.slot === 2) {
-      const err = trySpendMana(actor, 1);
-      if (err) {
-        return { status: 'reject', message: err };
-      }
       const target = enemiesOf(state, actor).find((unit) => unit.id === input.targetId);
       if (!target) {
         return { status: 'reject', message: 'Цель не найдена' };
+      }
+      const err = trySpendMana(actor, 1);
+      if (err) {
+        return { status: 'reject', message: err };
       }
       setSlotCd(actor, 2, 2);
       const damage = dealDamage(
@@ -178,14 +182,13 @@ export const evilTreeAbilities: AbilityHandler = {
     }
 
     if (input.slot === 4) {
+      const target = alliesOf(state, actor).find((unit) => unit.id === input.targetId);
+      if (!target) {
+        return { status: 'reject', message: 'Цель не найдена' };
+      }
       const err = trySpendMana(actor, 3);
       if (err) {
         return { status: 'reject', message: err };
-      }
-      const target = alliesOf(state, actor).find((unit) => unit.id === input.targetId);
-      if (!target) {
-        addMana(actor, 3);
-        return { status: 'reject', message: 'Цель не найдена' };
       }
       const rounds = 3 + Math.floor(actor.lvl / 4);
       const lessons: WisdomLesson[] = ['focus', 'strength', 'crit', 'armor'];
@@ -208,7 +211,12 @@ export const evilTreeAbilities: AbilityHandler = {
           `${actor.displayName}: мудрость — ${target.displayName} получает ${bank} гарант. крит.`
         );
       } else {
-        grantEffect(target, 'ROW_FORTIFY', rounds, 4 + Math.floor(actor.lvl / 3));
+        const armorBonus = 4 + Math.floor(actor.lvl / 3);
+        const existing = target.effects.find((effect) => effect.id === 'ROW_FORTIFY');
+        if (existing && existing.power < armorBonus) {
+          delEffect(target, 'ROW_FORTIFY');
+        }
+        grantEffect(target, 'ROW_FORTIFY', rounds, armorBonus);
         state.log.push(
           `${actor.displayName}: мудрость — ${target.displayName} укрепляет броню (${rounds} р.).`
         );
@@ -224,14 +232,13 @@ export const evilTreeAbilities: AbilityHandler = {
     }
 
     if (input.slot === 5) {
+      const target = alliesOf(state, actor).find((unit) => unit.id === input.targetId);
+      if (!target) {
+        return { status: 'reject', message: 'Цель не найдена' };
+      }
       const err = trySpendMana(actor, 4);
       if (err) {
         return { status: 'reject', message: err };
-      }
-      const target = alliesOf(state, actor).find((unit) => unit.id === input.targetId);
-      if (!target) {
-        addMana(actor, 4);
-        return { status: 'reject', message: 'Цель не найдена' };
       }
       // CUT-2026-11-01c AC-4: 1 + level // 5 (заменяет прежнее +3).
       const levels = 1 + Math.floor(actor.lvl / 5);

@@ -1,13 +1,13 @@
-import { economyOn } from '../economy/on';
 import type { DamageSource } from './damageSources';
 import { DAMAGE_SOURCE_LABELS, formatLogDamage, sourceFromAttackStyle } from './damageSources';
 import {
   applyVampWeaponHeal,
+  breakLoveLinks,
   delEffect,
   destroyArmor,
-  breakLoveLinks,
   grantEffect,
   hasEffect,
+  setFettersTransferHandler,
   tryStun,
 } from './effects';
 import { isDemonClass, isUndeadClass, isUnhumanClass } from './races';
@@ -23,13 +23,13 @@ function unitHasPerkLocal(unit: BattleUnit, perkId: string): boolean {
 }
 
 function perkDamageMult(
-  state: BattleState,
+  state: BattleState | undefined,
   attacker: BattleUnit,
   defender: BattleUnit,
   kind: AttackKind
 ): number {
   let mult = 1;
-  if (unitHasPerkLocal(attacker, 'CORPSE_BONUS')) {
+  if (state && unitHasPerkLocal(attacker, 'CORPSE_BONUS')) {
     mult *= 1 + 0.15 * state.units.filter((u) => !u.alive).length;
   }
   if (kind === 'melee') {
@@ -261,6 +261,8 @@ export function transferFettersDamage(
   markDeadIfNeeded(state, linked);
 }
 
+setFettersTransferHandler(transferFettersDamage);
+
 function computeBaseRaw(
   attacker: BattleUnit,
   defender: BattleUnit,
@@ -271,8 +273,8 @@ function computeBaseRaw(
   },
   state?: BattleState
 ): number {
-  // Пробитие юнита (перк ARMORPENETRATOR, прирост DemonLord) — только при включённой экономике.
-  const unitPenetration = state && economyOn(state) ? (attacker.armorPenetration ?? 0) : 0;
+  // Пробитие юнита (врождённое у DemonLord/Titan + перк ARMORPENETRATOR при включённой экономике).
+  const unitPenetration = Math.max(0, attacker.armorPenetration ?? 0);
   const armorIgnore = Math.min(1, Math.max(0, (opts.armorIgnore ?? 0) + unitPenetration));
   let damageMult = (opts.damageMult ?? 1) * lifeThreadDamageMult(attacker);
   if (state) {
@@ -294,6 +296,8 @@ function computeBaseRaw(
 
 export type DamageEstimate = {
   hitChance: number;
+  critChance: number;
+  critFailChance: number;
   minDamage: number;
   maxDamage: number;
   blocked: boolean;
@@ -302,7 +306,7 @@ export type DamageEstimate = {
 
 /**
  * CUT AC-13: оценка min–max урона и шанса попадания без RNG (для тултипа и тестов).
- * Без крита; с бронёй, ignore, mult и резистами/вардом цели.
+ * Без крита; с бронёй, ignore/armorPenetration, mult/LIFE_THREAD/перками и резистами/вардом цели.
  */
 export function estimateDamageRange(
   attacker: BattleUnit,
@@ -313,18 +317,38 @@ export function estimateDamageRange(
     readonly armorIgnore?: number;
     readonly source?: DamageSource;
     readonly accuracyPenalty?: number;
-  }
+    readonly forceHit?: boolean;
+    readonly evadeCoef?: number;
+    readonly critChanceBonus?: number;
+  },
+  state?: BattleState
 ): DamageEstimate {
-  const evadeMod = 1;
-  const missChance =
-    (defender.dodgeBank ?? 0) > 0
+  const evadeMod = opts.evadeCoef ?? 1;
+  const missChance = opts.forceHit
+    ? 0
+    : (defender.dodgeBank ?? 0) > 0
       ? 100
       : defender.dodge + evadeMod + 95 - attacker.accuracy + (opts.accuracyPenalty ?? 0);
   const hitChance = Math.max(0, Math.min(100, 100 - missChance));
 
-  const armorIgnore = opts.armorIgnore ?? 0;
-  const damageMult = (opts.damageMult ?? 1) * lifeThreadDamageMult(attacker);
-  const armor = defender.armor * (1 - Math.min(1, Math.max(0, armorIgnore)));
+  let critChance = 0;
+  let critFailChance = 0;
+  if (attacker.luck >= 0) {
+    critChance =
+      (attacker.critBank ?? 0) > 0
+        ? 100
+        : Math.max(0, Math.min(100, Math.round(attacker.luck + (opts.critChanceBonus ?? 0))));
+  } else {
+    critFailChance = Math.max(0, Math.min(100, Math.round(Math.abs(attacker.luck))));
+  }
+
+  const unitPenetration = Math.max(0, attacker.armorPenetration ?? 0);
+  const armorIgnore = Math.min(1, Math.max(0, (opts.armorIgnore ?? 0) + unitPenetration));
+  const damageMult =
+    (opts.damageMult ?? 1) *
+    lifeThreadDamageMult(attacker) *
+    perkDamageMult(state, attacker, defender, opts.kind);
+  const armor = defender.armor * (1 - armorIgnore);
   let minBase: number;
   let maxBase: number;
   if (opts.kind === 'magic') {
@@ -346,6 +370,8 @@ export function estimateDamageRange(
   if (entry?.immune) {
     return {
       hitChance: Math.round(hitChance),
+      critChance,
+      critFailChance,
       minDamage: 0,
       maxDamage: 0,
       blocked: true,
@@ -355,6 +381,8 @@ export function estimateDamageRange(
   if ((entry?.wardCharges ?? 0) > 0) {
     return {
       hitChance: Math.round(hitChance),
+      critChance,
+      critFailChance,
       minDamage: 0,
       maxDamage: 0,
       blocked: true,
@@ -365,6 +393,8 @@ export function estimateDamageRange(
   const multiplier = value > 0 ? Math.max(0, 1 - value / 100) : 1 + Math.abs(value) / 100;
   return {
     hitChance: Math.round(hitChance),
+    critChance,
+    critFailChance,
     minDamage: Math.max(0, Math.round(minRaw * multiplier)),
     maxDamage: Math.max(0, Math.round(maxRaw * multiplier)),
     blocked: false,
@@ -650,8 +680,7 @@ export function dealDamage(
         delEffect(defender, 'FIRESHIELD', state);
       }
     }
-    const armorStrip = Math.max(1, defender.lvl);
-    attacker.armor -= armorStrip;
+    const armorStrip = destroyArmor(attacker, Math.max(1, defender.lvl));
     const burnRaw = Math.max(1, Math.round(attacker.damage * 0.6 + defender.lvl));
     const burnResist = applyResistMultiplier(attacker, 'FIRE');
     if (burnResist.blocked) {
@@ -663,8 +692,9 @@ export function dealDamage(
       if (burn > 0) {
         attacker.health -= burn;
         if (state) {
+          const armorSuffix = armorStrip > 0 ? ` и ломает броню на ${armorStrip}` : '';
           state.log.push(
-            `Огненный щит ${defender.displayName} обжигает ${attacker.displayName} ${formatLogDamage(burn, 'FIRE')} и ломает броню на ${armorStrip}.`
+            `Огненный щит ${defender.displayName} обжигает ${attacker.displayName} ${formatLogDamage(burn, 'FIRE')}${armorSuffix}.`
           );
           markDeadIfNeeded(state, attacker);
         } else if (attacker.health <= 0) {

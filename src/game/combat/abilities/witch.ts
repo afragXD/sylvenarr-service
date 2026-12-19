@@ -156,13 +156,13 @@ export const witchAbilities: AbilityHandler = {
     }
 
     if (input.slot === 2) {
-      const err = trySpendMana(actor, 3);
-      if (err) {
-        return { status: 'reject', message: err };
-      }
       const target = meleeOrAll(state, actor, false).find((unit) => unit.id === input.targetId);
       if (!target) {
         return { status: 'reject', message: 'Цель не найдена' };
+      }
+      const err = trySpendMana(actor, 3);
+      if (err) {
+        return { status: 'reject', message: err };
       }
       const damage = dealDamage(
         actor,
@@ -194,13 +194,13 @@ export const witchAbilities: AbilityHandler = {
     }
 
     if (input.slot === 4) {
-      const err = trySpendMana(actor, 5);
-      if (err) {
-        return { status: 'reject', message: err };
-      }
       const target = enemiesOf(state, actor).find((unit) => unit.id === input.targetId);
       if (!target) {
         return { status: 'reject', message: 'Цель недоступна' };
+      }
+      const err = trySpendMana(actor, 5);
+      if (err) {
+        return { status: 'reject', message: err };
       }
       setSlotCd(actor, 4, 3);
       const square = degradationSquareTargets(state, actor, target);
@@ -241,37 +241,55 @@ export const witchAbilities: AbilityHandler = {
     }
 
     // slot 5 — порт fifthAction: transformToAnotherClass(Imp) + arm=0 + IMPISH 2
-    const err = trySpendMana(actor, 4);
-    if (err) {
-      return { status: 'reject', message: err };
-    }
     const target = enemiesOf(state, actor).find((unit) => unit.id === input.targetId);
     if (!target) {
       return { status: 'reject', message: 'Цель недоступна' };
     }
+    const err = trySpendMana(actor, 4);
+    if (err) {
+      return { status: 'reject', message: err };
+    }
     setSlotCd(actor, 5, 4);
     if (rollSrcChance(state, target, 100, 'EARTH', 'POLYMORPH')) {
-      if (hasEffect(target, 'IMPISH')) {
-        delEffect(target, 'IMPISH', state);
-      }
-      const victimName = target.displayName;
-      if (!target.transformParentCode) {
-        target.transformParentCode = target.heroClassCode;
-      }
-      target.polymorphSavedArmor = target.armor;
-      target.armor = 0;
-      pushResistSnapshot(target);
-      if (!transformClassOnly(state, target, 'Imp')) {
-        popResistSnapshot(target);
-        target.armor = target.polymorphSavedArmor;
-        target.polymorphSavedArmor = -1;
-        if (target.transformParentCode === target.heroClassCode) {
-          target.transformParentCode = null;
-        }
+      if (!state.catalog.Imp) {
         state.log.push(`${actor.displayName}: в каталоге нет беса — превращение сорвалось.`);
         return { status: 'done' };
       }
+      const hadImpishBefore = new Set(
+        state.units.filter((u) => u.alive && hasEffect(u, 'IMPISH')).map((u) => u.id)
+      );
+      if (hasEffect(target, 'IMPISH')) {
+        delEffect(target, 'IMPISH', state);
+        hadImpishBefore.delete(target.id);
+      }
       grantEffect(target, 'IMPISH', 2, 0);
+      const actualVictim = hasEffect(target, 'IMPISH')
+        ? target
+        : (state.units.find(
+            (u) => u.alive && !hadImpishBefore.has(u.id) && hasEffect(u, 'IMPISH')
+          ) ?? null);
+      if (!actualVictim) {
+        state.log.push(`${actor.displayName}: превращение отражено.`);
+        return { status: 'done' };
+      }
+      const victimName = actualVictim.displayName;
+      if (!actualVictim.transformParentCode) {
+        actualVictim.transformParentCode = actualVictim.heroClassCode;
+      }
+      actualVictim.polymorphSavedArmor = actualVictim.armor;
+      actualVictim.armor = 0;
+      pushResistSnapshot(actualVictim);
+      if (!transformClassOnly(state, actualVictim, 'Imp')) {
+        popResistSnapshot(actualVictim);
+        actualVictim.armor = actualVictim.polymorphSavedArmor;
+        actualVictim.polymorphSavedArmor = -1;
+        if (actualVictim.transformParentCode === actualVictim.heroClassCode) {
+          actualVictim.transformParentCode = null;
+        }
+        delEffect(actualVictim, 'IMPISH', state);
+        state.log.push(`${actor.displayName}: в каталоге нет беса — превращение сорвалось.`);
+        return { status: 'done' };
+      }
       state.log.push(
         `${actor.displayName} обращает ${victimName} в жалкого беса (без особых атак и брони).`
       );

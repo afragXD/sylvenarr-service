@@ -1,9 +1,16 @@
-import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from '../damage';
+import {
+  dealDamage,
+  formatLastLogDamage,
+  harmWithSource,
+  markDeadIfNeeded,
+  randInt,
+} from '../damage';
+import { formatLogDamage } from '../damageSources';
 import { grantEffect, healUnit, tryStun } from '../effects';
 import { rollMindChance } from '../resists';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
 import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
-import { enemiesInColumn, enemiesOf, meleeOrAll, omitConcealed } from './targets';
+import { enemiesInColumn, enemiesOf, meleeOrAll, omitConcealed, tryForcedRowMove } from './targets';
 import type { AbilityHandler, AbilityOutcome } from './types';
 
 function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): AbilityInfo {
@@ -28,6 +35,9 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 2,
         label: 'Клинок Бездны',
         needsTarget: true,
+        attackKind: 'melee',
+        previewSource: 'WEAPON',
+        previewDamageMult: 2,
         disabledReason: cdReason(actor, 2, 2) ?? (targets.length === 0 ? 'Нет целей' : null),
         legalTargetIds: targets.map((unit) => unit.id),
       };
@@ -38,6 +48,9 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 3,
         label: 'Плевок кислотой',
         needsTarget: true,
+        attackKind: 'magic',
+        previewSource: 'FIRE',
+        previewArmorIgnore: 0.2,
         disabledReason: targets.length === 0 ? 'Нет целей' : null,
         legalTargetIds: targets.map((unit) => unit.id),
       };
@@ -88,8 +101,8 @@ export const demonLordAbilities: AbilityHandler = {
       const rowTargets = omitConcealed(
         actor,
         state.units.filter(
-          (unit) => unit.alive && unit.team !== actor.team && unit.row === primary.row,
-        ),
+          (unit) => unit.alive && unit.team !== actor.team && unit.row === primary.row
+        )
       );
       let killed = false;
       for (const enemy of rowTargets) {
@@ -139,11 +152,11 @@ export const demonLordAbilities: AbilityHandler = {
           actor,
           enemy,
           { kind: 'melee', damageMult: mult, armorIgnore: 0, source: 'WEAPON' },
-          state,
+          state
         );
         if (damage > 0) {
           state.log.push(
-            `${actor.displayName} бьёт клинком Бездны ${enemy.displayName} ${formatLastLogDamage(damage)}.`,
+            `${actor.displayName} бьёт клинком Бездны ${enemy.displayName} ${formatLastLogDamage(damage)}.`
           );
         }
         markDeadIfNeeded(state, enemy);
@@ -216,11 +229,16 @@ export const demonLordAbilities: AbilityHandler = {
     const flat = 15 + actor.lvl;
     const enemies = enemiesOf(state, actor);
     for (const enemy of enemies) {
-      enemy.health -= flat;
-      state.log.push(`Катавасия сотрясает ${enemy.displayName} (−${flat} ОЗ).`);
+      const dealt = harmWithSource(state, enemy, flat, 'DEFAULT');
+      state.log.push(
+        `Катавасия сотрясает ${enemy.displayName} ${formatLogDamage(dealt, 'DEFAULT')}.`
+      );
       markDeadIfNeeded(state, enemy);
       if (enemy.alive) {
-        enemy.row = randInt(0, 1) as 0 | 1;
+        const dest = randInt(0, 1) as 0 | 1;
+        if (dest !== enemy.row) {
+          tryForcedRowMove(state, enemy, 100, dest);
+        }
       }
     }
     // Пересчитать колонны в каждом ряду — иначе «удар по колонне» смотрит на устаревшие номера.

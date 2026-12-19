@@ -3,7 +3,7 @@ import { grantEffect, trySpendMana, tryStun } from '../effects';
 import { isArtificialClass, isUndeadClass } from '../races';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
 import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
-import { enemiesOf, meleeOrAll, moveToOtherRow } from './targets';
+import { enemiesOf, meleeOrAll, tryForcedRowMove } from './targets';
 import type { AbilityHandler, AbilityOutcome } from './types';
 
 function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): AbilityInfo {
@@ -152,13 +152,13 @@ export const inquisitorAbilities: AbilityHandler = {
     }
 
     if (input.slot === 2) {
-      const err = trySpendMana(actor, 3);
-      if (err) {
-        return { status: 'reject', message: err };
-      }
       const target = enemiesOf(state, actor).find((unit) => unit.id === input.targetId);
       if (!target) {
         return { status: 'reject', message: 'Цель не найдена' };
+      }
+      const err = trySpendMana(actor, 3);
+      if (err) {
+        return { status: 'reject', message: err };
       }
       actor.tortureLightningCd = 2;
       const damage = dealDamage(
@@ -186,18 +186,17 @@ export const inquisitorAbilities: AbilityHandler = {
     }
 
     if (input.slot === 3) {
-      const err = trySpendMana(actor, 3);
-      if (err) {
-        return { status: 'reject', message: err };
-      }
       const target = enemiesOf(state, actor).find((unit) => unit.id === input.targetId);
       if (!target) {
         return { status: 'reject', message: 'Цель недоступна' };
       }
+      const err = trySpendMana(actor, 3);
+      if (err) {
+        return { status: 'reject', message: err };
+      }
       actor.telekinesisCd = 3;
-      if (randInt(1, 100) <= 85 + actor.lvl) {
-        const before = target.row;
-        moveToOtherRow(target);
+      const before = target.row;
+      if (tryForcedRowMove(state, target, 85 + actor.lvl)) {
         state.log.push(
           `${actor.displayName} телекинезом перемещает ${target.displayName} (ряд ${before}→${target.row}).`
         );
@@ -208,13 +207,13 @@ export const inquisitorAbilities: AbilityHandler = {
     }
 
     if (input.slot === 4) {
-      const err = trySpendMana(actor, 2);
-      if (err) {
-        return { status: 'reject', message: err };
-      }
       const target = meleeOrAll(state, actor, false).find((unit) => unit.id === input.targetId);
       if (!target) {
         return { status: 'reject', message: 'Цель не найдена' };
+      }
+      const err = trySpendMana(actor, 2);
+      if (err) {
+        return { status: 'reject', message: err };
       }
       setSlotCd(actor, 4, 2);
       const damage = dealDamage(
@@ -242,13 +241,13 @@ export const inquisitorAbilities: AbilityHandler = {
     }
 
     // slot 5 — Любитель кристальных чар
-    const err = trySpendMana(actor, 3);
-    if (err) {
-      return { status: 'reject', message: err };
-    }
     const target = enemiesOf(state, actor).find((unit) => unit.id === input.targetId);
     if (!target) {
       return { status: 'reject', message: 'Цель не найдена' };
+    }
+    const err = trySpendMana(actor, 3);
+    if (err) {
+      return { status: 'reject', message: err };
     }
     actor.crystalCharmsCd = 2;
     const damage = dealDamage(

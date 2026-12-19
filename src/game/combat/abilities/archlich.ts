@@ -2,7 +2,6 @@ import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from '../d
 import { addMana, delEffect, grantEffect, healUnit, trySpendMana } from '../effects';
 import { levelUpUnit } from '../level';
 import { rollMindChance } from '../resists';
-import { pushSfx } from '../sfx';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
 import { availableSummonRows, createSummon } from './summon';
 import { alliesOf, enemiesOf } from './targets';
@@ -220,13 +219,13 @@ export const archlichAbilities: AbilityHandler = {
               id: 'ghost',
               label: 'Воин-призрак',
               description:
-                'Сопротивление оружию, парализующий клинок, вампиризм; урон растёт со смертями союзников.',
+                'Сопротивление оружию, парализующий клинок, Чёрная жатва (лечение отряда от трупов), Оковы взаимного терпения и Жизнь на нитке.',
             },
             {
               id: 'tree',
               label: 'Злое дерево',
               description:
-                'Хуорн / злое древо: поддержка точности и критов, корни, сопротивление оружию ряду, обучение перку.',
+                'Злое дерево: поддержка точности и критов, корни, броня ряду, запрет лечения и обучение перку.',
             },
           ],
           context: {
@@ -320,9 +319,8 @@ export const archlichAbilities: AbilityHandler = {
     actor.damage += 2;
     const levels = Math.max(1, Math.round(victim.lvl * 0.5));
     levelUpUnit(actor, levels, state);
-    victim.alive = false;
     victim.health = 0;
-    pushSfx(state, victim, 'death');
+    markDeadIfNeeded(state, victim, { ignoreSaves: true });
     state.log.push(
       `${actor.displayName} поглощает душу ${victim.displayName} (+${manaBoost} МР, +${levels} ур.).`
     );
@@ -400,4 +398,3 @@ function resolvePrompt(
 
   return { status: 'reject', message: 'Неизвестный prompt' };
 }
-

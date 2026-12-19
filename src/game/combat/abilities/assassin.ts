@@ -1,7 +1,14 @@
-import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from '../damage';
+import {
+  dealDamage,
+  formatLastLogDamage,
+  harmWithSource,
+  markDeadIfNeeded,
+  randInt,
+} from '../damage';
 import { formatLogDamage } from '../damageSources';
 import { delEffect, grantEffect, hasEffect } from '../effects';
 import { levelUpUnit } from '../level';
+import { rollSrcChance } from '../resists';
 import { applyCatalogStats } from '../transform';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
 import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
@@ -135,6 +142,11 @@ export const assassinAbilities: AbilityHandler = {
       if (size >= 2 && actor.lvl < 10) {
         return { status: 'reject', message: 'Гигант с 10 уровня' };
       }
+      if (!rollSrcChance(state, target, 100, 'IMITATION')) {
+        setSlotCd(actor, 2, 3);
+        state.log.push(`${actor.displayName}: не удалось скопировать облик ${target.displayName}.`);
+        return { status: 'done' };
+      }
       if (hasEffect(actor, 'POLYMORPH')) {
         delEffect(actor, 'POLYMORPH', state);
       }
@@ -185,10 +197,10 @@ export const assassinAbilities: AbilityHandler = {
       }
       actor.darts -= 1;
       const poke = randInt(1, 5) + actor.lvl;
-      target.health -= poke;
+      const dealt = harmWithSource(state, target, poke, 'WEAPON');
       grantEffect(target, 'POISON', 2, 1.2);
       state.log.push(
-        `${actor.displayName} бросает дротик в ${target.displayName} ${formatLogDamage(poke, 'WEAPON')} (+ яд).`
+        `${actor.displayName} бросает дротик в ${target.displayName} ${formatLogDamage(dealt, 'WEAPON')} (+ яд).`
       );
       markDeadIfNeeded(state, target);
       return { status: 'done' };

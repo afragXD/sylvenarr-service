@@ -262,7 +262,7 @@ describe('fair phase (T12)', () => {
       },
     });
     const titan = state.units.find((u) => u.heroClassCode === 'Titan')!;
-    expect(titan.merchant).toBe(0.2); // CUT-2026-11-09 AC-6
+    expect(titan.merchant).toBe(0.25); // GRAND_MERCHANT (+25%)
     const trader = selectTrader(state, 0)!;
     expect(trader.heroClassCode).toBe('Titan'); // CUT-2026-11-09 AC-6
   });

@@ -148,7 +148,8 @@ export const goldGolemAbilities: AbilityHandler = {
       const allies = alliesOf(state, actor).filter((unit) => unit.id !== actor.id);
       const frac = 0.25 + actor.lvl * 0.05;
       for (const ally of allies) {
-        grantEffect(ally, 'ABSOLUTEPOWER', 1, frac);
+        const param = frac <= 1 ? frac : Math.max(1, Math.round(ally.power * frac));
+        grantEffect(ally, 'ABSOLUTEPOWER', 1, param);
       }
       state.log.push(`${actor.displayName}: резонанс силы усиливает отряд.`);
       return { status: 'done' };

@@ -33,15 +33,12 @@ export function applyPerkPick(
   if (!option) {
     return { ok: false, message: 'Такого варианта нет' };
   }
-  if (
-    option.learned ||
-    unitHasPerk(state.units.find((u) => u.id === input.unitId)!, input.perkId)
-  ) {
-    return { ok: false, message: 'Перк уже изучен' };
-  }
   const unit = state.units.find((u) => u.id === input.unitId);
   if (!unit || !unit.alive) {
     return { ok: false, message: 'Юнит недоступен' };
+  }
+  if (option.learned || unitHasPerk(unit, input.perkId)) {
+    return { ok: false, message: 'Перк уже изучен' };
   }
   addPerkToUnit(unit, input.perkId);
   applyPerkInstant(state, unit, input.perkId);

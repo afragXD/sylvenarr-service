@@ -163,7 +163,7 @@ function resolveUndeadResurrect(
   if (choice === 'cancel') {
     state.pendingPrompt = null;
     state.log.push(`${actor.displayName} отменяет некромантию.`);
-    return { status: 'done' };
+    return { status: 'done', keepTurn: true };
   }
   if (choice === 'skip') {
     state.pendingPrompt = null;
@@ -272,8 +272,8 @@ export const dracolichAbilities: AbilityHandler = {
       const row = withoutHiddenEnemies(
         actor,
         state.units.filter(
-          (unit) => unit.alive && unit.team === target.team && unit.row === target.row,
-        ),
+          (unit) => unit.alive && unit.team === target.team && unit.row === target.row
+        )
       );
       const unluckyPower = 7 + actor.lvl * 2;
       for (const enemy of row) {

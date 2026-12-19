@@ -78,8 +78,8 @@ describe('пробитие брони юнита', () => {
     return dealDamage(atk, def, { kind: 'melee', forceHit: true }, state);
   };
 
-  test('при выключенной экономике не учитывается (DemonLord не усиливается)', () => {
-    expect(hit(false)).toBeLessThan(30);
+  test('учитывается и при выключенной экономике (врождённое пробитие DemonLord/Titan)', () => {
+    expect(hit(false)).toBeGreaterThan(60);
   });
 
   test('при включённой экономике учитывается', () => {

@@ -76,7 +76,7 @@ const HANDLERS: Record<number, (ctx: ItemUsageContext) => ItemUsageOutcome> = {
     const master = ctx.state.units.find((u) => u.id === ctx.target.summonerId);
     const masterLvl = master?.lvl ?? ctx.invoker.lvl;
     const delta = masterLvl - ctx.target.lvl;
-    if (delta !== 0) {
+    if (delta > 0) {
       levelUpUnit(ctx.target, delta, ctx.state);
     }
     log(

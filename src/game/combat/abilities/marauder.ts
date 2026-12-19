@@ -1,4 +1,10 @@
-import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from '../damage';
+import {
+  dealDamage,
+  formatLastLogDamage,
+  harmWithSource,
+  markDeadIfNeeded,
+  randInt,
+} from '../damage';
 import { formatLogDamage } from '../damageSources';
 import { addMana, grantEffect, hasEffect, healUnit, trySpendMana } from '../effects';
 import { setWard } from '../resists';
@@ -46,6 +52,10 @@ function marauderMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot):
         slot: 2,
         label: 'Подавляющий огонь',
         needsTarget: true,
+        attackKind: 'ranged',
+        previewSource: 'ARROWS',
+        previewDamageMult: 0.5,
+        previewArmorIgnore: 0.1,
         disabledReason: targets.length === 0 ? 'Нет целей' : null,
         legalTargetIds: targets.map((unit) => unit.id),
       };
@@ -56,6 +66,10 @@ function marauderMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot):
         slot: 3,
         label: 'Мощный выстрел',
         needsTarget: true,
+        attackKind: 'ranged',
+        previewSource: 'ARROWS',
+        previewDamageMult: 1.25,
+        previewArmorIgnore: 0.1,
         disabledReason: targets.length === 0 ? 'Нет целей' : null,
         legalTargetIds: targets.map((unit) => unit.id),
       };
@@ -74,6 +88,7 @@ function marauderMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot):
         slot: 5,
         label: 'Тёмное пламя',
         needsTarget: true,
+        previewSource: 'FIRE',
         disabledReason:
           cdReason(actor, 5) ??
           (actor.mana < 3 ? 'Нужно 3 МР' : targets.length === 0 ? 'Нет целей' : null),
@@ -105,6 +120,8 @@ function werewolfMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot):
         slot: 2,
         label: 'Вечный голод',
         needsTarget: true,
+        attackKind: 'melee',
+        previewSource: 'WEAPON',
         disabledReason: cdReason(actor, 2, 2) ?? (targets.length === 0 ? 'Нет целей' : null),
         legalTargetIds: targets.map((unit) => unit.id),
       };
@@ -247,20 +264,20 @@ function applyMarauder(
   }
 
   // slot 5 — урон × morale_boost (чем ниже мораль, тем сильнее)
-  const err = trySpendMana(actor, 3);
-  if (err) {
-    return { status: 'reject', message: err };
-  }
   const target = enemiesOf(state, actor).find((unit) => unit.id === input.targetId);
   if (!target) {
     return { status: 'reject', message: 'Цель не найдена' };
   }
+  const err = trySpendMana(actor, 3);
+  if (err) {
+    return { status: 'reject', message: err };
+  }
   const moraleBoost =
     actor.morale >= 0 ? 1 : 1 + Math.round((Math.abs(actor.morale) / 100) * 10) / 10;
   const burn = Math.max(1, Math.round(actor.power * moraleBoost));
-  target.health -= burn;
+  const dealt = harmWithSource(state, target, burn, 'FIRE');
   state.log.push(
-    `${actor.displayName}: тёмное пламя жжёт ${target.displayName} ${formatLogDamage(burn, 'FIRE')} (×${moraleBoost}).`
+    `${actor.displayName}: тёмное пламя жжёт ${target.displayName} ${formatLogDamage(dealt, 'FIRE')} (×${moraleBoost}).`
   );
   if (randInt(1, 100) <= 67) {
     const manaBurn = randInt(3, 4);

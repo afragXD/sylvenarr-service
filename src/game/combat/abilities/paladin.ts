@@ -48,6 +48,10 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 3,
         label: 'Разбить душу',
         needsTarget: true,
+        attackKind: 'magic',
+        previewSource: 'HOLY',
+        previewDamageMult: 1.1,
+        previewArmorIgnore: 0.15,
         disabledReason:
           actor.soulShatterCd > 0
             ? `Кулдаун ${actor.soulShatterCd} р.`
@@ -65,6 +69,8 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 4,
         label: 'Святое копьё',
         needsTarget: true,
+        attackKind: 'melee',
+        previewSource: 'HOLY',
         disabledReason:
           actor.row !== ROW_BACK ? 'Нужен задний ряд' : targets.length === 0 ? 'Нет целей' : null,
         legalTargetIds: targets.map((unit) => unit.id),

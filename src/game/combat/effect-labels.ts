@@ -67,6 +67,7 @@ const LABELS: Record<EffectId, string> = {
 /**
  * Русское имя эффекта для боевого лога.
  * FOCUSED: нейтральное / + / − по знаку силы (CUT AC-12).
+ * STRENGTH / ABSOLUTEPOWER: при отрицательной силе — дебафф, как на клиенте.
  */
 export function effectLogLabel(id: EffectId | string, power?: number): string {
   if (id === 'FOCUSED') {
@@ -79,6 +80,12 @@ export function effectLogLabel(id: EffectId | string, power?: number): string {
       }
     }
     return 'Изменение точности';
+  }
+  if (id === 'STRENGTH' && typeof power === 'number' && power < 0) {
+    return 'Ослабление атаки';
+  }
+  if (id === 'ABSOLUTEPOWER' && typeof power === 'number' && power < 0) {
+    return 'Ослабление магии';
   }
   return LABELS[id as EffectId] ?? id;
 }

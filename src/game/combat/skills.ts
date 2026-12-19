@@ -76,11 +76,11 @@ export function classAttackMods(code: string): ClassAttackMods {
   };
   switch (code) {
     case 'Knight':
-      return { ...base, splashChance: 0.55, splashMult: 0.6 };
+      return { ...base, splashChance: 0.5, splashMult: 0.6 };
     case 'DemonLord':
       return { ...base, cleaveFront: true, cleaveMult: 0.45 };
     case 'Paladin':
-      return { ...base, doubleStrikeChance: 0.35 };
+      return { ...base, doubleStrikeChance: 1 };
     case 'Assassin':
       return { ...base, armorIgnore: 0.35 };
     case 'Witch':
@@ -93,10 +93,6 @@ export function classAttackMods(code: string): ClassAttackMods {
       return { ...base, armorIgnore: 0.2 };
     case 'Dracolich':
       return { ...base, armorIgnore: 0.25 };
-    case 'Pyro':
-      return { ...base, splashChance: 0.4, splashMult: 0.4 };
-    case 'Werewolf':
-      return { ...base, lifesteal: 0.2 };
     case 'Detective':
       return { ...base, armorIgnore: 0.15 };
     default:
@@ -239,7 +235,7 @@ export function listSkillTargets(state: BattleState, actor: BattleUnit): BattleU
   }
   if (skill.kind === 'heal_ally') {
     return state.units.filter(
-      (unit) => unit.alive && unit.team === actor.team && !isConcealedFrom(actor, unit),
+      (unit) => unit.alive && unit.team === actor.team && !isConcealedFrom(actor, unit)
     );
   }
   // offensive skills — SANCTUM/GUARDED как у Pattern.

@@ -18,7 +18,7 @@ export const ITEM_CATALOG: readonly ItemCatalogEntry[] = [
   {
     code: 411,
     name: 'Талисман качалки драугров',
-    description: 'Призыв уровневой нежити(с 6 скелет, 12 воин-призрак)',
+    description: 'Призыв уровневой нежити (с 6 ур. — скелет-чемпион, с 12 ур. — воин-призрак)',
     cost: 500,
     category: 1,
     tier: 4,
@@ -98,7 +98,7 @@ export const ITEM_CATALOG: readonly ItemCatalogEntry[] = [
   {
     code: 541,
     name: 'Талисман паскудника',
-    description: 'Призыв гоблина-траппера',
+    description: 'Призыв гоблина-лучника',
     cost: 380,
     category: 1,
     tier: 5,
@@ -108,7 +108,7 @@ export const ITEM_CATALOG: readonly ItemCatalogEntry[] = [
   {
     code: 741,
     name: 'Талисман перегноя',
-    description: 'Призыв Хуорна',
+    description: 'Призыв Злого дерева',
     cost: 600,
     category: 1,
     tier: 7,
@@ -118,7 +118,7 @@ export const ITEM_CATALOG: readonly ItemCatalogEntry[] = [
   {
     code: 751,
     name: 'Талисман здорового смеха',
-    description: 'Призыв Киры (тетрадь со старта =20%)',
+    description: 'Призыв Ассасина (тетрадь со старта = 20%)',
     cost: 660,
     category: 1,
     tier: 7,
@@ -298,7 +298,7 @@ export const ITEM_CATALOG: readonly ItemCatalogEntry[] = [
   {
     code: 523,
     name: 'Сфера пыток',
-    description: 'Превращение союзника в Призрака',
+    description: 'Превращение союзника в Полуденницу',
     cost: 380,
     category: 3,
     tier: 5,
@@ -318,7 +318,7 @@ export const ITEM_CATALOG: readonly ItemCatalogEntry[] = [
   {
     code: 354,
     name: 'Свиток жертвы',
-    description: 'Уменьшение резистов к Огню и Смерти на 20+уровень',
+    description: 'Уменьшение резистов к Огню и Смерти на 20 + уровень; 50% шанс сохранить ход',
     cost: 365,
     category: 4,
     tier: 3,
@@ -338,7 +338,7 @@ export const ITEM_CATALOG: readonly ItemCatalogEntry[] = [
   {
     code: 474,
     name: 'Свиток незеритовой плоти',
-    description: '+(15+уровень*3) брони, Вард от Оружия',
+    description: '+(15 + уровень × 3) брони, вард от Оружия; 50% шанс сохранить ход',
     cost: 390,
     category: 4,
     tier: 4,
@@ -368,7 +368,7 @@ export const ITEM_CATALOG: readonly ItemCatalogEntry[] = [
   {
     code: 334,
     name: 'Свиток этапирования',
-    description: 'Уменьшение резистов к Воздуху и Разуму на 20+уровень',
+    description: 'Уменьшение резистов к Воздуху и Разуму на 20 + уровень; 50% шанс сохранить ход',
     cost: 365,
     category: 4,
     tier: 3,
@@ -398,7 +398,7 @@ export const ITEM_CATALOG: readonly ItemCatalogEntry[] = [
   {
     code: 475,
     name: 'Святая вода',
-    description: 'Нанесёт 100 урона по саммону-нежити/демону. NERF!',
+    description: 'Нанесёт 100 урона по саммону-нежити или демону',
     cost: 320,
     category: 5,
     tier: 4,
@@ -588,7 +588,7 @@ export const ITEM_CATALOG: readonly ItemCatalogEntry[] = [
   {
     code: 636,
     name: 'Кулон с пером грифона',
-    description: 'Эффект контрудара на 3-4 раунда',
+    description: 'Эффект контрудара на 4 раунда',
     cost: 405,
     category: 6,
     tier: 6,
@@ -859,7 +859,7 @@ export const ITEM_CATALOG: readonly ItemCatalogEntry[] = [
   {
     code: 397,
     name: 'Анисовая водка',
-    description: 'Накладывает эффект Силы на 2 раунда',
+    description: 'Накладывает эффект Силы (+50% урона) на 3 раунда',
     cost: 220,
     category: 7,
     tier: 3,
@@ -879,7 +879,7 @@ export const ITEM_CATALOG: readonly ItemCatalogEntry[] = [
   {
     code: 367,
     name: 'Эликсир "Слёзы отрицания"',
-    description: 'Даёт фиктивные 100 ОЗ, которые исчезнут',
+    description: 'Даёт фиктивные 120 ОЗ на 3 раунда, после чего они исчезнут',
     cost: 230,
     category: 7,
     tier: 3,
@@ -899,7 +899,8 @@ export const ITEM_CATALOG: readonly ItemCatalogEntry[] = [
   {
     code: 797,
     name: 'Чёрный конверт судьи',
-    description: 'Нужно иметь больше половины от макс ОЗ. Убивает вас и выбранного вами врага.',
+    description:
+      'Нужно иметь не меньше половины от макс. ОЗ (≥ ⌊макс. ОЗ / 2⌋). Убивает вас и выбранного врага.',
     cost: 720,
     category: 7,
     tier: 7,
@@ -928,8 +929,8 @@ export const ITEM_CATALOG: readonly ItemCatalogEntry[] = [
   },
   {
     code: 647,
-    name: 'Милфриловый кейс',
-    description: 'Случайный предмет 7-8 уровня',
+    name: 'Мифриловый кейс',
+    description: 'Случайный предмет 7 уровня',
     cost: 580,
     category: 7,
     tier: 6,
@@ -989,7 +990,7 @@ export const ITEM_CATALOG: readonly ItemCatalogEntry[] = [
   {
     code: 428,
     name: 'Посох пьяного мастера',
-    description: 'Увеличение уровня саммона на 2',
+    description: 'Увеличение уровня саммона на 2; шанс сохранить заряд — (атака цели + 15)%',
     cost: 390,
     category: 8,
     tier: 4,
@@ -999,7 +1000,7 @@ export const ITEM_CATALOG: readonly ItemCatalogEntry[] = [
   {
     code: 448,
     name: 'Посох воришки',
-    description: 'Кража золота',
+    description: 'Кража золота; 60% шанс сохранить заряд',
     cost: 390,
     category: 8,
     tier: 4,
@@ -1009,7 +1010,8 @@ export const ITEM_CATALOG: readonly ItemCatalogEntry[] = [
   {
     code: 468,
     name: 'Посох ржавчины',
-    description: 'Уничтожение брони (не меньше 0)',
+    description:
+      'Уничтожение брони (не меньше 0); шанс сохранить заряд — (⌊сила магии цели / 2⌋ + 15)%',
     cost: 380,
     category: 8,
     tier: 4,
@@ -1019,7 +1021,8 @@ export const ITEM_CATALOG: readonly ItemCatalogEntry[] = [
   {
     code: 478,
     name: 'Посох протектора',
-    description: '+броня и резист к физ урону',
+    description:
+      '+броня и резист к физ. урону; шанс сохранить заряд — (⌊сила магии цели / 2⌋ + 15)%',
     cost: 430,
     category: 8,
     tier: 4,
@@ -1029,7 +1032,8 @@ export const ITEM_CATALOG: readonly ItemCatalogEntry[] = [
   {
     code: 328,
     name: 'Королевский скипетр',
-    description: 'Призыв пивного элементаля',
+    description:
+      'Призыв пивного элементаля; шанс сохранить заряд — (⌊сила магии применяющего / 2⌋ + 10)%',
     cost: 465,
     category: 8,
     tier: 3,
@@ -1039,7 +1043,7 @@ export const ITEM_CATALOG: readonly ItemCatalogEntry[] = [
   {
     code: 458,
     name: 'Епископский посох св. Ллотиса',
-    description: 'Лечение цели',
+    description: 'Лечение цели; шанс сохранить заряд — (сила магии цели + 8 + уровень)%',
     cost: 405,
     category: 8,
     tier: 4,
@@ -1049,7 +1053,8 @@ export const ITEM_CATALOG: readonly ItemCatalogEntry[] = [
   {
     code: 558,
     name: 'Посох инструктора',
-    description: 'Увеличение точности на (18 + уровень)%',
+    description:
+      'Увеличение точности на (18 + уровень)%; шанс сохранить заряд — (сила магии цели + уровень)%',
     cost: 400,
     category: 8,
     tier: 5,
@@ -1059,7 +1064,8 @@ export const ITEM_CATALOG: readonly ItemCatalogEntry[] = [
   {
     code: 389,
     name: 'Знамя медицинского корпуса',
-    description: 'Здоровье ряда х1.4',
+    description:
+      'Умножает текущее ОЗ союзников на ряду ×1.4 (при превышении макс. ОЗ также растёт)',
     cost: 410,
     category: 9,
     tier: 3,
@@ -1159,7 +1165,7 @@ export const ITEM_CATALOG: readonly ItemCatalogEntry[] = [
   {
     code: 999,
     name: 'Красное знамя',
-    description: 'Максимальный боевой дух, +50% точности и атаки',
+    description: 'Всей команде: боевой дух 65, +50% урона и силы магии, +50 к точности',
     cost: 2200,
     category: 9,
     tier: 9,

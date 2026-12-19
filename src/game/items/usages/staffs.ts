@@ -70,11 +70,14 @@ const HANDLERS: Record<number, (ctx: ItemUsageContext) => ItemUsageOutcome> = {
     return keepStaffCharge(ctx, Math.floor(ctx.target.power / 2) + 15, KEEP_MAGIC);
   },
   428: (ctx) => {
+    if (!ctx.target.isSummon) {
+      return reject('Цель не призванное существо.');
+    }
     log(
       ctx,
       `Никакой мерзкой магии, только проверенные дедовские методы. Вы бьёте палкой ${ctx.target.displayName}, пока не убедитесь, что уроки усвоены.`
     );
-    levelUpUnit(ctx.target, randInt(1, 2), ctx.state);
+    levelUpUnit(ctx.target, 2, ctx.state);
     return chancePercent(ctx.target.damage + 15) ? done({ consume: false }) : done();
   },
   468: (ctx) => {

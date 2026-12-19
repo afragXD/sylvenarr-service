@@ -83,8 +83,9 @@ const HANDLERS: Record<number, (ctx: ItemUsageContext) => ItemUsageOutcome> = {
   404: (ctx) => {
     const mana = ctx.invoker.mana;
     const dealt = harmWithSource(ctx.state, ctx.target, mana * 10, 'DEFAULT');
-    const spent = Math.floor(mana / 2);
-    ctx.invoker.mana = spent;
+    const remain = Math.floor(mana / 2);
+    const spent = mana - remain;
+    ctx.invoker.mana = remain;
     log(ctx, `Свиток наносит ${dealt} урона Жизнью, пожирая ${spent} единиц маны.`);
     markDeadIfNeeded(ctx.state, ctx.target);
     return done();

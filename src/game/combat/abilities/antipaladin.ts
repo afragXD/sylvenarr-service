@@ -5,7 +5,13 @@ import { isHolyClass } from '../races';
 import { rollSrcChance } from '../resists';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
 import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
-import { alliesOf, isConcealedFrom, meleeTargets, neighbourBehind, withoutHiddenEnemies } from './targets';
+import {
+  alliesOf,
+  isConcealedFrom,
+  meleeTargets,
+  neighbourBehind,
+  withoutHiddenEnemies,
+} from './targets';
 import type { AbilityHandler, AbilityOutcome } from './types';
 
 /** Порог шкалы нанесённого урона для «Шквала ударов». */
@@ -55,7 +61,6 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 3,
         label: 'Садист',
         needsTarget: true,
-        attackKind: 'ranged',
         previewSource: 'ARROWS',
         disabledReason: cdReason(actor, 3) ?? (targets.length === 0 ? 'Нет целей' : null),
         legalTargetIds: targets.map((unit) => unit.id),
@@ -172,8 +177,8 @@ export const antipaladinAbilities: AbilityHandler = {
       const row = withoutHiddenEnemies(
         actor,
         state.units.filter(
-          (unit) => unit.alive && unit.team === target.team && unit.row === target.row,
-        ),
+          (unit) => unit.alive && unit.team === target.team && unit.row === target.row
+        )
       );
       const amount = Math.floor(actor.damage / 3) + actor.lvl * 2;
       for (const enemy of row) {

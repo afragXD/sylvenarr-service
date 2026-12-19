@@ -42,6 +42,9 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 2,
         label: 'Пика',
         needsTarget: true,
+        attackKind: 'melee',
+        previewSource: 'WEAPON',
+        previewDamageMult: 0.75,
         disabledReason: actor.horseIsDead
           ? 'Конь погиб'
           : targets.length === 0

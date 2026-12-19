@@ -12,8 +12,8 @@ import { incubAbilities } from './incub';
 import { marauderAbilities } from './marauder';
 import { mermaidAbilities } from './mermaid';
 import { titanAbilities } from './titan';
-import { zombieAbilities } from './zombie';
 import type { AbilityHandler } from './types';
+import { zombieAbilities } from './zombie';
 
 const hero = (code: string, overrides: Partial<HeroClassStats> = {}): HeroClassStats => ({
   code,
@@ -44,8 +44,14 @@ const rules = {
 };
 
 function makeState(
-  picks: Array<{ id: string; playerId: string; heroClassCode: string; row: 0 | 1; pickOrder: number }>,
-  heroes: Map<string, HeroClassStats>,
+  picks: Array<{
+    id: string;
+    playerId: string;
+    heroClassCode: string;
+    row: 0 | 1;
+    pickOrder: number;
+  }>,
+  heroes: Map<string, HeroClassStats>
 ): BattleState {
   return createBattleState({
     matchId: 'r2',
@@ -83,14 +89,14 @@ describe('CUT-2026-11-09 r2 invisibility', () => {
         { id: 'p1', playerId: 'h', heroClassCode: 'Detective', row: 0, pickOrder: 1 },
         { id: 'p2', playerId: 'g', heroClassCode: 'B', row: 0, pickOrder: 1 },
       ],
-      heroes,
+      heroes
     );
     const det = unit(state, 'p1');
     state.activeUnitId = 'p1';
     state.turnPlayerId = 'h';
-    expect(
-      applyAction(state, { playerId: 'h', unitId: 'p1', action: 'ability', slot: 3 }).ok,
-    ).toBe(true);
+    expect(applyAction(state, { playerId: 'h', unitId: 'p1', action: 'ability', slot: 3 }).ok).toBe(
+      true
+    );
     expect(hasEffect(det, 'INVISIBLE')).toBe(true);
 
     state.activeUnitId = 'p1';
@@ -108,7 +114,7 @@ describe('CUT-2026-11-09 r2 invisibility', () => {
         unitId: 'p1',
         action: 'attack',
         targetId: 'p2',
-      }).ok,
+      }).ok
     ).toBe(true);
     expect(hasEffect(det, 'INVISIBLE')).toBe(false);
   });
@@ -116,14 +122,29 @@ describe('CUT-2026-11-09 r2 invisibility', () => {
   test('массовый вражеский удар пропускает невидимого, союзная длань его лечит', () => {
     randomSpy = spyOn(Math, 'random').mockReturnValue(0);
     const cases: Array<{ code: string; row?: 0 | 1; run: AbilityHandler['apply'] }> = [
-      { code: 'Mermaid', run: (state, actor, input) => mermaidAbilities.apply(state, actor, input) },
-      { code: 'Marauder', run: (state, actor, input) => marauderAbilities.apply(state, actor, input) },
+      {
+        code: 'Mermaid',
+        run: (state, actor, input) => mermaidAbilities.apply(state, actor, input),
+      },
+      {
+        code: 'Marauder',
+        run: (state, actor, input) => marauderAbilities.apply(state, actor, input),
+      },
       { code: 'Zombie', run: (state, actor, input) => zombieAbilities.apply(state, actor, input) },
       { code: 'Abbess', run: (state, actor, input) => abbessAbilities.apply(state, actor, input) },
       { code: 'Incub', run: (state, actor, input) => incubAbilities.apply(state, actor, input) },
-      { code: 'Antipaladin', run: (state, actor, input) => antipaladinAbilities.apply(state, actor, input) },
-      { code: 'Dracolich', run: (state, actor, input) => dracolichAbilities.apply(state, actor, input) },
-      { code: 'DemonLord', run: (state, actor, input) => demonLordAbilities.apply(state, actor, input) },
+      {
+        code: 'Antipaladin',
+        run: (state, actor, input) => antipaladinAbilities.apply(state, actor, input),
+      },
+      {
+        code: 'Dracolich',
+        run: (state, actor, input) => dracolichAbilities.apply(state, actor, input),
+      },
+      {
+        code: 'DemonLord',
+        run: (state, actor, input) => demonLordAbilities.apply(state, actor, input),
+      },
     ];
     const slots: Record<string, number> = {
       Mermaid: 2,
@@ -137,7 +158,18 @@ describe('CUT-2026-11-09 r2 invisibility', () => {
     };
     for (const entry of cases) {
       const heroes = new Map([
-        [entry.code, hero(entry.code, { initiative: 99, accuracy: 400, damage: 50, power: 40, mana: 40, maxMana: 40, health: 500 })],
+        [
+          entry.code,
+          hero(entry.code, {
+            initiative: 99,
+            accuracy: 400,
+            damage: 50,
+            power: 40,
+            mana: 40,
+            maxMana: 40,
+            health: 500,
+          }),
+        ],
         ['B', hero('B', { initiative: 1, health: 900, armor: 0, dodge: 0, morale: 10 })],
       ]);
       const state = makeState(
@@ -146,7 +178,7 @@ describe('CUT-2026-11-09 r2 invisibility', () => {
           { id: 'v', playerId: 'g', heroClassCode: 'B', row: 0, pickOrder: 1 },
           { id: 'hid', playerId: 'g', heroClassCode: 'B', row: 0, pickOrder: 2 },
         ],
-        heroes,
+        heroes
       );
       const actor = unit(state, 'a');
       const hidden = unit(state, 'hid');
@@ -178,12 +210,14 @@ describe('CUT-2026-11-09 r2 invisibility', () => {
         { id: 'ally', playerId: 'h', heroClassCode: 'B', row: 1, pickOrder: 2 },
         { id: 'v', playerId: 'g', heroClassCode: 'B', row: 0, pickOrder: 1 },
       ],
-      heroes,
+      heroes
     );
     const ally = unit(state, 'ally');
     ally.health = 20;
     grantEffect(ally, 'INVISIBLE', 3, 0);
-    expect(abbessAbilities.apply(state, unit(state, 'a'), { slot: 2, targetId: 'a' }).status).toBe('done');
+    expect(abbessAbilities.apply(state, unit(state, 'a'), { slot: 2, targetId: 'a' }).status).toBe(
+      'done'
+    );
     expect(ally.health).toBeGreaterThan(20);
     expect(hasEffect(ally, 'INVISIBLE')).toBe(true);
   });
@@ -204,7 +238,7 @@ describe('CUT-2026-11-09 r2 invisibility', () => {
         { id: 'sanct', playerId: 'g', heroClassCode: 'B', row: 1, pickOrder: 3 },
         { id: 'hid', playerId: 'g', heroClassCode: 'B', row: 1, pickOrder: 4 },
       ],
-      heroes,
+      heroes
     );
     grantEffect(unit(titan, 'guard'), 'GUARDED', 2, 0);
     grantEffect(unit(titan, 'sanct'), 'SANCTUM', 2, 0);
@@ -226,7 +260,7 @@ describe('CUT-2026-11-09 r2 invisibility', () => {
         { id: 'guard', playerId: 'g', heroClassCode: 'B', row: 0, pickOrder: 2 },
         { id: 'hid', playerId: 'g', heroClassCode: 'B', row: 0, pickOrder: 3 },
       ],
-      heroes,
+      heroes
     );
     unit(demon, 'a').health = unit(demon, 'a').maxHp;
     grantEffect(unit(demon, 'guard'), 'GUARDED', 2, 0);
@@ -251,13 +285,15 @@ describe('CUT-2026-11-09 r2 invisibility', () => {
         { id: 'a', playerId: 'h', heroClassCode: 'Incub', row: 0, pickOrder: 1 },
         { id: 'imp', playerId: 'g', heroClassCode: 'Imp', row: 0, pickOrder: 1 },
       ],
-      heroes,
+      heroes
     );
     const imp = unit(state, 'imp');
     imp.morale = -200;
     imp.resists = {};
     const hp = imp.health;
-    expect(incubAbilities.apply(state, unit(state, 'a'), { slot: 1, targetId: 'imp' }).status).toBe('done');
+    expect(incubAbilities.apply(state, unit(state, 'a'), { slot: 1, targetId: 'imp' }).status).toBe(
+      'done'
+    );
     expect(hp - imp.health).toBe(300); // CUT-2026-11-09 AC-14 (было 100)
   });
 });
@@ -298,7 +334,6 @@ describe('CUT-2026-11-09 AC-21 charge hint matches grant', () => {
       Paladin: 2,
       DemonLord: 5,
       Marauder: 4,
-      Werewolf: 4,
       GhostWarrior: 3,
       Oracle: 4,
       BeerElemental: 4,
@@ -327,8 +362,11 @@ describe('CUT-2026-11-09 AC-21 charge hint matches grant', () => {
         k: stepsUntilCharge(item.heroClassCode, item.hiddenLvl, state.stage),
       }));
       for (const row of before) {
-        const hint = chargeHintFor(row.item, state, slotOf[row.item.heroClassCode] ?? 1);
-        if (row.k == null) {
+        const slot = slotOf[row.item.heroClassCode];
+        const hint = slot ? chargeHintFor(row.item, state, slot) : null;
+        if (!slot) {
+          expect(chargeHintFor(row.item, state, 4)).toBeNull();
+        } else if (row.k == null) {
           expect(hint ?? '').not.toContain('через');
         } else {
           expect(hint).toContain(`через ${row.k}`);

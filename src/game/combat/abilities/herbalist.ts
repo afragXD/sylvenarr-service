@@ -2,7 +2,14 @@ import { economyOn } from '../../economy';
 import { getItem } from '../../items/catalog';
 import { addItem } from '../../items/inventory';
 import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from '../damage';
-import { clearDebuffs, grantEffect, healUnit, trySpendMana } from '../effects';
+import {
+  DEBUFF_EFFECT_IDS,
+  delEffect,
+  grantEffect,
+  hasEffect,
+  healUnit,
+  trySpendMana,
+} from '../effects';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
 import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
 import { alliesOf, enemiesOf, ownRowAllies } from './targets';
@@ -120,8 +127,13 @@ export const herbalistAbilities: AbilityHandler = {
       if (!target) {
         return { status: 'reject', message: 'Нужен союзник' };
       }
-      clearDebuffs(target);
-      clearDebuffs(actor);
+      for (const unit of target.id === actor.id ? [actor] : [target, actor]) {
+        for (const id of DEBUFF_EFFECT_IDS) {
+          if (hasEffect(unit, id)) {
+            delEffect(unit, id, state);
+          }
+        }
+      }
       state.log.push(
         target.id === actor.id
           ? `${actor.displayName} снимает дебаффы с себя.`
@@ -134,7 +146,9 @@ export const herbalistAbilities: AbilityHandler = {
       if (!economyOn(state)) {
         const healed = healUnit(actor, 15 + randInt(actor.lvl * 2, actor.lvl * 3));
         grantEffect(actor, 'STONEFLESH', 2, 15 + actor.lvl * 2);
-        state.log.push(`${actor.displayName} пьёт зелье поддержки (+${healed} ОЗ, каменная плоть).`);
+        state.log.push(
+          `${actor.displayName} пьёт зелье поддержки (+${healed} ОЗ, каменная плоть).`
+        );
         return { status: 'done' };
       }
       const code = POTION_CRAFT_POOL[randInt(0, POTION_CRAFT_POOL.length - 1)]!;

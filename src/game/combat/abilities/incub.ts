@@ -33,7 +33,6 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 1,
         label: 'Психический шок (ряд)',
         needsTarget: true,
-        attackKind: 'magic',
         previewSource: 'MIND',
         disabledReason: manaReason(actor, 3) ?? (targets.length === 0 ? 'Нет целей' : null),
         legalTargetIds: targets.map((unit) => unit.id),
@@ -124,7 +123,7 @@ export const incubAbilities: AbilityHandler = {
   preChoice(state, actor) {
     tickSlotCds(actor);
     const enemies = state.units.filter(
-      (unit) => unit.alive && unit.team !== actor.team && !hasEffect(unit, 'INVISIBLE'),
+      (unit) => unit.alive && unit.team !== actor.team && !hasEffect(unit, 'INVISIBLE')
     );
     if (enemies.length === 0) {
       return;
@@ -198,8 +197,8 @@ export const incubAbilities: AbilityHandler = {
       const row = withoutHiddenEnemies(
         actor,
         state.units.filter(
-          (unit) => unit.alive && unit.team === target.team && unit.row === target.row,
-        ),
+          (unit) => unit.alive && unit.team === target.team && unit.row === target.row
+        )
       );
       const share = Math.floor(actor.power / Math.max(1, row.length));
       for (const enemy of row) {

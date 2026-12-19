@@ -97,10 +97,10 @@ export const pilotLevelUps: Record<string, ClassLevelUpFn> = {
     unit.luck += luckGain;
     unit.damage += (Math.floor(unit.lvl / 2) + 1) * ind;
     unit.accuracy += 2 * ind;
-    if (unit.hiddenLvl % 6 === 0) {
+    if (ind > 0 && unit.hiddenLvl % 6 === 0) {
       unit.authority += 1;
     }
-    if (unit.hiddenLvl % 10 === 0) {
+    if (ind > 0 && unit.hiddenLvl % 10 === 0) {
       unit.maxSummons += 1;
     }
     bumpLevel(unit, ind);
@@ -222,7 +222,7 @@ export const pilotLevelUps: Record<string, ClassLevelUpFn> = {
     unit.accuracy += 3 * ind;
     unit.damage += (randInt(1, 2) + Math.floor(unit.lvl / 3)) * ind;
     bumpLevel(unit, ind);
-    unit.armor += (Math.floor(unit.lvl / 4) - armorFloorBefore) * ind;
+    unit.armor += Math.floor(unit.lvl / 4) - armorFloorBefore;
   },
 
   Mermaid(unit, ind, _state) {

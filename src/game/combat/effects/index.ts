@@ -25,6 +25,37 @@ const DEFEND_RESIST_SOURCES = [
 const randInt = (min: number, max: number): number =>
   min + Math.floor(Math.random() * (max - min + 1));
 
+type FettersTransferFn = (state: BattleState, receiver: BattleUnit, amount: number) => void;
+let fettersTransferHandler: FettersTransferFn | null = null;
+
+/** Регистрация transferFettersDamage из damage.ts без цикла импортов. */
+export function setFettersTransferHandler(fn: FettersTransferFn): void {
+  fettersTransferHandler = fn;
+}
+
+function forwardFettersDamage(state: BattleState, receiver: BattleUnit, amount: number): void {
+  if (fettersTransferHandler) {
+    fettersTransferHandler(state, receiver, amount);
+    return;
+  }
+  if (amount <= 0 || !receiver.fettersTargetId) {
+    return;
+  }
+  const linked = state.units.find((unit) => unit.id === receiver.fettersTargetId && unit.alive);
+  if (!linked || !hasEffect(linked, 'LIFE_FETTERS')) {
+    receiver.fettersTargetId = null;
+    return;
+  }
+  linked.health -= amount;
+  state.log.push(
+    `Оковы: ${linked.displayName} получает ${formatLogDamage(amount, 'DEFAULT')} (связь с ${receiver.displayName}).`
+  );
+  if (linked.health <= 0) {
+    linked.health = 0;
+    linked.alive = false;
+  }
+}
+
 /** Источник урона DoT-эффектов (порт harmWithSRC из бота). */
 const DOT_SOURCES: Partial<Record<EffectId, DamageSource>> = {
   POISON: 'DEATH',
@@ -66,17 +97,28 @@ function gallArmorStrip(effect: BattleEffect): number {
   return Math.max(0, 3 + Math.floor(lvl / 5));
 }
 
+/** Верхние границы уклонения и удачи (совпадают с morale.ts normalizeUnit). */
+const DODGE_CAP = 45;
+const LUCK_CAP = 60;
+
 /**
- * Сдвигает стат и запоминает фактическую дельту (после пола).
- * floor не задан — сдвиг без ограничения.
+ * Сдвигает стат и запоминает фактическую дельту (после пола/потолка).
+ * floor / ceiling не заданы — сдвиг без ограничения с соответствующей стороны.
  */
 function applyStatShift(
   effect: BattleEffect,
   current: number,
   delta: number,
   floor?: number,
+  ceiling?: number
 ): number {
-  const next = floor === undefined ? current + delta : Math.max(floor, current + delta);
+  let next = current + delta;
+  if (floor !== undefined) {
+    next = Math.max(Math.min(current, floor), next);
+  }
+  if (ceiling !== undefined) {
+    next = Math.min(Math.max(current, ceiling), next);
+  }
   effect.applied = next - current;
   return next;
 }
@@ -138,6 +180,7 @@ export const DEBUFF_EFFECT_IDS: readonly EffectId[] = [
   'ERUPTION',
   'KILLMANA',
   'DRUNK',
+  'IMMOLATION',
 ];
 
 /** Положительные эффекты для рассеивания (Angel «Кровь за Веру»). */
@@ -162,7 +205,6 @@ export const BUFF_EFFECT_IDS: readonly EffectId[] = [
   'ABSOLUTEPOWER',
   'BERSERK',
   'IMAGINARY_HEALTH',
-  'IMMOLATION',
   'DEATHWARD',
   'PAIN_REFLECT',
   'LIFE_THREAD',
@@ -189,10 +231,11 @@ export function clearBuffs(unit: BattleUnit, state?: BattleState): number {
 /**
  * Снимает только отрицательные эффекты.
  */
-export function clearDebuffs(unit: BattleUnit): void {
+export function clearDebuffs(unit: BattleUnit, state?: BattleState): void {
+  const resolvedState = state ?? currentEffectState() ?? undefined;
   for (const id of DEBUFF_EFFECT_IDS) {
     if (hasEffect(unit, id)) {
-      delEffect(unit, id);
+      delEffect(unit, id, resolvedState);
     }
   }
 }
@@ -237,9 +280,9 @@ function copyLoveHeal(unit: BattleUnit, gained: number): void {
   }
   const other = state.units.find((item) => item.id === link.linkId && item.alive);
   const back = other?.effects.find(
-    (effect) => effect.id === 'LOVE_SHACKLES' && effect.linkId === unit.id,
+    (effect) => effect.id === 'LOVE_SHACKLES' && effect.linkId === unit.id
   );
-  if (!other || !back) {
+  if (!other || !back || hasEffect(other, 'INTERDICT')) {
     return;
   }
   loveCopying = true;
@@ -307,7 +350,7 @@ export function trySpendMana(unit: BattleUnit, cost: number): string | null {
       }
       if (burn > 0) {
         state.log.push(
-          `${unit.displayName} получает ${formatLogDamage(burn, 'DEFAULT')} от волшебных оков.`,
+          `${unit.displayName} получает ${formatLogDamage(burn, 'DEFAULT')} от волшебных оков.`
         );
       }
     }
@@ -485,11 +528,16 @@ export function tickEffectsOnTurnStart(unit: BattleUnit, state?: BattleState): s
         }
       } else {
         const raw = dotTickAmount(unit, effect);
-        const dot = Math.max(1, Math.round(raw * resist.multiplier));
-        unit.health -= dot;
-        log.push(
-          `${unit.displayName} получает ${formatLogDamage(dot, dotSource)} урона от ${effectLogLabel(effect.id, effect.power)}.`
-        );
+        const dot = Math.max(0, Math.round(raw * resist.multiplier));
+        if (dot > 0) {
+          unit.health -= dot;
+          log.push(
+            `${unit.displayName} получает ${formatLogDamage(dot, dotSource)} урона от ${effectLogLabel(effect.id, effect.power)}.`
+          );
+          if (state) {
+            forwardFettersDamage(state, unit, dot);
+          }
+        }
       }
       // CUT AC-12: Желчь каждый тик навсегда разъедает броню (даже если вард съел урон).
       if (effect.id === 'GALL') {
@@ -606,18 +654,19 @@ export function applyEffectOnAdd(unit: BattleUnit, effect: BattleEffect): void {
       unit.initiative = applyStatShift(effect, unit.initiative, Math.round(effect.power || 20));
       break;
     case 'CHAMELEON':
-      unit.dodge = applyStatShift(effect, unit.dodge, Math.round(effect.power || 20));
+      unit.dodge = applyStatShift(
+        effect,
+        unit.dodge,
+        Math.round(effect.power || 20),
+        undefined,
+        DODGE_CAP
+      );
       break;
     case 'PETRIFIED':
       unit.armor = applyStatShift(effect, unit.armor, Math.round(effect.power || 15));
       break;
     case 'SLOW':
-      unit.initiative = applyStatShift(
-        effect,
-        unit.initiative,
-        -Math.round(effect.power || 15),
-        1,
-      );
+      unit.initiative = applyStatShift(effect, unit.initiative, -Math.round(effect.power || 15), 1);
       break;
     case 'STONEFLESH':
       unit.armor = applyStatShift(effect, unit.armor, Math.max(1, Math.round(effect.power || 20)));
@@ -638,7 +687,13 @@ export function applyEffectOnAdd(unit: BattleUnit, effect: BattleEffect): void {
       }
       break;
     case 'LUCKY':
-      unit.luck = applyStatShift(effect, unit.luck, Math.round(effect.power || 20));
+      unit.luck = applyStatShift(
+        effect,
+        unit.luck,
+        Math.round(effect.power || 20),
+        undefined,
+        LUCK_CAP
+      );
       break;
     case 'FOCUSED':
       unit.accuracy = applyStatShift(effect, unit.accuracy, Math.round(effect.power || 15));
@@ -752,14 +807,14 @@ function reverseEffect(unit: BattleUnit, effect: BattleEffect, state?: BattleSta
         unit.polymorphSavedArmor = -1;
       }
       const parent = unit.transformParentCode;
-      // Не сбрасываем transformParentCode, если ещё висит POLYMORPH / INFECTED.
+      // Не сбрасываем transformParentCode, если ещё висит POLYMORPH / INFECTED или нет state для отката.
       const keepParent = unit.effects.some(
         (item) => item.id === 'POLYMORPH' || item.id === 'INFECTED'
       );
-      if (!keepParent) {
-        unit.transformParentCode = null;
-      }
       if (parent && state && unit.heroClassCode === 'Imp') {
+        if (!keepParent) {
+          unit.transformParentCode = null;
+        }
         transformClassOnly(state, unit, parent);
         const snap = popResistSnapshot(unit);
         if (snap) {
@@ -777,8 +832,8 @@ function reverseEffect(unit: BattleUnit, effect: BattleEffect, state?: BattleSta
     case 'POLYMORPH':
     case 'INFECTED': {
       const parent = unit.transformParentCode;
-      unit.transformParentCode = null;
       if (parent && state) {
+        unit.transformParentCode = null;
         applyCatalogStats(state, unit, parent, { resistMode: 'restore' });
       }
       break;
@@ -863,7 +918,7 @@ function reverseEffect(unit: BattleUnit, effect: BattleEffect, state?: BattleSta
       if (state && partnerId) {
         const partner = state.units.find((item) => item.id === partnerId);
         const back = partner?.effects.find(
-          (item) => item.id === 'LOVE_SHACKLES' && item.linkId === unit.id,
+          (item) => item.id === 'LOVE_SHACKLES' && item.linkId === unit.id
         );
         if (partner && back) {
           delEffect(partner, 'LOVE_SHACKLES', state);
@@ -923,7 +978,7 @@ export function grantEffect(
   id: EffectId,
   rounds: number,
   power = 0,
-  opts?: { readonly casterLvl?: number },
+  opts?: { readonly casterLvl?: number }
 ): void {
   if (isDebuffId(id) && hasEffect(unit, 'REFLECTION')) {
     const state = currentEffectState();
@@ -934,7 +989,7 @@ export function grantEffect(
           other.alive &&
           other.team !== unit.team &&
           !hasEffect(other, 'REFLECTION') &&
-          !hasEffect(other, 'INVISIBLE'),
+          !hasEffect(other, 'INVISIBLE')
       );
       if (enemies.length > 0) {
         const target = enemies[randInt(0, enemies.length - 1)];
@@ -951,6 +1006,9 @@ export function grantEffect(
   const existing = unit.effects.find((effect) => effect.id === id);
   if (existing) {
     existing.rounds += rounds;
+    if (id === 'STUN_IMMUNE') {
+      existing.power = Math.max(existing.power, power);
+    }
     // CUT-2026-11-09 AC-1: повторный каст невидимости — не снимать в этом же действии.
     if (id === 'INVISIBLE') {
       existing.refreshedThisAction = true;

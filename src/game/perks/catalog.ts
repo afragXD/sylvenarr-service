@@ -80,13 +80,14 @@ export const PERK_CATALOG: readonly PerkCatalogEntry[] = [
   {
     id: 'LOWHP_EXTRATURN',
     name: 'Предсмертный хрип',
-    description: 'Шанс дополнительного хода при низком уровне здоровья',
+    description:
+      'Шанс дополнительного хода при низком здоровье: round((1 − ОЗ/макс. ОЗ) × 80)%. Не срабатывает подряд и не срабатывает после «Ожидания».',
     kind: 'other',
   },
   {
     id: 'GRAND_MERCHANT',
     name: 'Суперкоммерсант',
-    description: '+25% к навыку торговли',
+    description: '+25% к навыку торговли (итоговый бонус торговли ограничен 40%).',
     kind: 'other',
   },
   {
@@ -110,7 +111,8 @@ export const PERK_CATALOG: readonly PerkCatalogEntry[] = [
   {
     id: 'SUMMON_LEVEL_UP',
     name: 'Благословение демиурга',
-    description: 'Призванное существо сразу поднимает 3 уровня',
+    description:
+      'Призванное существо сразу поднимает 3 уровня (не действует при замене существующего саммона и на фантом Демиурга).',
     kind: 'other',
   },
   {
@@ -122,7 +124,8 @@ export const PERK_CATALOG: readonly PerkCatalogEntry[] = [
   {
     id: 'NONHUMAN_SLAYER',
     name: 'Водитель-расист',
-    description: '+20% урона против нелюдей в ближнем бою',
+    description:
+      '+20% урона в ближнем бою против нелюдей (Титан, Король орков, Шаман гоблинов, Гоблин-лучник, Травница, Гном-пироман, Русалка, Рыцарь).',
     kind: 'other',
   },
   {
@@ -147,7 +150,8 @@ export const PERK_CATALOG: readonly PerkCatalogEntry[] = [
   {
     id: 'MANDATEOFHEAVEN',
     name: 'Небесный мандат',
-    description: '+25% макс хп, +25% объёма получаемого лечения.',
+    description:
+      '+25% к макс. ОЗ (текущее ОЗ не повышается), +25% к объёму получаемого лечения (складывается с другими бонусами лечения).',
     kind: 'other',
   },
   {

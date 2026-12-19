@@ -149,7 +149,7 @@ export function applyItemAction(
   if (!keepTurn && CASE_ITEM_CODES.has(item.code) && unitHasPerk(invoker, 'LUDOMANIA')) {
     keepTurn = true;
   } else if (!keepTurn && unitHasPerk(invoker, 'DOUBLE_USING_INVENTORY') && chancePercent(50)) {
-    state.log.push('Перк на быструю упаковку позволяет сделать еще один ход!');
+    state.log.push('Навык на упаковку позволяет сделать ещё один ход!');
     keepTurn = true;
   }
 

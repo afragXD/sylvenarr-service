@@ -92,13 +92,13 @@ export const oracleAbilities: AbilityHandler = {
     }
 
     if (input.slot === 1) {
-      const err = trySpendMana(actor, 2);
-      if (err) {
-        return { status: 'reject', message: err };
-      }
       const target = alliesOf(state, actor).find((unit) => unit.id === input.targetId);
       if (!target) {
         return { status: 'reject', message: 'Нужен союзник' };
+      }
+      const err = trySpendMana(actor, 2);
+      if (err) {
+        return { status: 'reject', message: err };
       }
       const amount = randInt(35 + actor.lvl, 50 + actor.lvl * 4);
       const healed = healUnit(target, amount);
@@ -111,13 +111,13 @@ export const oracleAbilities: AbilityHandler = {
     }
 
     if (input.slot === 2) {
-      const err = trySpendMana(actor, 3);
-      if (err) {
-        return { status: 'reject', message: err };
-      }
       const target = alliesOf(state, actor).find((unit) => unit.id === input.targetId);
       if (!target || !state.doneIds.includes(target.id)) {
         return { status: 'reject', message: 'Цель ещё не ходила' };
+      }
+      const err = trySpendMana(actor, 3);
+      if (err) {
+        return { status: 'reject', message: err };
       }
       actor.momentPowerCd = 2;
       state.log.push(`${actor.displayName} даёт доп. ход ${target.displayName}.`);
@@ -155,13 +155,13 @@ export const oracleAbilities: AbilityHandler = {
     }
 
     // slot 5 — Чудесный доктор (перенесено с Инкуба, CUT AC-10).
-    const err = trySpendMana(actor, 3);
-    if (err) {
-      return { status: 'reject', message: err };
-    }
     const target = alliesOf(state, actor).find((unit) => unit.id === input.targetId);
     if (!target) {
       return { status: 'reject', message: 'Нужен союзник' };
+    }
+    const err = trySpendMana(actor, 3);
+    if (err) {
+      return { status: 'reject', message: err };
     }
     const bonus = 50 + actor.lvl * 5;
     grantEffect(target, 'IMAGINARY_HEALTH', 2, bonus);

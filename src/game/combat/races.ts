@@ -17,8 +17,17 @@ const MYSTIC_CODES = new Set(['Ectoplasm', 'Demiurge', 'EvilTree', 'BeerElementa
 /** Святые существа (бонус «Неумолимого тарана»). */
 const HOLY_CODES = new Set(['Paladin', 'Patriarch', 'Abbess', 'Angel']);
 
-/** Нелюди. */
-const UNHUMAN_CODES = new Set(['Titan']);
+/** Нелюди (порт RACES.NONHUMAN из arenamsterbot + Titan). */
+const UNHUMAN_CODES = new Set([
+  'Titan',
+  'OrcKing',
+  'GoblinShaman',
+  'GoblinTrapper',
+  'Herbalist',
+  'Pyro',
+  'Mermaid',
+  'Knight',
+]);
 
 /** Механизмы / искусственные (иммунитет к порабощению русалки). */
 const ARTIFICIAL_CODES = new Set(['GoldGolem', 'Imp']);

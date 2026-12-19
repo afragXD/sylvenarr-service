@@ -325,29 +325,29 @@ describe('talismans/tech/staffs/military (T9)', () => {
 
     const d = battle();
     const acc = d.ally.accuracy;
-    const lvl = d.ally.lvl;
     addItem(d.state, d.actor.team, 558, 1);
+    addItem(d.state, d.actor.team, 541, 1);
     addItem(d.state, d.actor.team, 428, 1);
     Math.random = () => 0.99;
     try {
       expect(runItem(d.state, d.actor, 558, d.ally.id).ok).toBe(true);
       expect(d.ally.accuracy).toBe(acc + 18 + d.actor.lvl);
-      const actor2 =
-        d.state.units.find((u) => u.id === d.state.activeUnitId && u.team === d.actor.team) ??
-        d.actor;
-      actor2.perks = d.actor.perks;
-      if (d.state.activeUnitId === actor2.id) {
-        expect(runItem(d.state, actor2, 428, d.ally.id).ok).toBe(true);
-        expect(d.ally.lvl).toBeGreaterThan(lvl);
-      } else {
-        getItemUsage(428)({
-          state: d.state,
-          invoker: d.actor,
-          target: d.ally,
-          itemCode: 428,
-        });
-        expect(d.ally.lvl).toBeGreaterThan(lvl);
-      }
+      getItemUsage(541)({
+        state: d.state,
+        invoker: d.actor,
+        target: d.actor,
+        itemCode: 541,
+      });
+      const summon = d.state.units.find((u) => u.isSummon)!;
+      const lvl = summon.lvl;
+      const out = getItemUsage(428)({
+        state: d.state,
+        invoker: d.actor,
+        target: summon,
+        itemCode: 428,
+      });
+      expect(out.status).toBe('done');
+      expect(summon.lvl).toBe(lvl + 2);
     } finally {
       Math.random = original;
     }

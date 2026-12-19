@@ -20,7 +20,12 @@ export function gainedHiddenAfter(before: number, after: number, mod: number, in
 }
 
 /** Заряд на стыке раунда, когда stage уже увеличен. requireInd — как у Ведьмочки, не у Мародёра. */
-export function grantsOnStage(stage: number, mod: number, ind: number, requireInd: boolean): boolean {
+export function grantsOnStage(
+  stage: number,
+  mod: number,
+  ind: number,
+  requireInd: boolean
+): boolean {
   if (requireInd && ind <= 0) {
     return false;
   }
@@ -79,14 +84,14 @@ export function chargeDueBeforeBump(
   code: string,
   hiddenLvl: number,
   stage: number,
-  ind: number,
+  ind: number
 ): boolean {
   const clock = CHARGE_CLOCK[code];
   if (!clock) {
     return false;
   }
   if (clock.kind === 'hidden-before') {
-    return grantsHiddenBefore(hiddenLvl, clock.mod);
+    return ind > 0 && grantsHiddenBefore(hiddenLvl, clock.mod);
   }
   if (clock.kind === 'stage') {
     return grantsOnStage(stage, clock.mod, ind, clock.requireInd);
@@ -102,7 +107,7 @@ export function claimChargeIfDue(
   code: string,
   unit: BattleUnit,
   stage: number,
-  ind: number,
+  ind: number
 ): boolean {
   if (!chargeDueBeforeBump(code, unit.hiddenLvl, stage, ind)) {
     return false;
@@ -118,7 +123,12 @@ export function claimChargeIfDue(
 }
 
 /** Сколько зарядов добавить после bump (Русалка). */
-export function chargeGainedAfterBump(code: string, before: number, after: number, ind: number): number {
+export function chargeGainedAfterBump(
+  code: string,
+  before: number,
+  after: number,
+  ind: number
+): number {
   const clock = CHARGE_CLOCK[code];
   if (!clock || clock.kind !== 'hidden-after') {
     return 0;
@@ -141,31 +151,30 @@ export function stepsUntilCharge(code: string, hiddenLvl: number, stage: number)
   return roundsUntilStageMod(stage, clock.mod);
 }
 
-const CHARGE_SLOT: Record<string, AbilitySlot> = {
-  Paladin: 2,
-  DemonLord: 5,
-  Marauder: 4,
-  Werewolf: 4,
-  GhostWarrior: 3,
-  Oracle: 4,
-  BeerElemental: 4,
-  Mermaid: 3,
-  Patriarch: 4,
-  Pyro: 3,
-  Zombie: 2,
-  Titan: 5,
-  Detective: 3,
-  Assassin: 4,
-  Witch: 1,
+const CHARGE_SLOTS: Record<string, readonly AbilitySlot[]> = {
+  Paladin: [2],
+  DemonLord: [5],
+  Marauder: [4],
+  GhostWarrior: [3],
+  Oracle: [4],
+  BeerElemental: [4],
+  Mermaid: [3],
+  Patriarch: [4],
+  Pyro: [3],
+  Zombie: [2],
+  Titan: [5],
+  Detective: [2, 3],
+  Assassin: [4],
+  Witch: [1],
 };
 
 /** Подсказка зарядов или патронов для слота, который их тратит. */
 export function chargeHintFor(
   unit: BattleUnit,
   state: BattleState,
-  slot: AbilitySlot,
+  slot: AbilitySlot
 ): string | null {
-  if (CHARGE_SLOT[unit.heroClassCode] !== slot) {
+  if (!CHARGE_SLOTS[unit.heroClassCode]?.includes(slot)) {
     return null;
   }
   const stage = state.stage;
@@ -175,7 +184,6 @@ export function chargeHintFor(
     case 'DemonLord':
       return `Старт 2. +1 заряд, когда скрытый уровень кратен 5, следующий через ${stepsUntilCharge(unit.heroClassCode, unit.hiddenLvl, stage)}.`;
     case 'Marauder':
-    case 'Werewolf':
       return `Старт 1. +1 заряд каждый 5-й раунд, следующий через ${stepsUntilCharge(unit.heroClassCode, unit.hiddenLvl, stage)}.`;
     case 'GhostWarrior':
       return `Старт 1. +1 заряд каждый 5-й раунд, следующий через ${stepsUntilCharge(unit.heroClassCode, unit.hiddenLvl, stage)}.`;
@@ -198,7 +206,7 @@ export function chargeHintFor(
     case 'Assassin':
       return `Старт 2. +1…2 дротика каждый 4-й раунд, следующий через ${stepsUntilCharge(unit.heroClassCode, unit.hiddenLvl, stage)}. Сейчас ${unit.darts}.`;
     case 'Witch':
-      return `Патроны: ${unit.gun}. +4 каждые 5 раундов, следующее через ${stepsUntilCharge(unit.heroClassCode, unit.hiddenLvl, stage)}.`;
+      return `Патроны: ${unit.gun}. +4 каждые 5 раундов, следующее пополнение через ${stepsUntilCharge(unit.heroClassCode, unit.hiddenLvl, stage)}.`;
     default:
       return null;
   }

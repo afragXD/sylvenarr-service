@@ -1,5 +1,6 @@
 import type { AttackKind } from '../damage';
 import { hasEffect } from '../effects';
+import { rollSrcChance } from '../resists';
 import { ROW_FRONT } from '../settings';
 import type { BattleState, BattleUnit } from '../types';
 
@@ -27,7 +28,7 @@ export function omitConcealed(actor: BattleUnit, units: readonly BattleUnit[]): 
  */
 export function withoutHiddenEnemies(
   actor: BattleUnit,
-  units: readonly BattleUnit[],
+  units: readonly BattleUnit[]
 ): BattleUnit[] {
   return units.filter((unit) => unit.team === actor.team || !hasEffect(unit, 'INVISIBLE'));
 }
@@ -303,6 +304,40 @@ export function attackTargets(
  */
 export function moveToOtherRow(unit: BattleUnit): void {
   unit.row = unit.row === ROW_FRONT ? 1 : 0;
+}
+
+/**
+ * Принудительная смена ряда цели (Телекинез, Кастет, Огненная бомба, Катавасия):
+ * учитывает CHAINED, maxRowSize на целевом ряду и резист/вард/иммунитет MOVEMENT.
+ */
+export function tryForcedRowMove(
+  state: BattleState,
+  target: BattleUnit,
+  baseChance: number,
+  targetRow?: 0 | 1
+): boolean {
+  if (!target.alive) {
+    return false;
+  }
+  const dest: 0 | 1 = targetRow ?? (target.row === ROW_FRONT ? 1 : 0);
+  if (dest === target.row) {
+    return false;
+  }
+  if (hasEffect(target, 'CHAINED')) {
+    state.log.push(`${target.displayName} скован и не может сменить ряд.`);
+    return false;
+  }
+  const onDest = state.units.filter(
+    (unit) => unit.alive && unit.team === target.team && unit.row === dest
+  ).length;
+  if (onDest >= state.rules.maxRowSize) {
+    return false;
+  }
+  if (!rollSrcChance(state, target, baseChance, 'MOVEMENT')) {
+    return false;
+  }
+  target.row = dest;
+  return true;
 }
 
 /**

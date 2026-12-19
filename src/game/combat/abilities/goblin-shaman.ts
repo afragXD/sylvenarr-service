@@ -1,5 +1,5 @@
 import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from '../damage';
-import { addMana, grantEffect, healUnit, trySpendMana } from '../effects';
+import { grantEffect, healUnit, trySpendMana } from '../effects';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
 import { alliesOf, enemiesOf, omitConcealed, unitsOnSameRow } from './targets';
 import type { AbilityHandler, AbilityOutcome } from './types';
@@ -82,18 +82,17 @@ export const goblinShamanAbilities: AbilityHandler = {
     }
 
     if (input.slot === 1) {
+      const target = enemiesOf(state, actor).find((unit) => unit.id === input.targetId);
+      if (!target) {
+        return { status: 'reject', message: 'Цель не найдена' };
+      }
       const err = trySpendMana(actor, 2);
       if (err) {
         return { status: 'reject', message: err };
       }
-      const target = enemiesOf(state, actor).find((unit) => unit.id === input.targetId);
-      if (!target) {
-        addMana(actor, 2);
-        return { status: 'reject', message: 'Цель не найдена' };
-      }
       const row = omitConcealed(
         actor,
-        unitsOnSameRow(state, target).filter((unit) => unit.team !== actor.team),
+        unitsOnSameRow(state, target).filter((unit) => unit.team !== actor.team)
       );
       for (const enemy of row) {
         const damage = dealDamage(
@@ -115,14 +114,13 @@ export const goblinShamanAbilities: AbilityHandler = {
     }
 
     if (input.slot === 2) {
+      const target = alliesOf(state, actor).find((unit) => unit.id === input.targetId);
+      if (!target) {
+        return { status: 'reject', message: 'Цель не найдена' };
+      }
       const err = trySpendMana(actor, 2);
       if (err) {
         return { status: 'reject', message: err };
-      }
-      const target = alliesOf(state, actor).find((unit) => unit.id === input.targetId);
-      if (!target) {
-        addMana(actor, 2);
-        return { status: 'reject', message: 'Цель не найдена' };
       }
       const accDelta = randInt(-3, 4 + actor.lvl);
       const luckDelta = randInt(-3, 4 + actor.lvl);
@@ -144,19 +142,18 @@ export const goblinShamanAbilities: AbilityHandler = {
         `${actor.displayName} жертвует собой — ${master.displayName} восстанавливает ${healed} ОЗ.`
       );
       actor.health = 0;
-      markDeadIfNeeded(state, actor);
+      markDeadIfNeeded(state, actor, { ignoreSaves: true });
       return { status: 'done' };
     }
 
     if (input.slot === 4) {
+      const master = findMaster(state, actor);
+      if (!master) {
+        return { status: 'reject', message: 'Нет повелителя' };
+      }
       const err = trySpendMana(actor, 3);
       if (err) {
         return { status: 'reject', message: err };
-      }
-      const master = findMaster(state, actor);
-      if (!master) {
-        addMana(actor, 3);
-        return { status: 'reject', message: 'Нет повелителя' };
       }
       const power = 20 + actor.lvl;
       grantEffect(master, 'LUCKY', 1, power);

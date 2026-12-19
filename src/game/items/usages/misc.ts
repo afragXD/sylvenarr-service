@@ -2,6 +2,7 @@ import { markDeadIfNeeded, randInt } from '../../combat/damage';
 import { addMana, delEffect, grantEffect, hasEffect, healUnit } from '../../combat/effects';
 import { levelUpUnit } from '../../combat/level';
 import { chancePercent } from '../../combat/morale';
+import { isArtificialClass } from '../../combat/races';
 import { setWard } from '../../combat/resists';
 import { getItem } from '../catalog';
 import {
@@ -28,6 +29,10 @@ function reject(message: string): ItemUsageOutcome {
 
 function lvl(ctx: ItemUsageContext): number {
   return ctx.invoker.lvl;
+}
+
+function isArtificial(unit: { heroClassCode: string; artificial?: boolean }): boolean {
+  return unit.artificial === true || isArtificialClass(unit.heroClassCode);
 }
 
 function openCase(ctx: ItemUsageContext, codes: number[], message: string): ItemUsageOutcome {
@@ -148,9 +153,9 @@ const HANDLERS: Record<number, (ctx: ItemUsageContext) => ItemUsageOutcome> = {
     const bonus = 12 + lvl(ctx);
     ctx.target.luck += bonus;
     log(ctx, `Снюхав жирную дорожку сахара, вы обрели ${bonus}% шансов критического удара.`);
-    if (chancePercent(2)) {
-      ctx.invoker.health = 0;
-      markDeadIfNeeded(ctx.state, ctx.invoker, { ignoreSaves: true });
+    if (!isArtificial(ctx.target) && chancePercent(2)) {
+      ctx.target.health = 0;
+      markDeadIfNeeded(ctx.state, ctx.target, { ignoreSaves: true });
       log(ctx, 'Но вы умерли от сердечного приступа.');
     }
     return done();
@@ -158,9 +163,9 @@ const HANDLERS: Record<number, (ctx: ItemUsageContext) => ItemUsageOutcome> = {
   407: (ctx) => {
     ctx.target.critBank += 2;
     ctx.target.initiative += 10;
-    if (chancePercent(4)) {
-      ctx.invoker.health = 0;
-      markDeadIfNeeded(ctx.state, ctx.invoker, { ignoreSaves: true });
+    if (!isArtificial(ctx.target) && chancePercent(4)) {
+      ctx.target.health = 0;
+      markDeadIfNeeded(ctx.state, ctx.target, { ignoreSaves: true });
       log(ctx, 'Но вы умерли от сердечного приступа.');
     }
     return done();

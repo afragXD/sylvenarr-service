@@ -1,9 +1,9 @@
 import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from '../damage';
-import { addMana, grantEffect, healUnit, resurrectUnit, trySpendMana } from '../effects';
-import { pyRound } from './abbess';
-import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
+import { grantEffect, healUnit, resurrectUnit, trySpendMana } from '../effects';
 import { ROW_BACK } from '../settings';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
+import { pyRound } from './abbess';
+import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
 import { alliesOf, enemiesInColumn, enemiesOf } from './targets';
 import type { AbilityHandler, AbilityOutcome } from './types';
 
@@ -24,15 +24,10 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
     }
     case 2: {
       const allies = alliesOf(state, actor);
-      const lo = pyRound(actor.power * 0.5);
-      const hi = pyRound(actor.power * 0.6);
-      const flat = actor.lvl * 2 + actor.lvl * 4;
       return {
         slot: 2,
         label: 'Изобильный свет (3 МР)',
         needsTarget: true,
-        previewHealMin: flat + Math.min(lo, hi),
-        previewHealMax: flat + Math.max(lo, hi),
         disabledReason:
           actor.mana < 3 ? 'Нужно 3 МР' : allies.length === 0 ? 'Нет союзников' : null,
         legalTargetIds: allies.map((unit) => unit.id),
@@ -92,9 +87,8 @@ function resolveResurrect(
   }
   if (choice === 'cancel') {
     state.pendingPrompt = null;
-    addMana(actor, 5);
     state.log.push(`${actor.displayName} отменяет воскрешение.`);
-    return { status: 'done' };
+    return { status: 'done', keepTurn: true };
   }
   if (!prompt.options.some((option) => option.id === choice)) {
     return { status: 'reject', message: 'Неверный выбор' };
@@ -110,6 +104,10 @@ function resolveResurrect(
   const unit = state.units.find((item) => item.id === entry.unitId);
   if (!unit) {
     return { status: 'reject', message: 'Юнит не найден' };
+  }
+  const err = trySpendMana(actor, 5);
+  if (err) {
+    return { status: 'reject', message: err };
   }
   resurrectUnit(state, unit);
   state.log.push(
@@ -158,13 +156,13 @@ export const patriarchAbilities: AbilityHandler = {
     }
 
     if (input.slot === 1) {
-      const err = trySpendMana(actor, 2);
-      if (err) {
-        return { status: 'reject', message: err };
-      }
       const target = enemiesOf(state, actor).find((unit) => unit.id === input.targetId);
       if (!target) {
         return { status: 'reject', message: 'Цель не найдена' };
+      }
+      const err = trySpendMana(actor, 2);
+      if (err) {
+        return { status: 'reject', message: err };
       }
       for (const enemy of enemiesInColumn(state, actor, target)) {
         const damage = dealDamage(
@@ -184,13 +182,13 @@ export const patriarchAbilities: AbilityHandler = {
     }
 
     if (input.slot === 2) {
-      const err = trySpendMana(actor, 3);
-      if (err) {
-        return { status: 'reject', message: err };
-      }
       const target = alliesOf(state, actor).find((unit) => unit.id === input.targetId);
       if (!target) {
         return { status: 'reject', message: 'Нужен союзник' };
+      }
+      const err = trySpendMana(actor, 3);
+      if (err) {
+        return { status: 'reject', message: err };
       }
       const lo = pyRound(actor.power * 0.5);
       const hi = pyRound(actor.power * 0.6);
@@ -201,9 +199,8 @@ export const patriarchAbilities: AbilityHandler = {
     }
 
     if (input.slot === 3) {
-      const err = trySpendMana(actor, 5);
-      if (err) {
-        return { status: 'reject', message: err };
+      if (actor.mana < 5) {
+        return { status: 'reject', message: 'Недостаточно маны' };
       }
       const options = state.graveyard
         .filter((entry) => entry.team === actor.team)
@@ -235,7 +232,7 @@ export const patriarchAbilities: AbilityHandler = {
     }
 
     const partner = alliesOf(state, actor).find(
-      (unit) => unit.id === input.targetId && unit.id !== actor.id,
+      (unit) => unit.id === input.targetId && unit.id !== actor.id
     );
     if (!partner) {
       return { status: 'reject', message: 'Нужен союзник' };
@@ -249,7 +246,7 @@ export const patriarchAbilities: AbilityHandler = {
     bindLove(partner, actor.id, rounds);
     setSlotCd(actor, 5, 3);
     state.log.push(
-      `${actor.displayName} связывает себя с ${partner.displayName} оковами любви на ${rounds} р.`,
+      `${actor.displayName} связывает себя с ${partner.displayName} оковами любви на ${rounds} р.`
     );
     return { status: 'done' };
   },

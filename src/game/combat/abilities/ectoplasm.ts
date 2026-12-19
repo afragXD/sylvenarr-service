@@ -60,18 +60,22 @@ export const ectoplasmAbilities: AbilityHandler = {
       return;
     }
     const master = findMaster(state, actor) ?? actor;
-    const row = preferSummonRow(state, master);
-    if (row === null) {
-      return;
-    }
     const prevMax = master.maxSummons;
     master.maxSummons = Math.max(prevMax, 99);
-    const child = createSummon(state, {
-      summoner: master,
-      heroCode: 'Ectoplasm',
-      row,
-    });
-    master.maxSummons = prevMax;
+    let child: BattleUnit | null = null;
+    try {
+      const row = preferSummonRow(state, master);
+      if (row === null) {
+        return;
+      }
+      child = createSummon(state, {
+        summoner: master,
+        heroCode: 'Ectoplasm',
+        row,
+      });
+    } finally {
+      master.maxSummons = prevMax;
+    }
     if (child) {
       state.log.push(`Коварная эктоплазма размножилась от удара!`);
     }

@@ -4,7 +4,7 @@ import { unitChoiceLabel } from '../transform';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
 import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
 import { availableSummonRows, createSummon } from './summon';
-import { enemiesOf, meleeOrAll, moveToOtherRow, ownRowAllies } from './targets';
+import { enemiesOf, meleeOrAll, ownRowAllies, tryForcedRowMove } from './targets';
 import type { AbilityHandler, AbilityOutcome } from './types';
 
 function getRage(actor: BattleUnit): number {
@@ -50,6 +50,10 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 3,
         label: 'Кастет',
         needsTarget: true,
+        attackKind: 'melee',
+        previewSource: 'WEAPON',
+        previewDamageMult: 0.75,
+        previewArmorIgnore: 0.5,
         disabledReason: targets.length === 0 ? 'Нет целей' : null,
         legalTargetIds: targets.map((unit) => unit.id),
       };
@@ -60,6 +64,9 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 4,
         label: 'Топоры ×2',
         needsTarget: true,
+        attackKind: 'ranged',
+        previewSource: 'ARROWS',
+        previewDamageMult: 0.5,
         disabledReason: targets.length === 0 ? 'Нет целей' : null,
         legalTargetIds: targets.map((unit) => unit.id),
       };
@@ -120,11 +127,16 @@ export const orcKingAbilities: AbilityHandler = {
         return { status: 'reject', message: 'Цель не найдена' };
       }
       const rage = getRage(actor);
-      const damage = dealDamage(actor, target, {
-        kind: 'melee',
-        damageMult: 1.1 * rage,
-        armorIgnore: 0.25,
-      });
+      const damage = dealDamage(
+        actor,
+        target,
+        {
+          kind: 'melee',
+          damageMult: 1.1 * rage,
+          armorIgnore: 0.25,
+        },
+        state
+      );
       if (damage === 0) {
         state.log.push(`${actor.displayName} промахнулся бердышом.`);
       } else {
@@ -158,11 +170,16 @@ export const orcKingAbilities: AbilityHandler = {
       if (!target) {
         return { status: 'reject', message: 'Цель не найдена' };
       }
-      const damage = dealDamage(actor, target, {
-        kind: 'melee',
-        damageMult: 0.75,
-        armorIgnore: 0.5,
-      });
+      const damage = dealDamage(
+        actor,
+        target,
+        {
+          kind: 'melee',
+          damageMult: 0.75,
+          armorIgnore: 0.5,
+        },
+        state
+      );
       if (damage === 0) {
         state.log.push(`${actor.displayName}: кастет — промах.`);
         return { status: 'done' };
@@ -171,8 +188,7 @@ export const orcKingAbilities: AbilityHandler = {
         `${actor.displayName} бьёт кастетом ${target.displayName} ${formatLastLogDamage(damage)}.`
       );
       markDeadIfNeeded(state, target);
-      if (target.alive && randInt(1, 100) <= 60 + actor.lvl) {
-        moveToOtherRow(target);
+      if (target.alive && tryForcedRowMove(state, target, 60 + actor.lvl)) {
         state.log.push(`${target.displayName} отброшен на другой ряд.`);
       }
       if (target.alive && randInt(1, 100) <= 20 + Math.round(actor.lvl * 1.5)) {
@@ -307,7 +323,12 @@ function resolvePrompt(
 }
 
 function throwAxe(state: BattleState, actor: BattleUnit, target: BattleUnit): void {
-  const damage = dealDamage(actor, target, { kind: 'ranged', damageMult: 0.5, armorIgnore: 0 });
+  const damage = dealDamage(
+    actor,
+    target,
+    { kind: 'ranged', damageMult: 0.5, armorIgnore: 0 },
+    state
+  );
   if (damage === 0) {
     state.log.push(`Топор ${actor.displayName} промахивается мимо ${target.displayName}.`);
     return;

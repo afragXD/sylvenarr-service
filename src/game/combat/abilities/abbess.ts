@@ -2,7 +2,7 @@ import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from '../d
 import { DAMAGE_SOURCE_LABELS, type DamageSource } from '../damageSources';
 import { clearAllEffects, grantEffect, healUnit, trySpendMana } from '../effects';
 import { levelUpUnit } from '../level';
-import { setWard, rollSrcChance } from '../resists';
+import { rollSrcChance, setWard } from '../resists';
 import { ROW_BACK } from '../settings';
 import { reduceMaxHp } from '../transform';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
@@ -117,13 +117,13 @@ export const abbessAbilities: AbilityHandler = {
     }
 
     if (input.slot === 1) {
-      const err = trySpendMana(actor, 3);
-      if (err) {
-        return { status: 'reject', message: err };
-      }
       const target = enemiesOf(state, actor).find((unit) => unit.id === input.targetId);
       if (!target) {
         return { status: 'reject', message: 'Цель не найдена' };
+      }
+      const err = trySpendMana(actor, 3);
+      if (err) {
+        return { status: 'reject', message: err };
       }
       const damage = dealDamage(
         actor,
@@ -151,13 +151,13 @@ export const abbessAbilities: AbilityHandler = {
     }
 
     if (input.slot === 2) {
-      const err = trySpendMana(actor, 3);
-      if (err) {
-        return { status: 'reject', message: err };
-      }
       const target = alliesOf(state, actor).find((unit) => unit.id === input.targetId);
       if (!target) {
         return { status: 'reject', message: 'Цель не найдена' };
+      }
+      const err = trySpendMana(actor, 3);
+      if (err) {
+        return { status: 'reject', message: err };
       }
       for (const ally of unitsOnSameRow(state, target)) {
         if (ally.team !== actor.team || !ally.alive) {
@@ -173,13 +173,13 @@ export const abbessAbilities: AbilityHandler = {
     }
 
     if (input.slot === 3) {
-      const err = trySpendMana(actor, 3);
-      if (err) {
-        return { status: 'reject', message: err };
-      }
       const target = alliesOf(state, actor).find((unit) => unit.id === input.targetId);
       if (!target) {
         return { status: 'reject', message: 'Нужен союзник' };
+      }
+      const err = trySpendMana(actor, 3);
+      if (err) {
+        return { status: 'reject', message: err };
       }
       setSlotCd(actor, 3, 2);
       grantEffect(target, 'STONEFLESH', 2 + Math.floor(actor.lvl / 4), 20 + actor.lvl * 2);
@@ -223,25 +223,29 @@ export const abbessAbilities: AbilityHandler = {
       if (ally && randInt(1, 100) <= 50 + actor.lvl) {
         const levels = 1 + Math.floor(target.lvl / 6);
         levelUpUnit(target, levels, state);
-        state.log.push(`${actor.displayName}: перерождение поднимает ${target.displayName} на ${levels} ур.`);
+        state.log.push(
+          `${actor.displayName}: перерождение поднимает ${target.displayName} на ${levels} ур.`
+        );
       } else if (!ally && rollSrcChance(state, target, 58 + actor.lvl, 'LOWERINGLEVEL')) {
         reduceMaxHp(target, 0.85);
         state.log.push(
-          `${actor.displayName}: перерождение ужимает ${target.displayName} до ${target.maxHp} ОЗ.`,
+          `${actor.displayName}: перерождение ужимает ${target.displayName} до ${target.maxHp} ОЗ.`
         );
       } else {
-        state.log.push(`${actor.displayName}: перерождение снимает эффекты ряда ${target.displayName}.`);
+        state.log.push(
+          `${actor.displayName}: перерождение снимает эффекты ряда ${target.displayName}.`
+        );
       }
       return { status: 'done' };
     }
 
-    const err = trySpendMana(actor, 3);
-    if (err) {
-      return { status: 'reject', message: err };
-    }
     const target = alliesOf(state, actor).find((unit) => unit.id === input.targetId);
     if (!target) {
       return { status: 'reject', message: 'Нужен союзник' };
+    }
+    const err = trySpendMana(actor, 3);
+    if (err) {
+      return { status: 'reject', message: err };
     }
     for (const ally of unitsOnSameRow(state, target)) {
       grantEffect(ally, 'CONTR', 2 + Math.floor(actor.lvl / 4), 0);
