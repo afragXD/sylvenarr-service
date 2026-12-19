@@ -9,8 +9,8 @@ import { grantEffect, hasEffect } from './effects';
 import { applyAction, createBattleState, toBattleSummary } from './engine';
 import { applyClassLevelUp } from './levelup';
 import { setWard } from './resists';
-import type { HeroClassStats } from './types';
 import { battleApiJson, withSeed } from './test/seededRandom';
+import type { HeroClassStats } from './types';
 
 const FIXTURE_SEED = 20261101;
 const FIXTURES_DIR = join(import.meta.dir, 'fixtures');
@@ -59,8 +59,9 @@ describe('CUT-2026-11-01c deterministic fixtures + API JSON', () => {
       unit.armor = 10;
       unit.power = 20;
       applyClassLevelUp(unit, 1, state);
-      expect(unit.armor).toBe(26);
-      expect(unit.power).toBe(30);
+      // CUT-2026-12-19: +8 брони / +5 силы (ранее +16 / +10).
+      expect(unit.armor).toBe(18);
+      expect(unit.power).toBe(25);
       const json = battleApiJson({
         fixtureId: 'ac2-inquisitor-ind1',
         seed: FIXTURE_SEED,

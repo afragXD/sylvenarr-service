@@ -5,6 +5,7 @@ import { effectLogLabel } from '../effect-labels';
 import { addMana, delEffect, grantEffect, hasEffect, healUnit, trySpendMana } from '../effects';
 import { levelUpUnit } from '../level';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
+import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
 import { alliesOf, enemiesOf, ownRowAllies } from './targets';
 import type { AbilityHandler, AbilityOutcome } from './types';
 
@@ -32,7 +33,9 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         previewSource: 'EARTH',
         previewDamageMult: 1.2,
         previewArmorIgnore: 0.4,
-        disabledReason: targets.length === 0 ? 'Нет целей' : null,
+        disabledReason:
+          cdReason(actor, 2, 2) ??
+          (actor.mana < 1 ? 'Нужно 1 МР' : targets.length === 0 ? 'Нет целей' : null),
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }
@@ -80,6 +83,7 @@ export const evilTreeAbilities: AbilityHandler = {
   },
 
   preChoice(state, actor) {
+    tickSlotCds(actor);
     const bonus = 2 + Math.floor(actor.lvl / 5);
     for (const ally of ownRowAllies(state, actor)) {
       if (hasEffect(ally, 'ROW_FORTIFY')) {
@@ -110,10 +114,15 @@ export const evilTreeAbilities: AbilityHandler = {
     }
 
     if (input.slot === 2) {
+      const err = trySpendMana(actor, 1);
+      if (err) {
+        return { status: 'reject', message: err };
+      }
       const target = enemiesOf(state, actor).find((unit) => unit.id === input.targetId);
       if (!target) {
         return { status: 'reject', message: 'Цель не найдена' };
       }
+      setSlotCd(actor, 2, 2);
       const damage = dealDamage(
         actor,
         target,

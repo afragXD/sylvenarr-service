@@ -53,16 +53,16 @@ const LEGACY_STATS_DICT: Record<
   },
   Inquisitor: {
     displayName: 'Инквизитор',
-    // CUT-2026-12-18: ОЗ 220→205, урон 30→26.
-    health: 205,
-    damage: 26,
+    // CUT-2026-12-19: ОЗ 205→185, урон 26→23, сила 30→24.
+    health: 185,
+    damage: 23,
     armor: 5,
     initiative: 40,
     dodge: 0,
     luck: 0,
     morale: 10,
     mana: 7,
-    power: 30,
+    power: 24,
     gold: 320,
     accuracy: 90,
   },
@@ -96,23 +96,24 @@ const LEGACY_STATS_DICT: Record<
   },
   Abbess: {
     displayName: 'Аббатиса',
-    // CUT-2026-11-05 AC-3: 185 / 10.
-    health: 185,
+    // CUT-2026-12-19: ОЗ 185→215, броня 0→5, иниц. 30→36, сила 28→34.
+    health: 215,
     damage: 5,
-    armor: 0,
-    initiative: 30,
+    armor: 5,
+    initiative: 36,
     dodge: 5,
     luck: 10,
     morale: 0,
     mana: 10,
-    power: 28,
+    power: 34,
     gold: 380,
     accuracy: 105,
   },
   OrcKing: {
     displayName: 'Хан орков',
-    health: 260,
-    damage: 30,
+    // CUT-2026-12-19: ОЗ 260→235, урон 30→27.
+    health: 235,
+    damage: 27,
     armor: 10,
     initiative: 38,
     dodge: 0,
@@ -139,7 +140,8 @@ const LEGACY_STATS_DICT: Record<
   },
   Archlich: {
     displayName: 'Архилич',
-    health: 215,
+    // CUT-2026-12-19: ОЗ 215→225, сила 32→35, точность 90→93.
+    health: 225,
     damage: 5,
     armor: 5,
     initiative: 36,
@@ -147,17 +149,17 @@ const LEGACY_STATS_DICT: Record<
     luck: 10,
     morale: -200,
     mana: 14,
-    power: 32,
+    power: 35,
     gold: 400,
-    accuracy: 90,
+    accuracy: 93,
   },
   Witch: {
     displayName: 'Ведьмочка',
-    // CUT-2026-12-18: ОЗ 205→185, урон 34→28, сила 28→24.
+    // CUT-2026-12-19: урон 28→25, иниц. 46→42.
     health: 185,
-    damage: 28,
+    damage: 25,
     armor: 0,
-    initiative: 46,
+    initiative: 42,
     dodge: 5,
     luck: 8,
     morale: 0,
@@ -210,10 +212,11 @@ const LEGACY_STATS_DICT: Record<
   },
   Oracle: {
     displayName: 'Оракул эльфов',
-    health: 180,
+    // CUT-2026-12-19: ОЗ 180→200, иниц. 15→22.
+    health: 200,
     damage: 0,
     armor: 0,
-    initiative: 15,
+    initiative: 22,
     dodge: 5,
     luck: 0,
     morale: 0,
@@ -224,21 +227,23 @@ const LEGACY_STATS_DICT: Record<
   },
   Herbalist: {
     displayName: 'Травница',
-    health: 165,
-    damage: 18,
+    // CUT-2026-12-19: ОЗ 165→195, урон 18→24, мана 3→6.
+    health: 195,
+    damage: 24,
     armor: 10, // CUT-2026-11-09 AC-9
     initiative: 50,
     dodge: 5,
     luck: 0,
     morale: 10,
-    mana: 3,
+    mana: 6,
     power: 30,
     gold: 400,
     accuracy: 100,
   },
   Demiurge: {
     displayName: 'Белый маг',
-    health: 200,
+    // CUT-2026-12-19: ОЗ 200→175, сила 27→21.
+    health: 175,
     damage: 0,
     armor: 0,
     initiative: 32,
@@ -246,7 +251,7 @@ const LEGACY_STATS_DICT: Record<
     luck: 10,
     morale: 0,
     mana: 8,
-    power: 27,
+    power: 21,
     gold: 220,
     accuracy: 90,
   },
@@ -266,15 +271,16 @@ const LEGACY_STATS_DICT: Record<
   },
   BeerElemental: {
     displayName: 'Пивной элем-таль',
-    health: 150,
+    // CUT-2026-12-19: ОЗ 150→205, броня 0→5, сила 18→27.
+    health: 205,
     damage: 0,
-    armor: 0,
+    armor: 5,
     initiative: 30,
     dodge: 25,
     luck: 20,
     morale: 0,
     mana: 0,
-    power: 18,
+    power: 27,
     gold: 450,
     accuracy: 100,
   },
@@ -294,16 +300,16 @@ const LEGACY_STATS_DICT: Record<
   },
   Mermaid: {
     displayName: 'Русалка',
-    // CUT-2026-11-09 AC-2: ОЗ 162, инициатива 30, МР 6.
-    health: 162,
+    // CUT-2026-12-19: ОЗ 162→195, броня 0→5, сила 30→35.
+    health: 195,
     damage: 0,
-    armor: 0,
+    armor: 5,
     initiative: 30,
     dodge: 0,
     luck: 0,
     morale: 0,
     mana: 6,
-    power: 30,
+    power: 35,
     gold: 290,
     accuracy: 100,
   },
@@ -323,7 +329,7 @@ const LEGACY_STATS_DICT: Record<
   },
   Pyro: {
     displayName: 'Гном-пироман',
-    // CUT-2026-12-18: ОЗ 220→230, сила 18→23.
+    // CUT-2026-12-19: сила 23→20.
     health: 230,
     damage: 5,
     armor: 10,
@@ -332,7 +338,7 @@ const LEGACY_STATS_DICT: Record<
     luck: 12,
     morale: 0,
     mana: 2,
-    power: 23,
+    power: 20,
     gold: 350,
     accuracy: 88,
   },
@@ -480,9 +486,9 @@ const LEGACY_STATS_DICT: Record<
   },
   Titan: {
     displayName: 'Титан',
-    // CUT-2026-12-18: ОЗ 310→375, урон 36→43, точность 85→95, сила 22→28.
-    health: 375,
-    damage: 43,
+    // CUT-2026-12-19: ОЗ 375→355, урон 43→40.
+    health: 355,
+    damage: 40,
     armor: 25,
     initiative: 47,
     dodge: 0,

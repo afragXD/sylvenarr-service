@@ -220,8 +220,8 @@ describe('CUT-2026-11-01c AC-2', () => {
     expect(unit.power).toBe(20);
 
     levelUpUnit(unit, 1, state);
-    // AC-3: +16 брони (не +20).
-    expect(unit.armor).toBe(26);
-    expect(unit.power).toBe(30);
+    // CUT-2026-12-19: +8 брони / +5 силы (ранее +16 / +10).
+    expect(unit.armor).toBe(18);
+    expect(unit.power).toBe(25);
   });
 });

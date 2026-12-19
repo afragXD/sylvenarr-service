@@ -2,6 +2,7 @@ import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from '../d
 import { grantEffect, trySpendMana, tryStun } from '../effects';
 import { isArtificialClass, isUndeadClass } from '../races';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
+import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
 import { enemiesOf, meleeOrAll, moveToOtherRow } from './targets';
 import type { AbilityHandler, AbilityOutcome } from './types';
 
@@ -63,7 +64,9 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         needsTarget: true,
         attackKind: 'melee',
         previewDamageMult: 1.25,
-        disabledReason: targets.length === 0 ? 'Нет целей' : null,
+        disabledReason:
+          cdReason(actor, 4, 2) ??
+          (actor.mana < 2 ? 'Нужно 2 МР' : targets.length === 0 ? 'Нет целей' : null),
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }
@@ -100,6 +103,7 @@ export const inquisitorAbilities: AbilityHandler = {
   },
 
   preChoice(_state, actor) {
+    tickSlotCds(actor);
     if (actor.tortureLightningCd > 0) {
       actor.tortureLightningCd -= 1;
     }
@@ -204,10 +208,15 @@ export const inquisitorAbilities: AbilityHandler = {
     }
 
     if (input.slot === 4) {
+      const err = trySpendMana(actor, 2);
+      if (err) {
+        return { status: 'reject', message: err };
+      }
       const target = meleeOrAll(state, actor, false).find((unit) => unit.id === input.targetId);
       if (!target) {
         return { status: 'reject', message: 'Цель не найдена' };
       }
+      setSlotCd(actor, 4, 2);
       const damage = dealDamage(
         actor,
         target,

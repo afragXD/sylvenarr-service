@@ -36,15 +36,15 @@ const seed = (code: string) => {
 
 describe('CUT-2026-11-01c AC-3', () => {
   test('fixture heroes-stats: Abbess/Mermaid/Titan/DemonLord числа', () => {
-    // CUT-2026-11-05 AC-3: 185/10/162/36; Демон-принц точность 95.
-    expect(seed('Abbess').health).toBe(185);
+    // CUT-2026-12-19: обновлены статы Abbess/Mermaid/Titan.
+    expect(seed('Abbess').health).toBe(215);
     expect(seed('Abbess').mana).toBe(10);
-    expect(seed('Mermaid').health).toBe(162);
+    expect(seed('Mermaid').health).toBe(195);
     expect(seed('Mermaid').mana).toBe(6); // CUT-2026-11-09 AC-2
     expect(seed('Mermaid').initiative).toBe(30); // CUT-2026-11-09 AC-2
     expect(seed('DemonLord').initiative).toBe(35); // CUT-2026-11-09 AC-5
     expect(seed('Herbalist').armor).toBe(10); // CUT-2026-11-09 AC-9
-    expect(seed('Titan').damage).toBe(43); // CUT-2026-12-18 (было 36)
+    expect(seed('Titan').damage).toBe(40); // CUT-2026-12-19 (было 43)
     expect(seed('DemonLord').accuracy).toBe(95);
   });
 
@@ -115,8 +115,9 @@ describe('CUT-2026-11-01c AC-3', () => {
     unit.armor = 10;
     unit.power = 20;
     levelUpUnit(unit, 1, state);
-    expect(unit.armor).toBe(26);
-    expect(unit.power).toBe(30);
+    // CUT-2026-12-19: +8 брони / +5 силы (ранее +16 / +10).
+    expect(unit.armor).toBe(18);
+    expect(unit.power).toBe(25);
 
     const gains: number[] = [];
     for (let i = 0; i < 200; i += 1) {

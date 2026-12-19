@@ -1,10 +1,10 @@
 import { addTeamGold, economyOn } from '../../economy';
 import { addItem } from '../../items/inventory';
+import { chargeGainedAfterBump, claimChargeIfDue } from '../abilities/charge-hints';
 import { randInt } from '../damage';
 import { addMana, healUnit } from '../effects';
 import { changeResist, setWard } from '../resists';
 import type { BattleUnit } from '../types';
-import { chargeGainedAfterBump, claimChargeIfDue } from '../abilities/charge-hints';
 import { bumpLevel } from './bump';
 import type { ClassLevelUpFn } from './types';
 
@@ -44,9 +44,9 @@ export const pilotLevelUps: Record<string, ClassLevelUpFn> = {
   Inquisitor(unit, ind, state) {
     // Порт inquisitor.py: stage % 5 == 0 and ind > 0 (CUT-2026-11-01c AC-2).
     if (state.stage % 5 === 0 && ind > 0) {
-      // CUT-2026-11-01c AC-3: +16 брони (−20%), сила без изменений.
-      unit.armor += 16;
-      unit.power += 10;
+      // CUT-2026-12-19: ослаблен скачок R5/R10 (+8 брони / +5 силы вместо +16 / +10).
+      unit.armor += 8;
+      unit.power += 5;
     }
     if (unit.health > 0) {
       const healed = healUnit(unit, randInt(10, 15 + unit.lvl) * ind);
@@ -116,7 +116,7 @@ export const pilotLevelUps: Record<string, ClassLevelUpFn> = {
     if (goldGain !== 0) {
       addTeamGold(state, unit.team, goldGain);
       state.log.push(
-        `${goldGain > 0 ? '+' : ''}${goldGain} золота: усиление отряда (${unit.displayName})`,
+        `${goldGain > 0 ? '+' : ''}${goldGain} золота: усиление отряда (${unit.displayName})`
       );
     }
     addMana(unit, ind);
