@@ -6,7 +6,7 @@ import {
   randInt,
 } from '../damage';
 import { formatLogDamage } from '../damageSources';
-import { delEffect, grantEffect, hasEffect, healUnit, trySpendMana } from '../effects';
+import { delEffect, grantEffect, hasEffect, healUnit, manaReason, trySpendMana } from '../effects';
 import { levelUpUnit } from '../level';
 import { isUndeadClass } from '../races';
 import { changeResist, rollMindChance } from '../resists';
@@ -19,10 +19,6 @@ import type { AbilityHandler, AbilityOutcome } from './types';
 /** Раунд и уровень, с которых доступно «Рождение Зла». */
 export const BIRTH_OF_EVIL_STAGE = 8;
 export const BIRTH_OF_EVIL_LVL = 19;
-
-function manaReason(actor: BattleUnit, cost: number): string | null {
-  return actor.mana < cost ? `Нужно ${cost} МР` : null;
-}
 
 function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): AbilityInfo {
   const allies = alliesOf(state, actor);

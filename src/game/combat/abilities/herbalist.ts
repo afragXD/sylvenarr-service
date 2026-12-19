@@ -8,6 +8,7 @@ import {
   grantEffect,
   hasEffect,
   healUnit,
+  manaReason,
   trySpendMana,
 } from '../effects';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
@@ -35,7 +36,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 2,
         label: 'Укрепляющие пары',
         needsTarget: false,
-        disabledReason: actor.mana < 1 ? 'Нужно 1 МР' : null,
+        disabledReason: manaReason(actor, 1),
         legalTargetIds: [],
       };
     case 3: {

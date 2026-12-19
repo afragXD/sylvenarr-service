@@ -2,7 +2,7 @@ import { economyOn } from '../../economy';
 import { addPerkToUnit, applyPerkInstant, pickUnlearnedPerkId } from '../../perks/apply';
 import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from '../damage';
 import { effectLogLabel } from '../effect-labels';
-import { delEffect, grantEffect, healUnit, trySpendMana } from '../effects';
+import { delEffect, grantEffect, healUnit, manaReason, trySpendMana } from '../effects';
 import { levelUpUnit } from '../level';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
 import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
@@ -35,7 +35,8 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         previewArmorIgnore: 0.4,
         disabledReason:
           cdReason(actor, 2, 2) ??
-          (actor.mana < 1 ? 'Нужно 1 МР' : targets.length === 0 ? 'Нет целей' : null),
+          manaReason(actor, 1) ??
+          (targets.length === 0 ? 'Нет целей' : null),
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }
@@ -55,8 +56,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 4,
         label: 'Мудрость',
         needsTarget: true,
-        disabledReason:
-          actor.mana < 3 ? 'Нужно 3 МР' : allies.length === 0 ? 'Нет союзников' : null,
+        disabledReason: manaReason(actor, 3) ?? (allies.length === 0 ? 'Нет союзников' : null),
         legalTargetIds: allies.map((unit) => unit.id),
       };
     }
@@ -66,8 +66,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 5,
         label: 'Взращивание',
         needsTarget: true,
-        disabledReason:
-          actor.mana < 4 ? 'Нужно 4 МР' : allies.length === 0 ? 'Нет союзников' : null,
+        disabledReason: manaReason(actor, 4) ?? (allies.length === 0 ? 'Нет союзников' : null),
         legalTargetIds: allies.map((unit) => unit.id),
       };
     }

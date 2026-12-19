@@ -1,6 +1,6 @@
 import { economyOn } from '../../economy';
 import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from '../damage';
-import { delEffect, grantEffect, hasEffect, healUnit, trySpendMana } from '../effects';
+import { delEffect, grantEffect, hasEffect, healUnit, manaReason, trySpendMana } from '../effects';
 import { levelUpUnit } from '../level';
 import { rollSrcChance } from '../resists';
 import { popResistSnapshot, pushResistSnapshot, transformClassOnly } from '../transform';
@@ -44,7 +44,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         attackKind: 'magic',
         previewSource: 'DEATH',
         previewArmorIgnore: 0.15,
-        disabledReason: actor.mana < 3 ? 'Нужно 3 МР' : targets.length === 0 ? 'Нет целей' : null,
+        disabledReason: manaReason(actor, 3) ?? (targets.length === 0 ? 'Нет целей' : null),
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }
@@ -66,7 +66,8 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         needsTarget: true,
         disabledReason:
           cdReason(actor, 4, 3) ??
-          (actor.mana < 5 ? 'Нужно 5 МР' : targets.length === 0 ? 'Нет целей' : null),
+          manaReason(actor, 5) ??
+          (targets.length === 0 ? 'Нет целей' : null),
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }
@@ -78,7 +79,8 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         needsTarget: true,
         disabledReason:
           cdReason(actor, 5, 4) ??
-          (actor.mana < 4 ? 'Нужно 4 МР' : targets.length === 0 ? 'Нет целей' : null),
+          manaReason(actor, 4) ??
+          (targets.length === 0 ? 'Нет целей' : null),
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }

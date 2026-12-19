@@ -1,5 +1,5 @@
 import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from '../damage';
-import { addMana, delEffect, grantEffect, healUnit, trySpendMana } from '../effects';
+import { addMana, delEffect, grantEffect, healUnit, manaReason, trySpendMana } from '../effects';
 import { levelUpUnit } from '../level';
 import { rollMindChance } from '../resists';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
@@ -19,7 +19,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         previewSource: 'DEATH',
         previewDamageMult: 1.1,
         previewArmorIgnore: 0.15,
-        disabledReason: actor.mana < 3 ? 'Нужно 3 МР' : targets.length === 0 ? 'Нет целей' : null,
+        disabledReason: manaReason(actor, 3) ?? (targets.length === 0 ? 'Нет целей' : null),
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }
@@ -30,7 +30,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 2,
         label: 'Нежить / эволюция',
         needsTarget: true,
-        disabledReason: actor.mana < 3 ? 'Нужно 3 МР' : null,
+        disabledReason: manaReason(actor, 3),
         legalTargetIds: selfAndSummons.map((unit) => unit.id),
       };
     }
@@ -40,7 +40,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 3,
         label: 'Ритуал / вампир',
         needsTarget: true,
-        disabledReason: actor.mana < 2 ? 'Нужно 2 МР' : allies.length === 0 ? 'Нет целей' : null,
+        disabledReason: manaReason(actor, 2) ?? (allies.length === 0 ? 'Нет целей' : null),
         legalTargetIds: allies.map((unit) => unit.id),
       };
     }
@@ -50,7 +50,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 4,
         label: 'Показ коллекции',
         needsTarget: true,
-        disabledReason: actor.mana < 2 ? 'Нужно 2 МР' : targets.length === 0 ? 'Нет целей' : null,
+        disabledReason: manaReason(actor, 2) ?? (targets.length === 0 ? 'Нет целей' : null),
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }
@@ -60,8 +60,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 5,
         label: 'Поглотить душу',
         needsTarget: true,
-        disabledReason:
-          actor.mana < 3 ? 'Нужно 3 МР' : allies.length === 0 ? 'Нет союзников' : null,
+        disabledReason: manaReason(actor, 3) ?? (allies.length === 0 ? 'Нет союзников' : null),
         legalTargetIds: allies.map((unit) => unit.id),
       };
     }

@@ -1,5 +1,5 @@
 import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from '../damage';
-import { grantEffect, healUnit, trySpendMana } from '../effects';
+import { grantEffect, healUnit, manaReason, trySpendMana } from '../effects';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
 import { alliesOf, enemiesOf, omitConcealed, unitsOnSameRow } from './targets';
 import type { AbilityHandler, AbilityOutcome } from './types';
@@ -21,7 +21,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         needsTarget: true,
         attackKind: 'magic',
         previewSource: 'AIR',
-        disabledReason: actor.mana < 2 ? 'Нужно 2 МР' : targets.length === 0 ? 'Нет целей' : null,
+        disabledReason: manaReason(actor, 2) ?? (targets.length === 0 ? 'Нет целей' : null),
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }
@@ -31,8 +31,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 2,
         label: 'Кротовый отвар (2 МР)',
         needsTarget: true,
-        disabledReason:
-          actor.mana < 2 ? 'Нужно 2 МР' : allies.length === 0 ? 'Нет союзников' : null,
+        disabledReason: manaReason(actor, 2) ?? (allies.length === 0 ? 'Нет союзников' : null),
         legalTargetIds: allies.map((unit) => unit.id),
       };
     }
@@ -52,7 +51,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 4,
         label: 'Поцелуй Лепрекона (3 МР)',
         needsTarget: false,
-        disabledReason: actor.mana < 3 ? 'Нужно 3 МР' : master ? null : 'Нет повелителя',
+        disabledReason: manaReason(actor, 3) ?? (master ? null : 'Нет повелителя'),
         legalTargetIds: [],
       };
     }

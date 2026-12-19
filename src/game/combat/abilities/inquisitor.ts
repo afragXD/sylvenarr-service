@@ -1,5 +1,5 @@
 import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from '../damage';
-import { grantEffect, trySpendMana, tryStun } from '../effects';
+import { grantEffect, manaReason, trySpendMana, tryStun } from '../effects';
 import { isArtificialClass, isUndeadClass } from '../races';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
 import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
@@ -31,11 +31,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         disabledReason:
           actor.tortureLightningCd > 0
             ? `Кулдаун ${actor.tortureLightningCd} р.`
-            : actor.mana < 3
-              ? 'Нужно 3 МР'
-              : targets.length === 0
-                ? 'Нет целей'
-                : null,
+            : (manaReason(actor, 3) ?? (targets.length === 0 ? 'Нет целей' : null)),
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }
@@ -48,11 +44,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         disabledReason:
           actor.telekinesisCd > 0
             ? `Кулдаун ${actor.telekinesisCd} р.`
-            : actor.mana < 3
-              ? 'Нужно 3 МР'
-              : targets.length === 0
-                ? 'Нет целей'
-                : null,
+            : (manaReason(actor, 3) ?? (targets.length === 0 ? 'Нет целей' : null)),
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }
@@ -66,7 +58,8 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         previewDamageMult: 1.25,
         disabledReason:
           cdReason(actor, 4, 2) ??
-          (actor.mana < 2 ? 'Нужно 2 МР' : targets.length === 0 ? 'Нет целей' : null),
+          manaReason(actor, 2) ??
+          (targets.length === 0 ? 'Нет целей' : null),
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }
@@ -83,11 +76,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         disabledReason:
           actor.crystalCharmsCd > 0
             ? `Кулдаун ${actor.crystalCharmsCd} р.`
-            : actor.mana < 3
-              ? 'Нужно 3 МР'
-              : targets.length === 0
-                ? 'Нет целей'
-                : null,
+            : (manaReason(actor, 3) ?? (targets.length === 0 ? 'Нет целей' : null)),
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }
@@ -264,7 +253,9 @@ export const inquisitorAbilities: AbilityHandler = {
       );
       if (randInt(1, 100) <= 50 + actor.lvl * 3) {
         grantEffect(target, 'SILENCE', 2, 0);
-        state.log.push(`${target.displayName} нем.`);
+        state.log.push(`${target.displayName} получает эффект «Немота» на 2 раунда.`);
+      } else {
+        state.log.push(`${target.displayName} избегает немоты.`);
       }
       markDeadIfNeeded(state, target);
     }

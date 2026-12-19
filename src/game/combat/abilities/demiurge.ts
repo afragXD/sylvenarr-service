@@ -8,7 +8,7 @@ import {
   markDeadIfNeeded,
   randInt,
 } from '../damage';
-import { grantEffect, hasEffect, trySpendMana, tryStun } from '../effects';
+import { grantEffect, hasEffect, manaReason, trySpendMana, tryStun } from '../effects';
 import { rollMindChance, rollSrcChance } from '../resists';
 import { ROW_BACK, ROW_FRONT } from '../settings';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
@@ -29,7 +29,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         attackKind: 'magic',
         previewSource: 'AIR',
         previewArmorIgnore: 0.1,
-        disabledReason: actor.mana < 3 ? 'Нужно 3 МР' : targets.length === 0 ? 'Нет целей' : null,
+        disabledReason: manaReason(actor, 3) ?? (targets.length === 0 ? 'Нет целей' : null),
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }
@@ -44,11 +44,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         disabledReason:
           actor.row !== ROW_BACK
             ? 'Нужен задний ряд'
-            : actor.mana < 5
-              ? 'Нужно 5 МР'
-              : targets.length === 0
-                ? 'Нет целей'
-                : null,
+            : (manaReason(actor, 5) ?? (targets.length === 0 ? 'Нет целей' : null)),
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }
@@ -61,11 +57,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         disabledReason:
           actor.mindCloudCd > 0
             ? `Кулдаун ${actor.mindCloudCd} р.`
-            : actor.mana < 2
-              ? 'Нужно 2 МР'
-              : targets.length === 0
-                ? 'Нет целей'
-                : null,
+            : (manaReason(actor, 2) ?? (targets.length === 0 ? 'Нет целей' : null)),
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }
@@ -80,13 +72,12 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         disabledReason:
           actor.ectoplasmCd > 0
             ? `Кулдаун ${actor.ectoplasmCd} р.`
-            : actor.mana < 3
-              ? 'Нужно 3 МР'
-              : owned >= actor.maxSummons
+            : (manaReason(actor, 3) ??
+              (owned >= actor.maxSummons
                 ? 'Лимит саммонов'
                 : preferSummonRow(state, actor) === null
                   ? 'Нет места'
-                  : null,
+                  : null)),
         legalTargetIds: [],
       };
     }
@@ -95,7 +86,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 5,
         label: 'Философский камень (3 МР)',
         needsTarget: false,
-        disabledReason: cdReason(actor, 5, 2) ?? (actor.mana < 3 ? 'Нужно 3 МР' : null),
+        disabledReason: cdReason(actor, 5, 2) ?? manaReason(actor, 3),
         legalTargetIds: [],
       };
   }

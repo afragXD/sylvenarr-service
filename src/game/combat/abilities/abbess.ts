@@ -1,6 +1,6 @@
 import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from '../damage';
 import { DAMAGE_SOURCE_LABELS, type DamageSource } from '../damageSources';
-import { clearAllEffects, grantEffect, healUnit, trySpendMana } from '../effects';
+import { clearAllEffects, grantEffect, healUnit, manaReason, trySpendMana } from '../effects';
 import { levelUpUnit } from '../level';
 import { rollSrcChance, setWard } from '../resists';
 import { ROW_BACK } from '../settings';
@@ -34,7 +34,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         attackKind: 'magic',
         previewSource: 'HOLY',
         previewArmorIgnore: 0.1,
-        disabledReason: actor.mana < 3 ? 'Нужно 3 МР' : targets.length === 0 ? 'Нет целей' : null,
+        disabledReason: manaReason(actor, 3) ?? (targets.length === 0 ? 'Нет целей' : null),
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }
@@ -49,13 +49,12 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         previewHealMin: Math.min(healLo, healHi),
         previewHealMax: Math.max(healLo, healHi),
         disabledReason:
-          actor.mana < 3
-            ? 'Нужно 3 МР'
-            : actor.row !== ROW_BACK
-              ? 'Нужен задний ряд'
-              : allies.length === 0
-                ? 'Нет союзников'
-                : null,
+          manaReason(actor, 3) ??
+          (actor.row !== ROW_BACK
+            ? 'Нужен задний ряд'
+            : allies.length === 0
+              ? 'Нет союзников'
+              : null),
         legalTargetIds: allies.map((unit) => unit.id),
       };
     }
@@ -67,7 +66,8 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         needsTarget: true,
         disabledReason:
           cdReason(actor, 3, 2) ??
-          (actor.mana < 3 ? 'Нужно 3 МР' : allies.length === 0 ? 'Нет союзников' : null),
+          manaReason(actor, 3) ??
+          (allies.length === 0 ? 'Нет союзников' : null),
         legalTargetIds: allies.map((unit) => unit.id),
       };
     }
@@ -79,7 +79,8 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         needsTarget: true,
         disabledReason:
           cdReason(actor, 4, 3) ??
-          (actor.mana < 2 ? 'Нужно 2 МР' : targets.length === 0 ? 'Нет целей' : null),
+          manaReason(actor, 2) ??
+          (targets.length === 0 ? 'Нет целей' : null),
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }
@@ -91,7 +92,8 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         needsTarget: true,
         disabledReason:
           cdReason(actor, 5, 4) ??
-          (actor.mana < 3 ? 'Нужно 3 МР' : allies.length === 0 ? 'Нет союзников' : null),
+          manaReason(actor, 3) ??
+          (allies.length === 0 ? 'Нет союзников' : null),
         legalTargetIds: allies.map((unit) => unit.id),
       };
     }

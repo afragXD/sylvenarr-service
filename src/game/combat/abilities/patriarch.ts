@@ -1,5 +1,5 @@
 import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from '../damage';
-import { grantEffect, healUnit, resurrectUnit, trySpendMana } from '../effects';
+import { grantEffect, healUnit, manaReason, resurrectUnit, trySpendMana } from '../effects';
 import { ROW_BACK } from '../settings';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
 import { pyRound } from './abbess';
@@ -18,7 +18,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         previewSource: 'HOLY',
         previewArmorIgnore: 0.1,
         needsTarget: true,
-        disabledReason: actor.mana < 2 ? 'Нужно 2 МР' : targets.length === 0 ? 'Нет целей' : null,
+        disabledReason: manaReason(actor, 2) ?? (targets.length === 0 ? 'Нет целей' : null),
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }
@@ -28,8 +28,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 2,
         label: 'Изобильный свет (3 МР)',
         needsTarget: true,
-        disabledReason:
-          actor.mana < 3 ? 'Нужно 3 МР' : allies.length === 0 ? 'Нет союзников' : null,
+        disabledReason: manaReason(actor, 3) ?? (allies.length === 0 ? 'Нет союзников' : null),
         legalTargetIds: allies.map((unit) => unit.id),
       };
     }
@@ -42,11 +41,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         disabledReason:
           actor.row !== ROW_BACK
             ? 'Нужен задний ряд'
-            : actor.mana < 5
-              ? 'Нужно 5 МР'
-              : options.length === 0
-                ? 'Кладбище пусто'
-                : null,
+            : (manaReason(actor, 5) ?? (options.length === 0 ? 'Кладбище пусто' : null)),
         legalTargetIds: [],
       };
     }
@@ -69,7 +64,8 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         needsTarget: true,
         disabledReason:
           cdReason(actor, 5, 3) ??
-          (actor.mana < 2 ? 'Нужно 2 МР' : allies.length === 0 ? 'Не на себя' : null),
+          manaReason(actor, 2) ??
+          (allies.length === 0 ? 'Не на себя' : null),
         legalTargetIds: allies.map((unit) => unit.id),
       };
     }
@@ -199,8 +195,9 @@ export const patriarchAbilities: AbilityHandler = {
     }
 
     if (input.slot === 3) {
-      if (actor.mana < 5) {
-        return { status: 'reject', message: 'Недостаточно маны' };
+      const manaErr = manaReason(actor, 5);
+      if (manaErr) {
+        return { status: 'reject', message: manaErr };
       }
       const options = state.graveyard
         .filter((entry) => entry.team === actor.team)

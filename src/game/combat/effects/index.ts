@@ -321,15 +321,29 @@ export function applyVampWeaponHeal(attacker: BattleUnit, damage: number): numbe
 }
 
 /**
- * Трата маны; SILENCE блокирует; MAGIC_SHACKLES жжёт ОЗ.
- * @returns сообщение об ошибке или null при успехе.
+ * Причина блокировки способности за ману (SILENCE или нехватка МР).
  */
-export function trySpendMana(unit: BattleUnit, cost: number): string | null {
+export function manaReason(unit: BattleUnit, cost: number): string | null {
+  if (cost <= 0) {
+    return null;
+  }
   if (hasEffect(unit, 'SILENCE')) {
     return 'Немота — нельзя тратить ману';
   }
   if (unit.mana < cost) {
     return `Нужно ${cost} МР`;
+  }
+  return null;
+}
+
+/**
+ * Трата маны; SILENCE блокирует; MAGIC_SHACKLES жжёт ОЗ.
+ * @returns сообщение об ошибке или null при успехе.
+ */
+export function trySpendMana(unit: BattleUnit, cost: number): string | null {
+  const reason = manaReason(unit, cost);
+  if (reason) {
+    return reason;
   }
   unit.mana -= cost;
   const shackles = unit.effects.find((effect) => effect.id === 'MAGIC_SHACKLES');

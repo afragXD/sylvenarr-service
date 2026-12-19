@@ -60,7 +60,7 @@ export function buildFairShop(state: BattleState, shopSize: number): number[] {
         continue;
       }
       const pool = ITEM_CATALOG.filter(
-        (item) => item.category === category && !item.sellOnly && !picked.has(item.code),
+        (item) => item.category === category && !item.sellOnly && !picked.has(item.code)
       );
       if (pool.length === 0) {
         continue;
@@ -83,8 +83,16 @@ function shopSizeOf(state: BattleState): number {
   return state.rules.shopSize ?? 8;
 }
 
+function originTeamOf(unit: BattleUnit): 0 | 1 {
+  return unit.enslavedOriginTeam ?? unit.team;
+}
+
+function originPlayerIdOf(unit: BattleUnit): string {
+  return unit.enslavedOriginPlayerId ?? unit.playerId;
+}
+
 function teamHasLiving(state: BattleState, team: 0 | 1): boolean {
-  return state.units.some((u) => u.team === team && u.alive);
+  return state.units.some((u) => originTeamOf(u) === team && u.alive);
 }
 
 function playerIdOfTeam(state: BattleState, team: 0 | 1): string {
@@ -107,7 +115,7 @@ function teamOfPlayer(state: BattleState, playerId: string): 0 | 1 | null {
  * Если героев нет — любой живой юнит.
  */
 export function selectTrader(state: BattleState, team: 0 | 1): BattleUnit | null {
-  const living = state.units.filter((u) => u.team === team && u.alive);
+  const living = state.units.filter((u) => originTeamOf(u) === team && u.alive);
   const heroes = living.filter((u) => !u.isSummon);
   const pool = heroes.length > 0 ? heroes : living;
   if (pool.length === 0) {
@@ -252,7 +260,7 @@ function assertFairTurn(
     return { ok: false, message: 'Ваш отряд уже закончил торги' };
   }
   const unit = state.units.find((u) => u.id === input.unitId);
-  if (!unit || unit.playerId !== input.playerId) {
+  if (!unit || originPlayerIdOf(unit) !== input.playerId) {
     return { ok: false, message: 'Это не ваш юнит' };
   }
   return { ok: true, team, fair };
@@ -401,6 +409,10 @@ export type FairShopSummaryEntry = {
 export type FairSellSummaryEntry = {
   code: number;
   name: string;
+  description?: string;
+  category?: number;
+  tier?: number;
+  quantity?: number;
   sellPrice: number;
 };
 
@@ -439,9 +451,14 @@ export function summarizeFair(state: BattleState): {
   const sellFor = (team: 0 | 1): FairSellSummaryEntry[] => {
     const trader = traderOf(state, team);
     const merchant = merchantOf(trader);
+    const inv = teamInventory(state, team);
+    const counts = new Map<number, number>();
+    for (const code of inv) {
+      counts.set(code, (counts.get(code) ?? 0) + 1);
+    }
     const seen = new Set<number>();
     const out: FairSellSummaryEntry[] = [];
-    for (const code of teamInventory(state, team)) {
+    for (const code of inv) {
       if (seen.has(code)) {
         continue;
       }
@@ -453,6 +470,10 @@ export function summarizeFair(state: BattleState): {
       out.push({
         code: item.code,
         name: item.name,
+        description: item.description,
+        category: item.category,
+        tier: item.tier,
+        quantity: counts.get(code) ?? 1,
         sellPrice: sellPrice(item.cost, merchant),
       });
     }

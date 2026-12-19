@@ -1,5 +1,5 @@
 import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from '../damage';
-import { grantEffect, hasEffect, healUnit, trySpendMana } from '../effects';
+import { grantEffect, hasEffect, healUnit, manaReason, trySpendMana } from '../effects';
 import { consumeSrcFactor, rollSrcChance } from '../resists';
 import { reduceMaxHp } from '../transform';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
@@ -12,10 +12,6 @@ function tremorTargets(state: BattleState, actor: BattleUnit): BattleUnit[] {
   return state.units.filter(
     (unit) => unit.alive && unit.team !== actor.team && !hasEffect(unit, 'INVISIBLE')
   );
-}
-
-function manaReason(actor: BattleUnit, cost: number): string | null {
-  return actor.mana < cost ? `Нужно ${cost} МР` : null;
 }
 
 /** Заряд ульты за каждое убийство способностью Титана. */

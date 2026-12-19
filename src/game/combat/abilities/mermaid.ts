@@ -6,6 +6,7 @@ import {
   grantEffect,
   hasEffect,
   healUnit,
+  manaReason,
   trySpendMana,
   tryStun,
 } from '../effects';
@@ -14,16 +15,6 @@ import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types
 import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
 import { alliesOf, enemiesOf, unitsOnSameRow, withoutHiddenEnemies } from './targets';
 import type { AbilityHandler, AbilityOutcome } from './types';
-
-function manaReason(actor: BattleUnit, cost: number): string | null {
-  if (hasEffect(actor, 'SILENCE')) {
-    return 'Немота — нельзя тратить ману';
-  }
-  if (actor.mana < cost) {
-    return `Нужно ${cost} МР`;
-  }
-  return null;
-}
 
 function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): AbilityInfo {
   switch (slot) {
@@ -44,8 +35,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 2,
         label: 'Обледенение ряда (2 МР)',
         needsTarget: true,
-        disabledReason:
-          cd ?? manaReason(actor, 2) ?? (targets.length === 0 ? 'Нет целей' : null),
+        disabledReason: cd ?? manaReason(actor, 2) ?? (targets.length === 0 ? 'Нет целей' : null),
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }
@@ -62,7 +52,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
     }
     case 4: {
       const allies = alliesOf(state, actor).filter(
-        (unit) => unit.id !== actor.id && !hasEffect(unit, 'STUN_IMMUNE'),
+        (unit) => unit.id !== actor.id && !hasEffect(unit, 'STUN_IMMUNE')
       );
       const onlySelf = alliesOf(state, actor).every((unit) => unit.id === actor.id);
       return {
@@ -72,11 +62,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         disabledReason:
           cdReason(actor, 4, 3) ??
           manaReason(actor, 1) ??
-          (allies.length === 0
-            ? onlySelf
-              ? 'Не на себя'
-              : 'Иммунитет к оглушению'
-            : null),
+          (allies.length === 0 ? (onlySelf ? 'Не на себя' : 'Иммунитет к оглушению') : null),
         legalTargetIds: allies.map((unit) => unit.id),
       };
     }
@@ -190,7 +176,7 @@ export const mermaidAbilities: AbilityHandler = {
         return { status: 'reject', message: err };
       }
       const target = alliesOf(state, actor).find(
-        (unit) => unit.id === input.targetId && unit.id !== actor.id,
+        (unit) => unit.id === input.targetId && unit.id !== actor.id
       );
       if (!target) {
         addMana(actor, 1);
@@ -205,7 +191,7 @@ export const mermaidAbilities: AbilityHandler = {
       grantEffect(target, 'STUN_IMMUNE', 2, 50);
       setSlotCd(actor, 4, 3);
       state.log.push(
-        `${actor.displayName}: мыло слоад — ${target.displayName} +${acc} точности и иммунитет к оглушению.`,
+        `${actor.displayName}: мыло слоад — ${target.displayName} +${acc} точности и иммунитет к оглушению.`
       );
       return { status: 'done' };
     }
@@ -230,7 +216,7 @@ export const mermaidAbilities: AbilityHandler = {
       }
       setSlotCd(actor, 5, 3);
       state.log.push(
-        `${actor.displayName} призывает восточный ветер: ${target.row === 0 ? 'передний' : 'задний'} ряд ускоряется (+${haste} инициативы).`,
+        `${actor.displayName} призывает восточный ветер: ${target.row === 0 ? 'передний' : 'задний'} ряд ускоряется (+${haste} инициативы).`
       );
       return { status: 'done' };
     }

@@ -1293,6 +1293,7 @@ export function toBattleSummary(state: BattleState) {
       id: unit.id,
       playerId: unit.playerId,
       team: unit.team,
+      enslavedOriginTeam: unit.enslavedOriginTeam ?? null,
       heroClassCode: unit.heroClassCode,
       displayName: unit.displayName,
       row: unit.row,

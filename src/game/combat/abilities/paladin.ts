@@ -5,7 +5,7 @@ import {
   markDeadIfNeeded,
   randInt,
 } from '../damage';
-import { grantEffect, healUnit, trySpendMana } from '../effects';
+import { grantEffect, healUnit, manaReason, trySpendMana } from '../effects';
 import { levelUpUnit } from '../level';
 import { unholyDamageMult } from '../races';
 import { rollSrcChance, setWard } from '../resists';
@@ -55,11 +55,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         disabledReason:
           actor.soulShatterCd > 0
             ? `Кулдаун ${actor.soulShatterCd} р.`
-            : actor.mana < 2
-              ? 'Нужно 2 МР'
-              : targets.length === 0
-                ? 'Нет целей'
-                : null,
+            : (manaReason(actor, 2) ?? (targets.length === 0 ? 'Нет целей' : null)),
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }
@@ -81,7 +77,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 5,
         label: 'Военная молитва',
         needsTarget: false,
-        disabledReason: actor.mana < 3 ? 'Нужно 3 МР' : null,
+        disabledReason: manaReason(actor, 3),
         legalTargetIds: [],
       };
   }

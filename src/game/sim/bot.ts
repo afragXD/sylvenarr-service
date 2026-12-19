@@ -71,7 +71,9 @@ function chooseFairAction(state: BattleState, policy: BotPolicyName): SimActionI
   const gold = teamGold(state, team);
 
   const teamPerks = new Set(
-    state.units.filter((u) => u.alive && u.team === team).flatMap((u) => u.perks ?? [])
+    state.units
+      .filter((u) => u.alive && (u.enslavedOriginTeam ?? u.team) === team)
+      .flatMap((u) => u.perks ?? [])
   );
 
   const affordable = fair.shop

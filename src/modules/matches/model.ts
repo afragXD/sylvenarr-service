@@ -93,6 +93,7 @@ export namespace MatchesModel {
     id: t.String(),
     playerId: t.String(),
     team: t.Union([t.Literal(0), t.Literal(1)]),
+    enslavedOriginTeam: t.Optional(t.Nullable(t.Union([t.Literal(0), t.Literal(1)]))),
     heroClassCode: t.String(),
     displayName: t.String(),
     row: t.Number(),
@@ -284,6 +285,10 @@ export namespace MatchesModel {
             t.Object({
               code: t.Number(),
               name: t.String(),
+              description: t.Optional(t.String()),
+              category: t.Optional(t.Number()),
+              tier: t.Optional(t.Number()),
+              quantity: t.Optional(t.Number()),
               sellPrice: t.Number(),
             })
           ),
@@ -291,6 +296,10 @@ export namespace MatchesModel {
             t.Object({
               code: t.Number(),
               name: t.String(),
+              description: t.Optional(t.String()),
+              category: t.Optional(t.Number()),
+              tier: t.Optional(t.Number()),
+              quantity: t.Optional(t.Number()),
               sellPrice: t.Number(),
             })
           ),

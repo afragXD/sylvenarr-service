@@ -6,7 +6,7 @@ import {
   randInt,
 } from '../damage';
 import { formatLogDamage } from '../damageSources';
-import { addMana, grantEffect, hasEffect, healUnit, trySpendMana } from '../effects';
+import { addMana, grantEffect, hasEffect, healUnit, manaReason, trySpendMana } from '../effects';
 import { setWard } from '../resists';
 import { ROW_FRONT } from '../settings';
 import { applyCatalogStats } from '../transform';
@@ -90,8 +90,7 @@ function marauderMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot):
         needsTarget: true,
         previewSource: 'FIRE',
         disabledReason:
-          cdReason(actor, 5) ??
-          (actor.mana < 3 ? 'Нужно 3 МР' : targets.length === 0 ? 'Нет целей' : null),
+          cdReason(actor, 5) ?? manaReason(actor, 3) ?? (targets.length === 0 ? 'Нет целей' : null),
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }

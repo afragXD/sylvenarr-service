@@ -1,5 +1,5 @@
 import { randInt } from '../damage';
-import { addMana, grantEffect, healUnit, trySpendMana } from '../effects';
+import { addMana, grantEffect, healUnit, manaReason, trySpendMana } from '../effects';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
 import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
 import { alliesOf, ownRowAllies } from './targets';
@@ -15,8 +15,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         needsTarget: true,
         previewHealMin: 35 + actor.lvl,
         previewHealMax: 50 + actor.lvl * 4,
-        disabledReason:
-          actor.mana < 2 ? 'Нужно 2 МР' : allies.length === 0 ? 'Нет союзников' : null,
+        disabledReason: manaReason(actor, 2) ?? (allies.length === 0 ? 'Нет союзников' : null),
         legalTargetIds: allies.map((unit) => unit.id),
       };
     }
@@ -29,11 +28,8 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         disabledReason:
           actor.momentPowerCd > 0
             ? `Кулдаун ${actor.momentPowerCd} р.`
-            : actor.mana < 3
-              ? 'Нужно 3 МР'
-              : allies.length === 0
-                ? 'Нет союзника, уже ходившего'
-                : null,
+            : (manaReason(actor, 3) ??
+              (allies.length === 0 ? 'Нет союзника, уже ходившего' : null)),
         legalTargetIds: allies.map((unit) => unit.id),
       };
     }
@@ -63,7 +59,8 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         needsTarget: true,
         disabledReason:
           cdReason(actor, 5, 2) ??
-          (actor.mana < 3 ? 'Нужно 3 МР' : allies.length === 0 ? 'Нет союзников' : null),
+          manaReason(actor, 3) ??
+          (allies.length === 0 ? 'Нет союзников' : null),
         legalTargetIds: allies.map((unit) => unit.id),
       };
     }

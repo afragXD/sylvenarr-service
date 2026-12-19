@@ -87,7 +87,7 @@ export function buildPerkOfferForUnit(unit: BattleUnit): PerkOffer {
   const options = [...items, ...others].map((p) => toOption(p, learned));
   return {
     unitId: unit.id,
-    playerId: unit.playerId,
+    playerId: unit.enslavedOriginPlayerId ?? unit.playerId,
     options,
     done: false,
   };
