@@ -64,6 +64,7 @@ export const playersController = new Elysia({ prefix: '/players', tags: ['Player
         subdir: 'images/avatars',
         urlPrefix: '/static/images/avatars',
         maxBytes: 2 * 1024 * 1024,
+        compressWebp: { maxWidth: 256, quality: 82 },
       });
       if (!saved.ok) {
         return status(400, { message: saved.message });

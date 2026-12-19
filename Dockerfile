@@ -29,6 +29,10 @@ RUN bun build \
 # Финальный минимальный образ
 FROM oven/bun:1-slim
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends webp \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 ARG GIT_SHA=unknown

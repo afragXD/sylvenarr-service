@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 
 import { config } from '../config';
@@ -39,7 +39,53 @@ export type SaveStaticImageOptions = {
   /** Публичный префикс URL, например `/static/images/scenes` */
   readonly urlPrefix: string;
   readonly maxBytes: number;
+  /** Опциональное сжатие в WebP через `cwebp` (например, для аватаров). */
+  readonly compressWebp?: {
+    readonly maxWidth: number;
+    readonly quality?: number;
+  };
 };
+
+async function tryCompressToWebp(
+  inputPath: string,
+  outputPath: string,
+  maxWidth: number,
+  quality: number
+): Promise<boolean> {
+  try {
+    const proc = Bun.spawn(
+      [
+        'cwebp',
+        '-quiet',
+        '-q',
+        String(quality),
+        '-m',
+        '4',
+        '-resize',
+        String(maxWidth),
+        '0',
+        inputPath,
+        '-o',
+        outputPath,
+      ],
+      { stdout: 'ignore', stderr: 'ignore' }
+    );
+    const code = await proc.exited;
+    if (code !== 0) {
+      await rm(outputPath, { force: true }).catch(() => undefined);
+      return false;
+    }
+    const outFile = Bun.file(outputPath);
+    if ((await outFile.exists()) && outFile.size > 0) {
+      return true;
+    }
+    await rm(outputPath, { force: true }).catch(() => undefined);
+    return false;
+  } catch {
+    await rm(outputPath, { force: true }).catch(() => undefined);
+    return false;
+  }
+}
 
 /**
  * Пишет картинку на volume. Возвращает публичный путь.
@@ -64,11 +110,38 @@ export async function saveStaticImage(
     return { ok: false, message: 'Недопустимое имя или расширение (webp/png/jpg/gif/avif)' };
   }
   const stamp = Date.now().toString(36);
-  const fileName = `${stamp}-${safeName}`;
+  let fileName = `${stamp}-${safeName}`;
   const dir = join(staticRoot(), ...options.subdir.split('/').filter(Boolean));
   await mkdir(dir, { recursive: true });
   const bytes = Buffer.from(await file.arrayBuffer());
-  await writeFile(join(dir, fileName), bytes);
+  const rawPath = join(dir, fileName);
+  await writeFile(rawPath, bytes);
+
+  const ext = extname(fileName).toLowerCase();
+  if (options.compressWebp && ext !== '.gif') {
+    const stem = fileName.slice(0, fileName.length - ext.length);
+    const webpName = `${stem}.webp`;
+    const webpPath = join(dir, webpName);
+    const tmpOut = ext === '.webp' ? join(dir, `${stem}.opt.webp`) : webpPath;
+    const ok = await tryCompressToWebp(
+      rawPath,
+      tmpOut,
+      options.compressWebp.maxWidth,
+      options.compressWebp.quality ?? 82
+    );
+    if (ok) {
+      if (tmpOut !== rawPath) {
+        const compressedBytes = await Bun.file(tmpOut).arrayBuffer();
+        await rm(rawPath, { force: true }).catch(() => undefined);
+        await writeFile(webpPath, Buffer.from(compressedBytes));
+        if (tmpOut !== webpPath) {
+          await rm(tmpOut, { force: true }).catch(() => undefined);
+        }
+      }
+      fileName = webpName;
+    }
+  }
+
   const prefix = options.urlPrefix.replace(/\/$/, '');
   return {
     ok: true,
