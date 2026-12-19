@@ -36,22 +36,30 @@ const SPECIAL_CLASSES = [
   'Marauder',
   'DemonLord',
   'Abbess',
+  'Titan',
+  'Antipaladin',
+  'Angel',
+  'Incub',
   'Detective',
 ] as const;
 
 const INVENTORY_CLASSES = [
   'Assassin',
   'Abbess',
+  'Angel',
+  'Antipaladin',
   'DemonLord',
   'Detective',
   'EvilTree',
   'Herbalist',
+  'Incub',
   'Inquisitor',
   'Archlich',
   'Marauder',
   'Oracle',
   'OrcKing',
   'Paladin',
+  'Titan',
   'Witch',
 ] as const;
 
@@ -101,7 +109,7 @@ describe('class economy setup (T10)', () => {
   });
 
   test('базово MISC, merchant 0, develop 6', () => {
-    const { unit } = battle('Angel');
+    const { unit } = battle('Vampire');
     expect(unit.perks).toEqual(['MISC']);
     expect(unit.merchant).toBe(0);
     expect(unit.develop).toBe(6);
@@ -118,6 +126,10 @@ describe('class economy setup (T10)', () => {
     expect(expectedClassPerks('Marauder')).toEqual(['MISC', 'DOUBLE_USING_INVENTORY']);
     expect(expectedClassPerks('DemonLord')).toEqual(['MISC', 'TALISMANS']);
     expect(expectedClassPerks('Abbess')).toEqual(['MISC', 'RELICS']); // CUT-2026-11-09 AC-6
+    expect(expectedClassPerks('Titan')).toEqual(['MISC', 'GRAND_MERCHANT']);
+    expect(expectedClassPerks('Antipaladin')).toEqual(['MISC', 'CORPSE_BONUS']);
+    expect(expectedClassPerks('Angel')).toEqual(['MISC', 'RELICS']);
+    expect(expectedClassPerks('Incub')).toEqual(['MISC', 'STAFFS']);
     expect(expectedClassPerks('Detective')).toEqual(['MISC']);
 
     const abbess = battle('Abbess');
@@ -165,6 +177,21 @@ describe('class economy setup (T10)', () => {
     const wInv = teamInventory(witch.state, witch.unit.team);
     expect(wInv.length).toBeGreaterThanOrEqual(1);
     expect(wInv.length).toBeLessThanOrEqual(2);
+
+    const anti = battle('Antipaladin');
+    expect(teamInventory(anti.state, anti.unit.team)).toEqual([317]);
+
+    const angel = battle('Angel');
+    const angelCode = teamInventory(angel.state, angel.unit.team)[0]!;
+    expect(getItem(angelCode)?.category).toBe(5);
+    expect(getItem(angelCode)?.tier).toBeGreaterThanOrEqual(3);
+    expect(getItem(angelCode)?.tier).toBeLessThanOrEqual(4);
+
+    const incub = battle('Incub');
+    expect(teamInventory(incub.state, incub.unit.team)).toEqual([197]);
+
+    const titan = battle('Titan');
+    expect(teamInventory(titan.state, titan.unit.team)).toEqual([137]);
   });
 
   test('Paladin: 475 при hiddenLvl % 7 === 0 (economyOn)', () => {
