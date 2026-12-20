@@ -1,4 +1,12 @@
-import type { BattleState, BattleUnit } from './types';
+import type { BattleActionRecord, BattleEndedBy, BattleState, BattleUnit } from './types';
+
+export type DraftPickSnap = {
+  readonly pickOrder: number;
+  readonly team: 0 | 1;
+  readonly heroClassCode: string;
+  readonly row: number;
+  readonly source: 'draft' | 'preset';
+};
 
 export type MatchUnitSnap = {
   pickId: string;
@@ -23,10 +31,15 @@ export type MatchTeamSnap = {
 
 export type MatchResultSnapshot = {
   outcome: 'host_win' | 'guest_win' | 'draw';
+  endedBy?: BattleEndedBy;
   stage: number;
   log: string[];
   host: MatchTeamSnap;
   guest: MatchTeamSnap;
+  /** Порядок выбора героев на драфте (опционально для совместимости со старыми снимками). */
+  draftOrder?: DraftPickSnap[];
+  /** Компактная пошаговая история действий боя (опционально для совместимости со старыми снимками). */
+  actions?: BattleActionRecord[];
 };
 
 /**
@@ -36,6 +49,7 @@ export function buildResultSnapshot(input: {
   readonly state: BattleState;
   readonly hostDisplayName: string;
   readonly guestDisplayName: string;
+  readonly draftOrder?: ReadonlyArray<DraftPickSnap>;
 }): MatchResultSnapshot {
   const { state } = input;
   const outcome =
@@ -45,6 +59,7 @@ export function buildResultSnapshot(input: {
 
   return {
     outcome,
+    ...(state.endedBy ? { endedBy: state.endedBy } : {}),
     stage: state.stage,
     log: state.log.slice(-20),
     host: {
@@ -63,6 +78,12 @@ export function buildResultSnapshot(input: {
         .sort(byRowColumn)
         .map(toUnitSnap),
     },
+    ...(input.draftOrder && input.draftOrder.length > 0
+      ? { draftOrder: [...input.draftOrder] }
+      : {}),
+    ...(state.actionHistory && state.actionHistory.length > 0
+      ? { actions: [...state.actionHistory] }
+      : {}),
   };
 }
 

@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 
-import { createBattleState } from '../../game/combat/engine';
+import {
+  applyAction,
+  buildResultSnapshot,
+  createBattleState,
+  forceSurrender,
+} from '../../game/combat';
 import { buildDraftPicks, loadHeroCatalog, resolveBattleRules } from '../../game/sim/catalog';
 import { isBotDifficulty, mapBotMeta } from './bot-players';
 import { isBotsTurnInBattle } from './bot-runner';
@@ -89,5 +94,65 @@ describe('isBotsTurnInBattle', () => {
     expect(isBotsTurnInBattle(state, 'bot')).toBe(true);
     state.fair.stopped[1] = true;
     expect(isBotsTurnInBattle(state, 'bot')).toBe(false);
+  });
+});
+
+describe('battle telemetry (actionHistory, endedBy, draftOrder)', () => {
+  test('applyAction записывает actionHistory, а buildResultSnapshot сохраняет draftOrder, actions и endedBy', () => {
+    const catalog = loadHeroCatalog();
+    const rules = resolveBattleRules();
+    const picks = buildDraftPicks({
+      hostPlayerId: 'human',
+      guestPlayerId: 'bot',
+      host: [{ heroClassCode: 'Paladin', row: 0 }],
+      guest: [{ heroClassCode: 'Knight', row: 0 }],
+      catalog,
+    });
+    const state = createBattleState({
+      matchId: 'telemetry-test',
+      hostPlayerId: 'human',
+      guestPlayerId: 'bot',
+      picks,
+      heroes: catalog,
+      rules,
+    });
+
+    const firstActor = state.units.find((u) => u.id === state.activeUnitId)!;
+    const res = applyAction(state, {
+      playerId: firstActor.playerId,
+      unitId: firstActor.id,
+      action: 'defend',
+    });
+    expect(res.ok).toBe(true);
+    expect(state.actionHistory?.length).toBe(1);
+    expect(state.actionHistory?.[0]?.action).toBe('defend');
+    expect(state.actionHistory?.[0]?.unitClass).toBe(firstActor.heroClassCode);
+
+    // Невалидное действие не должно попадать в actionHistory.
+    const bad = applyAction(state, {
+      playerId: 'unknown',
+      unitId: firstActor.id,
+      action: 'defend',
+    });
+    expect(bad.ok).toBe(false);
+    expect(state.actionHistory?.length).toBe(1);
+
+    forceSurrender(state, 'human', 'ТестИгрок');
+    expect(state.endedBy).toBe('surrender');
+
+    const snapshot = buildResultSnapshot({
+      state,
+      hostDisplayName: 'ТестИгрок',
+      guestDisplayName: 'Архонт Арены',
+      draftOrder: [
+        { pickOrder: 1, team: 0, heroClassCode: 'Paladin', row: 0, source: 'draft' },
+        { pickOrder: 2, team: 1, heroClassCode: 'Knight', row: 0, source: 'draft' },
+      ],
+    });
+    expect(snapshot.endedBy).toBe('surrender');
+    expect(snapshot.draftOrder).toHaveLength(2);
+    expect(snapshot.draftOrder?.[1]?.heroClassCode).toBe('Knight');
+    expect(snapshot.actions).toHaveLength(1);
+    expect(snapshot.actions?.[0]?.seq).toBe(1);
   });
 });

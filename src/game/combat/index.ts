@@ -22,6 +22,7 @@ export {
 } from './hub';
 export {
   buildResultSnapshot,
+  type DraftPickSnap,
   type MatchResultSnapshot,
   type MatchUnitSnap,
 } from './result-snapshot';
@@ -36,6 +37,8 @@ export type {
   AbilityInfo,
   AbilitySlot,
   BattleAction,
+  BattleActionRecord,
+  BattleEndedBy,
   BattleState,
   HeroClassStats,
 } from './types';

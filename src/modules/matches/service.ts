@@ -1542,12 +1542,6 @@ export abstract class MatchesService {
     if (!match || !match.guestId || !match.guest) {
       return null;
     }
-    const snapshot = buildResultSnapshot({
-      state: input.state,
-      hostDisplayName: input.hostDisplayName,
-      guestDisplayName: input.guestDisplayName,
-    });
-
     const hostId = match.hostId;
     const guestId = match.guestId;
     const outcome =
@@ -1555,12 +1549,32 @@ export abstract class MatchesService {
     const rules = rulesOf(match);
     const isBotMatch = Boolean(match.botDifficulty || match.guest.isBot || match.host.isBot);
 
-    const picks = isBotMatch
-      ? []
-      : await prisma.matchPick.findMany({
-          where: { matchId: input.matchId },
-          select: { playerId: true, heroClassCode: true },
-        });
+    const allPicks = await prisma.matchPick.findMany({
+      where: { matchId: input.matchId },
+      orderBy: { pickOrder: 'asc' },
+      select: {
+        playerId: true,
+        heroClassCode: true,
+        row: true,
+        pickOrder: true,
+        source: true,
+      },
+    });
+    const draftOrder = allPicks.map((pick) => ({
+      pickOrder: pick.pickOrder,
+      team: (pick.playerId === hostId ? 0 : 1) as 0 | 1,
+      heroClassCode: pick.heroClassCode,
+      row: pick.row,
+      source: pick.source ?? ('draft' as const),
+    }));
+    const snapshot = buildResultSnapshot({
+      state: input.state,
+      hostDisplayName: input.hostDisplayName,
+      guestDisplayName: input.guestDisplayName,
+      draftOrder,
+    });
+
+    const picks = isBotMatch ? [] : allPicks;
     const pickIncrements = picks.map((pick) =>
       prisma.heroPickStat.upsert({
         where: {

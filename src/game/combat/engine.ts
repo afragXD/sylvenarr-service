@@ -338,6 +338,7 @@ export function advanceToNextUnit(state: BattleState): void {
       }
       if (state.stage > state.rules.maxRounds) {
         state.outcome = 'draw';
+        state.endedBy = 'round_limit';
         state.winnerPlayerId = null;
         state.activeUnitId = null;
         state.turnPlayerId = null;
@@ -423,7 +424,56 @@ export function advanceToNextUnit(state: BattleState): void {
 /**
  * Применяет действие активного юнита.
  */
+const MAX_ACTION_HISTORY = 1000;
+
 export function applyAction(
+  state: BattleState,
+  input: {
+    readonly playerId: string;
+    readonly unitId: string;
+    readonly action: BattleAction;
+    readonly targetId?: string;
+    readonly slot?: AbilitySlot;
+    readonly choice?: string;
+    readonly itemCode?: number;
+    readonly perkId?: string;
+  }
+): { ok: true } | { ok: false; message: string } {
+  const stageBefore = state.stage;
+  const phaseBefore = state.phase ?? 'combat';
+  const unitBefore = state.units.find((u) => u.id === input.unitId);
+  const targetBefore = input.targetId
+    ? state.units.find((u) => u.id === input.targetId)
+    : undefined;
+  const team: 0 | 1 = input.playerId === state.hostPlayerId ? 0 : 1;
+
+  const outcome = applyActionCore(state, input);
+  if (outcome.ok) {
+    if (!state.actionHistory) {
+      state.actionHistory = [];
+    }
+    if (state.actionHistory.length < MAX_ACTION_HISTORY) {
+      state.actionHistory.push({
+        seq: state.actionHistory.length + 1,
+        stage: stageBefore,
+        phase: phaseBefore,
+        team,
+        unitId: input.unitId,
+        ...(unitBefore ? { unitClass: unitBefore.heroClassCode } : {}),
+        action: input.action,
+        ...(input.targetId ? { targetId: input.targetId } : {}),
+        ...(targetBefore ? { targetClass: targetBefore.heroClassCode } : {}),
+        ...(input.slot !== undefined ? { slot: input.slot } : {}),
+        ...(input.choice !== undefined ? { choice: input.choice } : {}),
+        ...(input.itemCode !== undefined ? { itemCode: input.itemCode } : {}),
+        ...(input.perkId !== undefined ? { perkId: input.perkId } : {}),
+      });
+    }
+  }
+  return outcome;
+}
+
+function applyActionCore(
   state: BattleState,
   input: {
     readonly playerId: string;
@@ -1123,6 +1173,7 @@ export function resolveOutcome(state: BattleState): void {
     state.winnerPlayerId = state.guestPlayerId;
     state.log.push('Победа игрока 2.');
   }
+  state.endedBy = 'combat';
   state.activeUnitId = null;
   state.turnPlayerId = null;
   state.pendingPrompt = null;
@@ -1146,6 +1197,7 @@ export function forceSurrender(
   }
   const isHost = surrenderingPlayerId === state.hostPlayerId;
   state.outcome = isHost ? 'guest_win' : 'host_win';
+  state.endedBy = 'surrender';
   state.winnerPlayerId = isHost ? state.guestPlayerId : state.hostPlayerId;
   const nick = surrenderingDisplayName?.trim() || 'Игрок';
   state.log.push(`${nick} сдался.`);
@@ -1166,6 +1218,7 @@ export function forceDraw(state: BattleState): void {
     return;
   }
   state.outcome = 'draw';
+  state.endedBy = 'draw_agreement';
   state.winnerPlayerId = null;
   state.log.push('Ничья по согласию.');
   state.activeUnitId = null;

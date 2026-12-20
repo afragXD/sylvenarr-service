@@ -453,6 +453,28 @@ export type BattleState = {
   perkOffers?: PerkOffer[] | null;
   /** Активная ярмарка (фаза fair). */
   fair?: FairState | null;
+  /** Компактная история успешных действий боя для телеметрии и реплеев (опционально для старых снимков). */
+  actionHistory?: BattleActionRecord[];
+  /** Способ завершения боя (опционально для старых снимков). */
+  endedBy?: BattleEndedBy;
+};
+
+export type BattleEndedBy = 'combat' | 'surrender' | 'draw_agreement' | 'round_limit';
+
+export type BattleActionRecord = {
+  readonly seq: number;
+  readonly stage: number;
+  readonly phase: BattlePhase;
+  readonly team: 0 | 1;
+  readonly unitId: string;
+  readonly unitClass?: string;
+  readonly action: BattleAction;
+  readonly targetId?: string;
+  readonly targetClass?: string;
+  readonly slot?: AbilitySlot;
+  readonly choice?: string;
+  readonly itemCode?: number;
+  readonly perkId?: string;
 };
 
 export type BattleSfxEvent = {
