@@ -1,7 +1,15 @@
 import type { AbilitySlot, BattleAction, BattleRules, HeroClassStats } from '../combat/types';
 
-/** Поддерживаемые политики ботов для авто-симуляции. */
-export type BotPolicyName = 'random' | 'tactical';
+/** Поддерживаемые политики ботов для авто-симуляции и PvE. */
+export type BotPolicyName = 'random' | 'tactical' | 'master';
+
+/** Дополнительные параметры выбора хода бота (для живых PvE-матчей). */
+export type BotChooseOptions = {
+  /** Если задан — бот выбирает действие строго для этого игрока (критично в фазе perks). */
+  readonly botPlayerId?: string;
+  /** Максимальный бюджет времени (мс) для поискового ИИ `master`. */
+  readonly maxThinkMs?: number;
+};
 
 /** Режим генерации составов отрядов в командных турнирах. */
 export type RosterMode = 'unique' | 'dupes' | 'mono' | 'mixed';

@@ -5,7 +5,8 @@ import type { AbilityInfo, BattleState, BattleUnit } from '../combat/types';
 import { buyPrice, economyOn, teamGold } from '../economy';
 import { getItem, type ItemCatalogEntry } from '../items/catalog';
 import { ITEM_PERK_BY_CATEGORY } from '../perks/catalog';
-import type { BotPolicyName, SimActionInput } from './types';
+import { chooseMasterBotAction } from './bot-master';
+import type { BotChooseOptions, BotPolicyName, SimActionInput } from './types';
 
 type ScoredAction = {
   readonly input: SimActionInput;
@@ -19,8 +20,14 @@ function pickRandom<T>(items: ReadonlyArray<T>): T {
 /**
  * Выбор действия в фазе перков (`phase === 'perks'`).
  */
-function choosePerkAction(state: BattleState, policy: BotPolicyName): SimActionInput | null {
-  const offer = state.perkOffers?.find((item) => !item.done);
+function choosePerkAction(
+  state: BattleState,
+  policy: BotPolicyName,
+  botPlayerId?: string
+): SimActionInput | null {
+  const offer = state.perkOffers?.find(
+    (item) => !item.done && (!botPlayerId || item.playerId === botPlayerId)
+  );
   if (!offer) {
     return null;
   }
@@ -58,13 +65,20 @@ function choosePerkAction(state: BattleState, policy: BotPolicyName): SimActionI
 /**
  * Выбор действия в фазе ярмарки (`phase === 'fair'`).
  */
-function chooseFairAction(state: BattleState, policy: BotPolicyName): SimActionInput | null {
+function chooseFairAction(
+  state: BattleState,
+  policy: BotPolicyName,
+  botPlayerId?: string
+): SimActionInput | null {
   const fair = state.fair;
   if (!fair) {
     return null;
   }
   const team = fair.turnTeam;
   const playerId = team === 0 ? state.hostPlayerId : state.guestPlayerId;
+  if (botPlayerId && playerId !== botPlayerId) {
+    return null;
+  }
   const traderId = fair.traderIds[team];
   const trader = state.units.find((u) => u.id === traderId);
   const merchant = trader?.merchant ?? 0;
@@ -115,13 +129,20 @@ function chooseFairAction(state: BattleState, policy: BotPolicyName): SimActionI
 /**
  * Ответ на активный `pendingPrompt` (способность или предмет).
  */
-function choosePromptAction(state: BattleState, policy: BotPolicyName): SimActionInput | null {
+function choosePromptAction(
+  state: BattleState,
+  policy: BotPolicyName,
+  botPlayerId?: string
+): SimActionInput | null {
   const prompt = state.pendingPrompt;
   if (!prompt) {
     return null;
   }
   const actor = state.units.find((u) => u.id === prompt.unitId);
   if (!actor || prompt.options.length === 0) {
+    return null;
+  }
+  if (botPlayerId && actor.playerId !== botPlayerId) {
     return null;
   }
   const nonCancel = prompt.options.filter((opt) => opt.id !== 'cancel');
@@ -285,24 +306,32 @@ function collectItemActions(state: BattleState, actor: BattleUnit): ScoredAction
  */
 export function chooseBotAction(
   state: BattleState,
-  policy: BotPolicyName = 'tactical'
+  policy: BotPolicyName = 'tactical',
+  options?: BotChooseOptions
 ): SimActionInput | null {
   if (state.outcome !== 'ongoing') {
     return null;
   }
+  if (policy === 'master') {
+    return chooseMasterBotAction(state, options);
+  }
+  const botPlayerId = options?.botPlayerId;
   const phase = state.phase ?? 'combat';
   if (phase === 'perks') {
-    return choosePerkAction(state, policy);
+    return choosePerkAction(state, policy, botPlayerId);
   }
   if (phase === 'fair') {
-    return chooseFairAction(state, policy);
+    return chooseFairAction(state, policy, botPlayerId);
   }
   if (state.pendingPrompt) {
-    return choosePromptAction(state, policy);
+    return choosePromptAction(state, policy, botPlayerId);
   }
 
   const actor = state.units.find((u) => u.id === state.activeUnitId);
   if (!actor || !actor.alive) {
+    return null;
+  }
+  if (botPlayerId && actor.playerId !== botPlayerId) {
     return null;
   }
 

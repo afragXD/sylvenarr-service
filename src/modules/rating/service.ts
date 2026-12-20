@@ -7,7 +7,7 @@ export abstract class RatingService {
    */
   static async listRating(): Promise<RatingModel.listResponse> {
     const players = await prisma.player.findMany({
-      where: { ratingEntries: { some: {} } },
+      where: { isBot: false, ratingEntries: { some: {} } },
       select: {
         id: true,
         displayName: true,

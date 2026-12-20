@@ -28,6 +28,31 @@ export const matchesController = new Elysia({ prefix: '/matches', tags: ['Matche
     }
   )
   .post(
+    '/bot',
+    async ({ body, player, status }) => {
+      const result = await MatchesService.createBotMatch(player.id, {
+        difficulty: body.difficulty,
+        rules: body.rules,
+      });
+      if (!result.ok) {
+        return status(400, { message: result.message });
+      }
+      return result.match;
+    },
+    {
+      requireAuth: true,
+      body: MatchesModel.createBotBody,
+      response: {
+        200: MatchesModel.match,
+        400: MatchesModel.errorResponse,
+        401: MatchesModel.errorResponse,
+      },
+      detail: {
+        summary: 'Создать бой против ИИ-бота',
+      },
+    }
+  )
+  .post(
     '/join',
     async ({ body, player, status }) => {
       const result = await MatchesService.joinMatch({

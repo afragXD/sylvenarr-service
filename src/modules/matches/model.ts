@@ -12,10 +12,24 @@ export namespace MatchesModel {
   ]);
   export type matchStatus = typeof matchStatus.static;
 
+  export const botDifficulty = t.Union([
+    t.Literal('random'),
+    t.Literal('tactical'),
+    t.Literal('master'),
+  ]);
+  export type botDifficulty = typeof botDifficulty.static;
+
+  export const matchBotMeta = t.Object({
+    difficulty: botDifficulty,
+    label: t.String(),
+  });
+  export type matchBotMeta = typeof matchBotMeta.static;
+
   export const playerBrief = t.Object({
     id: t.String(),
     displayName: t.String(),
     avatarUrl: t.Nullable(t.String()),
+    isBot: t.Optional(t.Boolean()),
   });
   export type playerBrief = typeof playerBrief.static;
 
@@ -72,6 +86,12 @@ export namespace MatchesModel {
     rules: t.Optional(t.Partial(matchRules)),
   });
   export type createBody = typeof createBody.static;
+
+  export const createBotBody = t.Object({
+    difficulty: botDifficulty,
+    rules: t.Optional(t.Partial(matchRules)),
+  });
+  export type createBotBody = typeof createBotBody.static;
 
   export const battleEffect = t.Object({
     id: t.String(),
@@ -350,6 +370,8 @@ export namespace MatchesModel {
     viewerRole: t.Optional(t.Union([t.Literal('participant'), t.Literal('spectator')])),
     /** Привязка к турниру (если это турнирная партия). */
     tournamentContext: t.Optional(t.Nullable(matchTournamentContext)),
+    /** Параметры ИИ-соперника (null для PvP). */
+    bot: t.Optional(t.Nullable(matchBotMeta)),
     rules: matchRules,
     draft: draftState,
     battle: t.Nullable(battleState),
@@ -447,6 +469,8 @@ export namespace MatchesModel {
     opponentAvatarUrl: t.Nullable(t.String()),
     finishedAt: t.String(),
     durationSeconds: t.Nullable(t.Number()),
+    isBotMatch: t.Optional(t.Boolean()),
+    botDifficulty: t.Optional(t.Nullable(botDifficulty)),
   });
   export type matchHistoryItem = typeof matchHistoryItem.static;
 
@@ -481,6 +505,8 @@ export namespace MatchesModel {
     opponentAvatarUrl: t.Nullable(t.String()),
     finishedAt: t.String(),
     durationSeconds: t.Nullable(t.Number()),
+    isBotMatch: t.Optional(t.Boolean()),
+    botDifficulty: t.Optional(t.Nullable(botDifficulty)),
     stage: t.Nullable(t.Number()),
     outcome: t.Nullable(
       t.Union([t.Literal('host_win'), t.Literal('guest_win'), t.Literal('draw')])

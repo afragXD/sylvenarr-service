@@ -7,6 +7,7 @@ type PlayerRow = {
   email: string | null;
   avatarUrl: string | null;
   role: PlayersModel.playerRole;
+  isBot?: boolean;
   createdAt: Date;
   passwordHash: string | null;
   oauthAccounts: ReadonlyArray<{ provider: string }>;
@@ -34,6 +35,7 @@ export abstract class PlayersService {
     email: true,
     avatarUrl: true,
     role: true,
+    isBot: true,
     createdAt: true,
     passwordHash: true,
     oauthAccounts: {
@@ -50,7 +52,7 @@ export abstract class PlayersService {
       where: { id },
       select: PlayersService.playerSelect,
     });
-    if (!row) {
+    if (!row || row.isBot) {
       return null;
     }
     const hasOAuth = row.oauthAccounts.length > 0;
@@ -171,12 +173,13 @@ export abstract class PlayersService {
     const rows = await prisma.player.findMany({
       where: query
         ? {
+            isBot: false,
             displayName: {
               contains: query,
               mode: 'insensitive',
             },
           }
-        : undefined,
+        : { isBot: false },
       orderBy: [{ pts: 'desc' }, { displayName: 'asc' }],
       take: capped,
       select: {

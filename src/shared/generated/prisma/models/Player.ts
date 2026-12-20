@@ -42,6 +42,8 @@ export type PlayerMinAggregateOutputType = {
   avatarUrl: string | null
   pts: number | null
   role: $Enums.PlayerRole | null
+  isBot: boolean | null
+  botKey: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -54,6 +56,8 @@ export type PlayerMaxAggregateOutputType = {
   avatarUrl: string | null
   pts: number | null
   role: $Enums.PlayerRole | null
+  isBot: boolean | null
+  botKey: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -66,6 +70,8 @@ export type PlayerCountAggregateOutputType = {
   avatarUrl: number
   pts: number
   role: number
+  isBot: number
+  botKey: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -88,6 +94,8 @@ export type PlayerMinAggregateInputType = {
   avatarUrl?: true
   pts?: true
   role?: true
+  isBot?: true
+  botKey?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -100,6 +108,8 @@ export type PlayerMaxAggregateInputType = {
   avatarUrl?: true
   pts?: true
   role?: true
+  isBot?: true
+  botKey?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -112,6 +122,8 @@ export type PlayerCountAggregateInputType = {
   avatarUrl?: true
   pts?: true
   role?: true
+  isBot?: true
+  botKey?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -211,6 +223,8 @@ export type PlayerGroupByOutputType = {
   avatarUrl: string | null
   pts: number
   role: $Enums.PlayerRole
+  isBot: boolean
+  botKey: string | null
   createdAt: Date
   updatedAt: Date
   _count: PlayerCountAggregateOutputType | null
@@ -246,6 +260,8 @@ export type PlayerWhereInput = {
   avatarUrl?: Prisma.StringNullableFilter<"Player"> | string | null
   pts?: Prisma.IntFilter<"Player"> | number
   role?: Prisma.EnumPlayerRoleFilter<"Player"> | $Enums.PlayerRole
+  isBot?: Prisma.BoolFilter<"Player"> | boolean
+  botKey?: Prisma.StringNullableFilter<"Player"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Player"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Player"> | Date | string
   hostedMatches?: Prisma.MatchListRelationFilter
@@ -274,6 +290,8 @@ export type PlayerOrderByWithRelationInput = {
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   pts?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  isBot?: Prisma.SortOrder
+  botKey?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   hostedMatches?: Prisma.MatchOrderByRelationAggregateInput
@@ -298,6 +316,7 @@ export type PlayerWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   displayName?: string
   email?: string
+  botKey?: string
   AND?: Prisma.PlayerWhereInput | Prisma.PlayerWhereInput[]
   OR?: Prisma.PlayerWhereInput[]
   NOT?: Prisma.PlayerWhereInput | Prisma.PlayerWhereInput[]
@@ -305,6 +324,7 @@ export type PlayerWhereUniqueInput = Prisma.AtLeast<{
   avatarUrl?: Prisma.StringNullableFilter<"Player"> | string | null
   pts?: Prisma.IntFilter<"Player"> | number
   role?: Prisma.EnumPlayerRoleFilter<"Player"> | $Enums.PlayerRole
+  isBot?: Prisma.BoolFilter<"Player"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Player"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Player"> | Date | string
   hostedMatches?: Prisma.MatchListRelationFilter
@@ -323,7 +343,7 @@ export type PlayerWhereUniqueInput = Prisma.AtLeast<{
   tournamentMatchesAsP1?: Prisma.TournamentMatchListRelationFilter
   tournamentMatchesAsP2?: Prisma.TournamentMatchListRelationFilter
   tournamentMatchesWon?: Prisma.TournamentMatchListRelationFilter
-}, "id" | "displayName" | "email">
+}, "id" | "displayName" | "email" | "botKey">
 
 export type PlayerOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -333,6 +353,8 @@ export type PlayerOrderByWithAggregationInput = {
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   pts?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  isBot?: Prisma.SortOrder
+  botKey?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.PlayerCountOrderByAggregateInput
@@ -353,6 +375,8 @@ export type PlayerScalarWhereWithAggregatesInput = {
   avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"Player"> | string | null
   pts?: Prisma.IntWithAggregatesFilter<"Player"> | number
   role?: Prisma.EnumPlayerRoleWithAggregatesFilter<"Player"> | $Enums.PlayerRole
+  isBot?: Prisma.BoolWithAggregatesFilter<"Player"> | boolean
+  botKey?: Prisma.StringNullableWithAggregatesFilter<"Player"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Player"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Player"> | Date | string
 }
@@ -365,6 +389,8 @@ export type PlayerCreateInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchCreateNestedManyWithoutHostInput
@@ -393,6 +419,8 @@ export type PlayerUncheckedCreateInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHostInput
@@ -421,6 +449,8 @@ export type PlayerUpdateInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUpdateManyWithoutHostNestedInput
@@ -449,6 +479,8 @@ export type PlayerUncheckedUpdateInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUncheckedUpdateManyWithoutHostNestedInput
@@ -477,6 +509,8 @@ export type PlayerCreateManyInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -489,6 +523,8 @@ export type PlayerUpdateManyMutationInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -501,6 +537,8 @@ export type PlayerUncheckedUpdateManyInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -513,6 +551,8 @@ export type PlayerCountOrderByAggregateInput = {
   avatarUrl?: Prisma.SortOrder
   pts?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  isBot?: Prisma.SortOrder
+  botKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -529,6 +569,8 @@ export type PlayerMaxOrderByAggregateInput = {
   avatarUrl?: Prisma.SortOrder
   pts?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  isBot?: Prisma.SortOrder
+  botKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -541,6 +583,8 @@ export type PlayerMinOrderByAggregateInput = {
   avatarUrl?: Prisma.SortOrder
   pts?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  isBot?: Prisma.SortOrder
+  botKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -813,6 +857,8 @@ export type PlayerCreateWithoutNewsInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchCreateNestedManyWithoutHostInput
@@ -840,6 +886,8 @@ export type PlayerUncheckedCreateWithoutNewsInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHostInput
@@ -883,6 +931,8 @@ export type PlayerUpdateWithoutNewsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUpdateManyWithoutHostNestedInput
@@ -910,6 +960,8 @@ export type PlayerUncheckedUpdateWithoutNewsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUncheckedUpdateManyWithoutHostNestedInput
@@ -937,6 +989,8 @@ export type PlayerCreateWithoutOauthAccountsInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchCreateNestedManyWithoutHostInput
@@ -964,6 +1018,8 @@ export type PlayerUncheckedCreateWithoutOauthAccountsInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHostInput
@@ -1007,6 +1063,8 @@ export type PlayerUpdateWithoutOauthAccountsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUpdateManyWithoutHostNestedInput
@@ -1034,6 +1092,8 @@ export type PlayerUncheckedUpdateWithoutOauthAccountsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUncheckedUpdateManyWithoutHostNestedInput
@@ -1061,6 +1121,8 @@ export type PlayerCreateWithoutHostedMatchesInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   guestMatches?: Prisma.MatchCreateNestedManyWithoutGuestInput
@@ -1088,6 +1150,8 @@ export type PlayerUncheckedCreateWithoutHostedMatchesInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   guestMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutGuestInput
@@ -1120,6 +1184,8 @@ export type PlayerCreateWithoutGuestMatchesInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchCreateNestedManyWithoutHostInput
@@ -1147,6 +1213,8 @@ export type PlayerUncheckedCreateWithoutGuestMatchesInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHostInput
@@ -1190,6 +1258,8 @@ export type PlayerUpdateWithoutHostedMatchesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   guestMatches?: Prisma.MatchUpdateManyWithoutGuestNestedInput
@@ -1217,6 +1287,8 @@ export type PlayerUncheckedUpdateWithoutHostedMatchesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   guestMatches?: Prisma.MatchUncheckedUpdateManyWithoutGuestNestedInput
@@ -1255,6 +1327,8 @@ export type PlayerUpdateWithoutGuestMatchesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUpdateManyWithoutHostNestedInput
@@ -1282,6 +1356,8 @@ export type PlayerUncheckedUpdateWithoutGuestMatchesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUncheckedUpdateManyWithoutHostNestedInput
@@ -1309,6 +1385,8 @@ export type PlayerCreateWithoutMatchPicksInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchCreateNestedManyWithoutHostInput
@@ -1336,6 +1414,8 @@ export type PlayerUncheckedCreateWithoutMatchPicksInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHostInput
@@ -1379,6 +1459,8 @@ export type PlayerUpdateWithoutMatchPicksInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUpdateManyWithoutHostNestedInput
@@ -1406,6 +1488,8 @@ export type PlayerUncheckedUpdateWithoutMatchPicksInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUncheckedUpdateManyWithoutHostNestedInput
@@ -1433,6 +1517,8 @@ export type PlayerCreateWithoutSquadPresetsInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchCreateNestedManyWithoutHostInput
@@ -1460,6 +1546,8 @@ export type PlayerUncheckedCreateWithoutSquadPresetsInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHostInput
@@ -1503,6 +1591,8 @@ export type PlayerUpdateWithoutSquadPresetsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUpdateManyWithoutHostNestedInput
@@ -1530,6 +1620,8 @@ export type PlayerUncheckedUpdateWithoutSquadPresetsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUncheckedUpdateManyWithoutHostNestedInput
@@ -1557,6 +1649,8 @@ export type PlayerCreateWithoutPickStatsInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchCreateNestedManyWithoutHostInput
@@ -1584,6 +1678,8 @@ export type PlayerUncheckedCreateWithoutPickStatsInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHostInput
@@ -1627,6 +1723,8 @@ export type PlayerUpdateWithoutPickStatsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUpdateManyWithoutHostNestedInput
@@ -1654,6 +1752,8 @@ export type PlayerUncheckedUpdateWithoutPickStatsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUncheckedUpdateManyWithoutHostNestedInput
@@ -1681,6 +1781,8 @@ export type PlayerCreateWithoutRatingEntriesInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchCreateNestedManyWithoutHostInput
@@ -1708,6 +1810,8 @@ export type PlayerUncheckedCreateWithoutRatingEntriesInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHostInput
@@ -1751,6 +1855,8 @@ export type PlayerUpdateWithoutRatingEntriesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUpdateManyWithoutHostNestedInput
@@ -1778,6 +1884,8 @@ export type PlayerUncheckedUpdateWithoutRatingEntriesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUncheckedUpdateManyWithoutHostNestedInput
@@ -1805,6 +1913,8 @@ export type PlayerCreateWithoutCreatedTournamentsInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchCreateNestedManyWithoutHostInput
@@ -1832,6 +1942,8 @@ export type PlayerUncheckedCreateWithoutCreatedTournamentsInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHostInput
@@ -1864,6 +1976,8 @@ export type PlayerCreateWithoutWonTournamentsInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchCreateNestedManyWithoutHostInput
@@ -1891,6 +2005,8 @@ export type PlayerUncheckedCreateWithoutWonTournamentsInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHostInput
@@ -1934,6 +2050,8 @@ export type PlayerUpdateWithoutCreatedTournamentsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUpdateManyWithoutHostNestedInput
@@ -1961,6 +2079,8 @@ export type PlayerUncheckedUpdateWithoutCreatedTournamentsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUncheckedUpdateManyWithoutHostNestedInput
@@ -1999,6 +2119,8 @@ export type PlayerUpdateWithoutWonTournamentsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUpdateManyWithoutHostNestedInput
@@ -2026,6 +2148,8 @@ export type PlayerUncheckedUpdateWithoutWonTournamentsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUncheckedUpdateManyWithoutHostNestedInput
@@ -2053,6 +2177,8 @@ export type PlayerCreateWithoutTournamentEntriesInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchCreateNestedManyWithoutHostInput
@@ -2080,6 +2206,8 @@ export type PlayerUncheckedCreateWithoutTournamentEntriesInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHostInput
@@ -2123,6 +2251,8 @@ export type PlayerUpdateWithoutTournamentEntriesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUpdateManyWithoutHostNestedInput
@@ -2150,6 +2280,8 @@ export type PlayerUncheckedUpdateWithoutTournamentEntriesInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUncheckedUpdateManyWithoutHostNestedInput
@@ -2177,6 +2309,8 @@ export type PlayerCreateWithoutReceivedTournamentInvsInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchCreateNestedManyWithoutHostInput
@@ -2204,6 +2338,8 @@ export type PlayerUncheckedCreateWithoutReceivedTournamentInvsInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHostInput
@@ -2236,6 +2372,8 @@ export type PlayerCreateWithoutSentTournamentInvsInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchCreateNestedManyWithoutHostInput
@@ -2263,6 +2401,8 @@ export type PlayerUncheckedCreateWithoutSentTournamentInvsInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHostInput
@@ -2306,6 +2446,8 @@ export type PlayerUpdateWithoutReceivedTournamentInvsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUpdateManyWithoutHostNestedInput
@@ -2333,6 +2475,8 @@ export type PlayerUncheckedUpdateWithoutReceivedTournamentInvsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUncheckedUpdateManyWithoutHostNestedInput
@@ -2371,6 +2515,8 @@ export type PlayerUpdateWithoutSentTournamentInvsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUpdateManyWithoutHostNestedInput
@@ -2398,6 +2544,8 @@ export type PlayerUncheckedUpdateWithoutSentTournamentInvsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUncheckedUpdateManyWithoutHostNestedInput
@@ -2425,6 +2573,8 @@ export type PlayerCreateWithoutTournamentMatchesAsP1Input = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchCreateNestedManyWithoutHostInput
@@ -2452,6 +2602,8 @@ export type PlayerUncheckedCreateWithoutTournamentMatchesAsP1Input = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHostInput
@@ -2484,6 +2636,8 @@ export type PlayerCreateWithoutTournamentMatchesAsP2Input = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchCreateNestedManyWithoutHostInput
@@ -2511,6 +2665,8 @@ export type PlayerUncheckedCreateWithoutTournamentMatchesAsP2Input = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHostInput
@@ -2543,6 +2699,8 @@ export type PlayerCreateWithoutTournamentMatchesWonInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchCreateNestedManyWithoutHostInput
@@ -2570,6 +2728,8 @@ export type PlayerUncheckedCreateWithoutTournamentMatchesWonInput = {
   avatarUrl?: string | null
   pts?: number
   role?: $Enums.PlayerRole
+  isBot?: boolean
+  botKey?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostedMatches?: Prisma.MatchUncheckedCreateNestedManyWithoutHostInput
@@ -2613,6 +2773,8 @@ export type PlayerUpdateWithoutTournamentMatchesAsP1Input = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUpdateManyWithoutHostNestedInput
@@ -2640,6 +2802,8 @@ export type PlayerUncheckedUpdateWithoutTournamentMatchesAsP1Input = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUncheckedUpdateManyWithoutHostNestedInput
@@ -2678,6 +2842,8 @@ export type PlayerUpdateWithoutTournamentMatchesAsP2Input = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUpdateManyWithoutHostNestedInput
@@ -2705,6 +2871,8 @@ export type PlayerUncheckedUpdateWithoutTournamentMatchesAsP2Input = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUncheckedUpdateManyWithoutHostNestedInput
@@ -2743,6 +2911,8 @@ export type PlayerUpdateWithoutTournamentMatchesWonInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUpdateManyWithoutHostNestedInput
@@ -2770,6 +2940,8 @@ export type PlayerUncheckedUpdateWithoutTournamentMatchesWonInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pts?: Prisma.IntFieldUpdateOperationsInput | number
   role?: Prisma.EnumPlayerRoleFieldUpdateOperationsInput | $Enums.PlayerRole
+  isBot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  botKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostedMatches?: Prisma.MatchUncheckedUpdateManyWithoutHostNestedInput
@@ -2963,6 +3135,8 @@ export type PlayerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   avatarUrl?: boolean
   pts?: boolean
   role?: boolean
+  isBot?: boolean
+  botKey?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   hostedMatches?: boolean | Prisma.Player$hostedMatchesArgs<ExtArgs>
@@ -2992,6 +3166,8 @@ export type PlayerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   avatarUrl?: boolean
   pts?: boolean
   role?: boolean
+  isBot?: boolean
+  botKey?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["player"]>
@@ -3004,6 +3180,8 @@ export type PlayerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   avatarUrl?: boolean
   pts?: boolean
   role?: boolean
+  isBot?: boolean
+  botKey?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["player"]>
@@ -3016,11 +3194,13 @@ export type PlayerSelectScalar = {
   avatarUrl?: boolean
   pts?: boolean
   role?: boolean
+  isBot?: boolean
+  botKey?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PlayerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "displayName" | "email" | "passwordHash" | "avatarUrl" | "pts" | "role" | "createdAt" | "updatedAt", ExtArgs["result"]["player"]>
+export type PlayerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "displayName" | "email" | "passwordHash" | "avatarUrl" | "pts" | "role" | "isBot" | "botKey" | "createdAt" | "updatedAt", ExtArgs["result"]["player"]>
 export type PlayerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   hostedMatches?: boolean | Prisma.Player$hostedMatchesArgs<ExtArgs>
   guestMatches?: boolean | Prisma.Player$guestMatchesArgs<ExtArgs>
@@ -3077,6 +3257,14 @@ export type $PlayerPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
      */
     pts: number
     role: $Enums.PlayerRole
+    /**
+     * Системный аккаунт ИИ-бота (не участвует в рейтинге и поиске игроков).
+     */
+    isBot: boolean
+    /**
+     * Стабильный ключ системного бота (`bot_random` | `bot_tactical` | `bot_master`).
+     */
+    botKey: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["player"]>
@@ -3525,6 +3713,8 @@ export interface PlayerFieldRefs {
   readonly avatarUrl: Prisma.FieldRef<"Player", 'String'>
   readonly pts: Prisma.FieldRef<"Player", 'Int'>
   readonly role: Prisma.FieldRef<"Player", 'PlayerRole'>
+  readonly isBot: Prisma.FieldRef<"Player", 'Boolean'>
+  readonly botKey: Prisma.FieldRef<"Player", 'String'>
   readonly createdAt: Prisma.FieldRef<"Player", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Player", 'DateTime'>
 }

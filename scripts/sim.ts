@@ -68,10 +68,10 @@ function parsePolicy(raw: string | undefined): BotPolicyName {
   if (!raw) {
     return 'tactical';
   }
-  if (raw === 'random' || raw === 'tactical') {
+  if (raw === 'random' || raw === 'tactical' || raw === 'master') {
     return raw;
   }
-  throw new Error(`Неизвестная --policy: ${raw} (ожидается tactical | random)`);
+  throw new Error(`Неизвестная --policy: ${raw} (ожидается master | tactical | random)`);
 }
 
 function loadJsonFile<T>(filePath: string): T {
@@ -103,7 +103,7 @@ function printHelp(): void {
 Общие флаги:
   --fair off|on|both        Режим ярмарки и перков
   --roster unique|dupes|mono|mixed  Режим генерации отрядов
-  --policy tactical|random  Политика ботов
+  --policy master|tactical|random  Политика ботов
   --runs <N>                Число прогонов / пар
   --seed <N>                Начальный seed PRNG
   --level <N>               Стартовый уровень (1..30)

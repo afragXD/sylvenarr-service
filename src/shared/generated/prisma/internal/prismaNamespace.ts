@@ -1848,6 +1848,8 @@ export const PlayerScalarFieldEnum = {
   avatarUrl: 'avatarUrl',
   pts: 'pts',
   role: 'role',
+  isBot: 'isBot',
+  botKey: 'botKey',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -1897,6 +1899,7 @@ export const MatchScalarFieldEnum = {
   finishedAt: 'finishedAt',
   resultSnapshot: 'resultSnapshot',
   rules: 'rules',
+  botDifficulty: 'botDifficulty',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -1961,6 +1964,7 @@ export const RatingEntryScalarFieldEnum = {
   ptsBefore: 'ptsBefore',
   ptsDelta: 'ptsDelta',
   ptsAfter: 'ptsAfter',
+  isBotMatch: 'isBotMatch',
   createdAt: 'createdAt'
 } as const
 

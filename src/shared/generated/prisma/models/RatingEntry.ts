@@ -47,6 +47,7 @@ export type RatingEntryMinAggregateOutputType = {
   ptsBefore: number | null
   ptsDelta: number | null
   ptsAfter: number | null
+  isBotMatch: boolean | null
   createdAt: Date | null
 }
 
@@ -59,6 +60,7 @@ export type RatingEntryMaxAggregateOutputType = {
   ptsBefore: number | null
   ptsDelta: number | null
   ptsAfter: number | null
+  isBotMatch: boolean | null
   createdAt: Date | null
 }
 
@@ -71,6 +73,7 @@ export type RatingEntryCountAggregateOutputType = {
   ptsBefore: number
   ptsDelta: number
   ptsAfter: number
+  isBotMatch: number
   createdAt: number
   _all: number
 }
@@ -97,6 +100,7 @@ export type RatingEntryMinAggregateInputType = {
   ptsBefore?: true
   ptsDelta?: true
   ptsAfter?: true
+  isBotMatch?: true
   createdAt?: true
 }
 
@@ -109,6 +113,7 @@ export type RatingEntryMaxAggregateInputType = {
   ptsBefore?: true
   ptsDelta?: true
   ptsAfter?: true
+  isBotMatch?: true
   createdAt?: true
 }
 
@@ -121,6 +126,7 @@ export type RatingEntryCountAggregateInputType = {
   ptsBefore?: true
   ptsDelta?: true
   ptsAfter?: true
+  isBotMatch?: true
   createdAt?: true
   _all?: true
 }
@@ -220,6 +226,7 @@ export type RatingEntryGroupByOutputType = {
   ptsBefore: number | null
   ptsDelta: number | null
   ptsAfter: number | null
+  isBotMatch: boolean
   createdAt: Date
   _count: RatingEntryCountAggregateOutputType | null
   _avg: RatingEntryAvgAggregateOutputType | null
@@ -255,6 +262,7 @@ export type RatingEntryWhereInput = {
   ptsBefore?: Prisma.IntNullableFilter<"RatingEntry"> | number | null
   ptsDelta?: Prisma.IntNullableFilter<"RatingEntry"> | number | null
   ptsAfter?: Prisma.IntNullableFilter<"RatingEntry"> | number | null
+  isBotMatch?: Prisma.BoolFilter<"RatingEntry"> | boolean
   createdAt?: Prisma.DateTimeFilter<"RatingEntry"> | Date | string
   player?: Prisma.XOR<Prisma.PlayerScalarRelationFilter, Prisma.PlayerWhereInput>
   heroClass?: Prisma.XOR<Prisma.HeroClassNullableScalarRelationFilter, Prisma.HeroClassWhereInput> | null
@@ -269,6 +277,7 @@ export type RatingEntryOrderByWithRelationInput = {
   ptsBefore?: Prisma.SortOrderInput | Prisma.SortOrder
   ptsDelta?: Prisma.SortOrderInput | Prisma.SortOrder
   ptsAfter?: Prisma.SortOrderInput | Prisma.SortOrder
+  isBotMatch?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   player?: Prisma.PlayerOrderByWithRelationInput
   heroClass?: Prisma.HeroClassOrderByWithRelationInput
@@ -286,6 +295,7 @@ export type RatingEntryWhereUniqueInput = Prisma.AtLeast<{
   ptsBefore?: Prisma.IntNullableFilter<"RatingEntry"> | number | null
   ptsDelta?: Prisma.IntNullableFilter<"RatingEntry"> | number | null
   ptsAfter?: Prisma.IntNullableFilter<"RatingEntry"> | number | null
+  isBotMatch?: Prisma.BoolFilter<"RatingEntry"> | boolean
   createdAt?: Prisma.DateTimeFilter<"RatingEntry"> | Date | string
   player?: Prisma.XOR<Prisma.PlayerScalarRelationFilter, Prisma.PlayerWhereInput>
   heroClass?: Prisma.XOR<Prisma.HeroClassNullableScalarRelationFilter, Prisma.HeroClassWhereInput> | null
@@ -300,6 +310,7 @@ export type RatingEntryOrderByWithAggregationInput = {
   ptsBefore?: Prisma.SortOrderInput | Prisma.SortOrder
   ptsDelta?: Prisma.SortOrderInput | Prisma.SortOrder
   ptsAfter?: Prisma.SortOrderInput | Prisma.SortOrder
+  isBotMatch?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.RatingEntryCountOrderByAggregateInput
   _avg?: Prisma.RatingEntryAvgOrderByAggregateInput
@@ -320,6 +331,7 @@ export type RatingEntryScalarWhereWithAggregatesInput = {
   ptsBefore?: Prisma.IntNullableWithAggregatesFilter<"RatingEntry"> | number | null
   ptsDelta?: Prisma.IntNullableWithAggregatesFilter<"RatingEntry"> | number | null
   ptsAfter?: Prisma.IntNullableWithAggregatesFilter<"RatingEntry"> | number | null
+  isBotMatch?: Prisma.BoolWithAggregatesFilter<"RatingEntry"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"RatingEntry"> | Date | string
 }
 
@@ -330,6 +342,7 @@ export type RatingEntryCreateInput = {
   ptsBefore?: number | null
   ptsDelta?: number | null
   ptsAfter?: number | null
+  isBotMatch?: boolean
   createdAt?: Date | string
   player: Prisma.PlayerCreateNestedOneWithoutRatingEntriesInput
   heroClass?: Prisma.HeroClassCreateNestedOneWithoutRatingEntriesInput
@@ -344,6 +357,7 @@ export type RatingEntryUncheckedCreateInput = {
   ptsBefore?: number | null
   ptsDelta?: number | null
   ptsAfter?: number | null
+  isBotMatch?: boolean
   createdAt?: Date | string
 }
 
@@ -354,6 +368,7 @@ export type RatingEntryUpdateInput = {
   ptsBefore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ptsDelta?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ptsAfter?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isBotMatch?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   player?: Prisma.PlayerUpdateOneRequiredWithoutRatingEntriesNestedInput
   heroClass?: Prisma.HeroClassUpdateOneWithoutRatingEntriesNestedInput
@@ -368,6 +383,7 @@ export type RatingEntryUncheckedUpdateInput = {
   ptsBefore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ptsDelta?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ptsAfter?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isBotMatch?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -380,6 +396,7 @@ export type RatingEntryCreateManyInput = {
   ptsBefore?: number | null
   ptsDelta?: number | null
   ptsAfter?: number | null
+  isBotMatch?: boolean
   createdAt?: Date | string
 }
 
@@ -390,6 +407,7 @@ export type RatingEntryUpdateManyMutationInput = {
   ptsBefore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ptsDelta?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ptsAfter?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isBotMatch?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -402,6 +420,7 @@ export type RatingEntryUncheckedUpdateManyInput = {
   ptsBefore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ptsDelta?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ptsAfter?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isBotMatch?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -424,6 +443,7 @@ export type RatingEntryCountOrderByAggregateInput = {
   ptsBefore?: Prisma.SortOrder
   ptsDelta?: Prisma.SortOrder
   ptsAfter?: Prisma.SortOrder
+  isBotMatch?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -442,6 +462,7 @@ export type RatingEntryMaxOrderByAggregateInput = {
   ptsBefore?: Prisma.SortOrder
   ptsDelta?: Prisma.SortOrder
   ptsAfter?: Prisma.SortOrder
+  isBotMatch?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -454,6 +475,7 @@ export type RatingEntryMinOrderByAggregateInput = {
   ptsBefore?: Prisma.SortOrder
   ptsDelta?: Prisma.SortOrder
   ptsAfter?: Prisma.SortOrder
+  isBotMatch?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -566,6 +588,7 @@ export type RatingEntryCreateWithoutHeroClassInput = {
   ptsBefore?: number | null
   ptsDelta?: number | null
   ptsAfter?: number | null
+  isBotMatch?: boolean
   createdAt?: Date | string
   player: Prisma.PlayerCreateNestedOneWithoutRatingEntriesInput
 }
@@ -578,6 +601,7 @@ export type RatingEntryUncheckedCreateWithoutHeroClassInput = {
   ptsBefore?: number | null
   ptsDelta?: number | null
   ptsAfter?: number | null
+  isBotMatch?: boolean
   createdAt?: Date | string
 }
 
@@ -619,6 +643,7 @@ export type RatingEntryScalarWhereInput = {
   ptsBefore?: Prisma.IntNullableFilter<"RatingEntry"> | number | null
   ptsDelta?: Prisma.IntNullableFilter<"RatingEntry"> | number | null
   ptsAfter?: Prisma.IntNullableFilter<"RatingEntry"> | number | null
+  isBotMatch?: Prisma.BoolFilter<"RatingEntry"> | boolean
   createdAt?: Prisma.DateTimeFilter<"RatingEntry"> | Date | string
 }
 
@@ -629,6 +654,7 @@ export type RatingEntryCreateWithoutPlayerInput = {
   ptsBefore?: number | null
   ptsDelta?: number | null
   ptsAfter?: number | null
+  isBotMatch?: boolean
   createdAt?: Date | string
   heroClass?: Prisma.HeroClassCreateNestedOneWithoutRatingEntriesInput
 }
@@ -641,6 +667,7 @@ export type RatingEntryUncheckedCreateWithoutPlayerInput = {
   ptsBefore?: number | null
   ptsDelta?: number | null
   ptsAfter?: number | null
+  isBotMatch?: boolean
   createdAt?: Date | string
 }
 
@@ -678,6 +705,7 @@ export type RatingEntryCreateManyHeroClassInput = {
   ptsBefore?: number | null
   ptsDelta?: number | null
   ptsAfter?: number | null
+  isBotMatch?: boolean
   createdAt?: Date | string
 }
 
@@ -688,6 +716,7 @@ export type RatingEntryUpdateWithoutHeroClassInput = {
   ptsBefore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ptsDelta?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ptsAfter?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isBotMatch?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   player?: Prisma.PlayerUpdateOneRequiredWithoutRatingEntriesNestedInput
 }
@@ -700,6 +729,7 @@ export type RatingEntryUncheckedUpdateWithoutHeroClassInput = {
   ptsBefore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ptsDelta?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ptsAfter?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isBotMatch?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -711,6 +741,7 @@ export type RatingEntryUncheckedUpdateManyWithoutHeroClassInput = {
   ptsBefore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ptsDelta?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ptsAfter?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isBotMatch?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -722,6 +753,7 @@ export type RatingEntryCreateManyPlayerInput = {
   ptsBefore?: number | null
   ptsDelta?: number | null
   ptsAfter?: number | null
+  isBotMatch?: boolean
   createdAt?: Date | string
 }
 
@@ -732,6 +764,7 @@ export type RatingEntryUpdateWithoutPlayerInput = {
   ptsBefore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ptsDelta?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ptsAfter?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isBotMatch?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   heroClass?: Prisma.HeroClassUpdateOneWithoutRatingEntriesNestedInput
 }
@@ -744,6 +777,7 @@ export type RatingEntryUncheckedUpdateWithoutPlayerInput = {
   ptsBefore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ptsDelta?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ptsAfter?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isBotMatch?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -755,6 +789,7 @@ export type RatingEntryUncheckedUpdateManyWithoutPlayerInput = {
   ptsBefore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ptsDelta?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ptsAfter?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isBotMatch?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -769,6 +804,7 @@ export type RatingEntrySelect<ExtArgs extends runtime.Types.Extensions.InternalA
   ptsBefore?: boolean
   ptsDelta?: boolean
   ptsAfter?: boolean
+  isBotMatch?: boolean
   createdAt?: boolean
   player?: boolean | Prisma.PlayerDefaultArgs<ExtArgs>
   heroClass?: boolean | Prisma.RatingEntry$heroClassArgs<ExtArgs>
@@ -783,6 +819,7 @@ export type RatingEntrySelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   ptsBefore?: boolean
   ptsDelta?: boolean
   ptsAfter?: boolean
+  isBotMatch?: boolean
   createdAt?: boolean
   player?: boolean | Prisma.PlayerDefaultArgs<ExtArgs>
   heroClass?: boolean | Prisma.RatingEntry$heroClassArgs<ExtArgs>
@@ -797,6 +834,7 @@ export type RatingEntrySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   ptsBefore?: boolean
   ptsDelta?: boolean
   ptsAfter?: boolean
+  isBotMatch?: boolean
   createdAt?: boolean
   player?: boolean | Prisma.PlayerDefaultArgs<ExtArgs>
   heroClass?: boolean | Prisma.RatingEntry$heroClassArgs<ExtArgs>
@@ -811,10 +849,11 @@ export type RatingEntrySelectScalar = {
   ptsBefore?: boolean
   ptsDelta?: boolean
   ptsAfter?: boolean
+  isBotMatch?: boolean
   createdAt?: boolean
 }
 
-export type RatingEntryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "playerId" | "result" | "heroClassCode" | "matchId" | "ptsBefore" | "ptsDelta" | "ptsAfter" | "createdAt", ExtArgs["result"]["ratingEntry"]>
+export type RatingEntryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "playerId" | "result" | "heroClassCode" | "matchId" | "ptsBefore" | "ptsDelta" | "ptsAfter" | "isBotMatch" | "createdAt", ExtArgs["result"]["ratingEntry"]>
 export type RatingEntryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   player?: boolean | Prisma.PlayerDefaultArgs<ExtArgs>
   heroClass?: boolean | Prisma.RatingEntry$heroClassArgs<ExtArgs>
@@ -843,6 +882,10 @@ export type $RatingEntryPayload<ExtArgs extends runtime.Types.Extensions.Interna
     ptsBefore: number | null
     ptsDelta: number | null
     ptsAfter: number | null
+    /**
+     * true для рейтинговых боёв против бота «Мастер» (учёт суточного лимита).
+     */
+    isBotMatch: boolean
     createdAt: Date
   }, ExtArgs["result"]["ratingEntry"]>
   composites: {}
@@ -1277,6 +1320,7 @@ export interface RatingEntryFieldRefs {
   readonly ptsBefore: Prisma.FieldRef<"RatingEntry", 'Int'>
   readonly ptsDelta: Prisma.FieldRef<"RatingEntry", 'Int'>
   readonly ptsAfter: Prisma.FieldRef<"RatingEntry", 'Int'>
+  readonly isBotMatch: Prisma.FieldRef<"RatingEntry", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"RatingEntry", 'DateTime'>
 }
     

@@ -65,3 +65,55 @@ export function computePtsChange(input: {
     ptsAfterB,
   };
 }
+
+/** ПТС за победу над ботом «Мастер». */
+export const BOT_MASTER_PTS_WIN = 4;
+/** ПТС за поражение боту «Мастер». */
+export const BOT_MASTER_PTS_LOSS = -2;
+/** Потолок ПТС, до которого начисляются очки за бои с ботом «Мастер». */
+export const BOT_MASTER_PTS_CAP = 1650;
+/** Максимум рейтинговых боёв с ботом «Мастер» за 24 часа. */
+export const BOT_MASTER_DAILY_LIMIT = 5;
+/** Минимальный стартовый размер отряда для рейтингового боя с ботом «Мастер». */
+export const BOT_MASTER_MIN_TEAM_SIZE = 3;
+
+export type BotMasterPtsChange = {
+  readonly delta: number;
+  readonly ptsAfter: number;
+};
+
+/**
+ * Считает изменение ПТС игрока за бой против бота «Мастер».
+ * Победа даёт до +4 ПТС (с обрезкой на потолке 1650), поражение −2 (пол 0), ничья 0.
+ * Если игрок уже достиг потолка 1650 ПТС, очки не меняются.
+ */
+export function computeBotMasterPtsChange(input: {
+  readonly playerPts: number;
+  readonly outcome: 'win' | 'loss' | 'draw';
+}): BotMasterPtsChange {
+  const { playerPts, outcome } = input;
+  if (playerPts >= BOT_MASTER_PTS_CAP || outcome === 'draw') {
+    return { delta: 0, ptsAfter: playerPts };
+  }
+  if (outcome === 'win') {
+    const ptsAfter = Math.min(BOT_MASTER_PTS_CAP, playerPts + BOT_MASTER_PTS_WIN);
+    return { delta: ptsAfter - playerPts, ptsAfter };
+  }
+  const ptsAfter = Math.max(PTS_FLOOR, playerPts + BOT_MASTER_PTS_LOSS);
+  return { delta: ptsAfter - playerPts, ptsAfter };
+}
+
+/**
+ * Проверяет, допускают ли правила матча начисление ПТС против бота «Мастер».
+ */
+export function isMasterBotMatchRulesRated(rules: {
+  readonly rated: boolean;
+  readonly initialTeamSize: number;
+  readonly bannedHeroCodes: ReadonlyArray<string>;
+}): boolean {
+  return (
+    rules.rated &&
+    rules.initialTeamSize >= BOT_MASTER_MIN_TEAM_SIZE &&
+    rules.bannedHeroCodes.length === 0
+  );
+}

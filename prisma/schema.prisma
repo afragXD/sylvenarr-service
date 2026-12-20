@@ -171,6 +171,10 @@ model Player {
   /// ПТС (сезонный рейтинг Heroes III / StickyFingaz). Нулевой уровень = 1500.
   pts          Int        @default(1500)
   role         PlayerRole @default(player)
+  /// Системный аккаунт ИИ-бота (не участвует в рейтинге и поиске игроков).
+  isBot        Boolean    @default(false)
+  /// Стабильный ключ системного бота (`bot_random` | `bot_tactical` | `bot_master`).
+  botKey       String?    @unique
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 
@@ -244,6 +248,8 @@ model Match {
   resultSnapshot     Json?
   /// Снимок правил матча при create (квоты, раунды, HP%, резерв ярмарки).
   rules              Json?
+  /// Уровень сложности ИИ-бота (`random` | `tactical` | `master`); null для PvP.
+  botDifficulty      String?
   createdAt          DateTime    @default(now())
   updatedAt          DateTime    @updatedAt
 
@@ -255,6 +261,7 @@ model Match {
   @@index([status])
   @@index([hostId])
   @@index([guestId])
+  @@index([botDifficulty])
 }
 
 /// Пик героя в draft.
@@ -336,6 +343,8 @@ model RatingEntry {
   ptsBefore     Int?
   ptsDelta      Int?
   ptsAfter      Int?
+  /// true для рейтинговых боёв против бота «Мастер» (учёт суточного лимита).
+  isBotMatch    Boolean      @default(false)
   createdAt     DateTime     @default(now())
 
   player    Player     @relation(fields: [playerId], references: [id])
@@ -343,6 +352,7 @@ model RatingEntry {
 
   @@index([playerId])
   @@index([matchId])
+  @@index([playerId, isBotMatch, createdAt])
 }
 
 /// Официальный турнир.

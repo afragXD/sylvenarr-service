@@ -11,6 +11,7 @@ import {
 import { resolveMatchRules } from '../../game/matchRules';
 import { PLAYER_COOKIE_NAME } from '../../shared/constants/session';
 import { prisma } from '../../shared/db';
+import { scheduleBotIfNeeded } from './bot-runner';
 import { MatchesService } from './service';
 
 const BATTLE_ACTIONS = new Set([
@@ -57,7 +58,7 @@ export const matchesWsController = new Elysia({ prefix: '/matches' }).ws('/ws/:i
     void (async () => {
       const match = await prisma.match.findUnique({
         where: { id: matchId },
-        select: { hostId: true, guestId: true, status: true, rules: true },
+        select: { hostId: true, guestId: true, status: true, rules: true, botDifficulty: true },
       });
       if (!match) {
         ws.send(JSON.stringify({ type: 'error', message: 'Матч не найден' }));
@@ -114,6 +115,13 @@ export const matchesWsController = new Elysia({ prefix: '/matches' }).ws('/ws/:i
             battle: role === 'spectator' ? toSpectatorBattleSummary(state) : toBattleSummary(state),
           })
         );
+      }
+      if (
+        role === 'participant' &&
+        match.botDifficulty &&
+        (match.status === 'drafting' || match.status === 'fighting')
+      ) {
+        void scheduleBotIfNeeded(matchId);
       }
     })();
   },

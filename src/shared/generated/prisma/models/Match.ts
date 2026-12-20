@@ -33,6 +33,7 @@ export type MatchMinAggregateOutputType = {
   winnerPlayerId: string | null
   fightingStartedAt: Date | null
   finishedAt: Date | null
+  botDifficulty: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -46,6 +47,7 @@ export type MatchMaxAggregateOutputType = {
   winnerPlayerId: string | null
   fightingStartedAt: Date | null
   finishedAt: Date | null
+  botDifficulty: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -61,6 +63,7 @@ export type MatchCountAggregateOutputType = {
   finishedAt: number
   resultSnapshot: number
   rules: number
+  botDifficulty: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -76,6 +79,7 @@ export type MatchMinAggregateInputType = {
   winnerPlayerId?: true
   fightingStartedAt?: true
   finishedAt?: true
+  botDifficulty?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -89,6 +93,7 @@ export type MatchMaxAggregateInputType = {
   winnerPlayerId?: true
   fightingStartedAt?: true
   finishedAt?: true
+  botDifficulty?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -104,6 +109,7 @@ export type MatchCountAggregateInputType = {
   finishedAt?: true
   resultSnapshot?: true
   rules?: true
+  botDifficulty?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -192,6 +198,7 @@ export type MatchGroupByOutputType = {
   finishedAt: Date | null
   resultSnapshot: runtime.JsonValue | null
   rules: runtime.JsonValue | null
+  botDifficulty: string | null
   createdAt: Date
   updatedAt: Date
   _count: MatchCountAggregateOutputType | null
@@ -228,6 +235,7 @@ export type MatchWhereInput = {
   finishedAt?: Prisma.DateTimeNullableFilter<"Match"> | Date | string | null
   resultSnapshot?: Prisma.JsonNullableFilter<"Match">
   rules?: Prisma.JsonNullableFilter<"Match">
+  botDifficulty?: Prisma.StringNullableFilter<"Match"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Match"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Match"> | Date | string
   host?: Prisma.XOR<Prisma.PlayerScalarRelationFilter, Prisma.PlayerWhereInput>
@@ -247,6 +255,7 @@ export type MatchOrderByWithRelationInput = {
   finishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   resultSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   rules?: Prisma.SortOrderInput | Prisma.SortOrder
+  botDifficulty?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   host?: Prisma.PlayerOrderByWithRelationInput
@@ -269,6 +278,7 @@ export type MatchWhereUniqueInput = Prisma.AtLeast<{
   finishedAt?: Prisma.DateTimeNullableFilter<"Match"> | Date | string | null
   resultSnapshot?: Prisma.JsonNullableFilter<"Match">
   rules?: Prisma.JsonNullableFilter<"Match">
+  botDifficulty?: Prisma.StringNullableFilter<"Match"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Match"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Match"> | Date | string
   host?: Prisma.XOR<Prisma.PlayerScalarRelationFilter, Prisma.PlayerWhereInput>
@@ -288,6 +298,7 @@ export type MatchOrderByWithAggregationInput = {
   finishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   resultSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   rules?: Prisma.SortOrderInput | Prisma.SortOrder
+  botDifficulty?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.MatchCountOrderByAggregateInput
@@ -309,6 +320,7 @@ export type MatchScalarWhereWithAggregatesInput = {
   finishedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Match"> | Date | string | null
   resultSnapshot?: Prisma.JsonNullableWithAggregatesFilter<"Match">
   rules?: Prisma.JsonNullableWithAggregatesFilter<"Match">
+  botDifficulty?: Prisma.StringNullableWithAggregatesFilter<"Match"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Match"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Match"> | Date | string
 }
@@ -322,6 +334,7 @@ export type MatchCreateInput = {
   finishedAt?: Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   host: Prisma.PlayerCreateNestedOneWithoutHostedMatchesInput
@@ -341,6 +354,7 @@ export type MatchUncheckedCreateInput = {
   finishedAt?: Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   picks?: Prisma.MatchPickUncheckedCreateNestedManyWithoutMatchInput
@@ -356,6 +370,7 @@ export type MatchUpdateInput = {
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   host?: Prisma.PlayerUpdateOneRequiredWithoutHostedMatchesNestedInput
@@ -375,6 +390,7 @@ export type MatchUncheckedUpdateInput = {
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   picks?: Prisma.MatchPickUncheckedUpdateManyWithoutMatchNestedInput
@@ -392,6 +408,7 @@ export type MatchCreateManyInput = {
   finishedAt?: Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -405,6 +422,7 @@ export type MatchUpdateManyMutationInput = {
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -420,6 +438,7 @@ export type MatchUncheckedUpdateManyInput = {
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -445,6 +464,7 @@ export type MatchCountOrderByAggregateInput = {
   finishedAt?: Prisma.SortOrder
   resultSnapshot?: Prisma.SortOrder
   rules?: Prisma.SortOrder
+  botDifficulty?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -458,6 +478,7 @@ export type MatchMaxOrderByAggregateInput = {
   winnerPlayerId?: Prisma.SortOrder
   fightingStartedAt?: Prisma.SortOrder
   finishedAt?: Prisma.SortOrder
+  botDifficulty?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -471,6 +492,7 @@ export type MatchMinOrderByAggregateInput = {
   winnerPlayerId?: Prisma.SortOrder
   fightingStartedAt?: Prisma.SortOrder
   finishedAt?: Prisma.SortOrder
+  botDifficulty?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -612,6 +634,7 @@ export type MatchCreateWithoutHostInput = {
   finishedAt?: Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   guest?: Prisma.PlayerCreateNestedOneWithoutGuestMatchesInput
@@ -629,6 +652,7 @@ export type MatchUncheckedCreateWithoutHostInput = {
   finishedAt?: Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   picks?: Prisma.MatchPickUncheckedCreateNestedManyWithoutMatchInput
@@ -654,6 +678,7 @@ export type MatchCreateWithoutGuestInput = {
   finishedAt?: Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   host: Prisma.PlayerCreateNestedOneWithoutHostedMatchesInput
@@ -671,6 +696,7 @@ export type MatchUncheckedCreateWithoutGuestInput = {
   finishedAt?: Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   picks?: Prisma.MatchPickUncheckedCreateNestedManyWithoutMatchInput
@@ -717,6 +743,7 @@ export type MatchScalarWhereInput = {
   finishedAt?: Prisma.DateTimeNullableFilter<"Match"> | Date | string | null
   resultSnapshot?: Prisma.JsonNullableFilter<"Match">
   rules?: Prisma.JsonNullableFilter<"Match">
+  botDifficulty?: Prisma.StringNullableFilter<"Match"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Match"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Match"> | Date | string
 }
@@ -746,6 +773,7 @@ export type MatchCreateWithoutPicksInput = {
   finishedAt?: Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   host: Prisma.PlayerCreateNestedOneWithoutHostedMatchesInput
@@ -764,6 +792,7 @@ export type MatchUncheckedCreateWithoutPicksInput = {
   finishedAt?: Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tournamentGame?: Prisma.TournamentMatchGameUncheckedCreateNestedOneWithoutMatchInput
@@ -794,6 +823,7 @@ export type MatchUpdateWithoutPicksInput = {
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   host?: Prisma.PlayerUpdateOneRequiredWithoutHostedMatchesNestedInput
@@ -812,6 +842,7 @@ export type MatchUncheckedUpdateWithoutPicksInput = {
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tournamentGame?: Prisma.TournamentMatchGameUncheckedUpdateOneWithoutMatchNestedInput
@@ -826,6 +857,7 @@ export type MatchCreateWithoutTournamentGameInput = {
   finishedAt?: Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   host: Prisma.PlayerCreateNestedOneWithoutHostedMatchesInput
@@ -844,6 +876,7 @@ export type MatchUncheckedCreateWithoutTournamentGameInput = {
   finishedAt?: Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   picks?: Prisma.MatchPickUncheckedCreateNestedManyWithoutMatchInput
@@ -874,6 +907,7 @@ export type MatchUpdateWithoutTournamentGameInput = {
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   host?: Prisma.PlayerUpdateOneRequiredWithoutHostedMatchesNestedInput
@@ -892,6 +926,7 @@ export type MatchUncheckedUpdateWithoutTournamentGameInput = {
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   picks?: Prisma.MatchPickUncheckedUpdateManyWithoutMatchNestedInput
@@ -907,6 +942,7 @@ export type MatchCreateManyHostInput = {
   finishedAt?: Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -921,6 +957,7 @@ export type MatchCreateManyGuestInput = {
   finishedAt?: Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -934,6 +971,7 @@ export type MatchUpdateWithoutHostInput = {
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   guest?: Prisma.PlayerUpdateOneWithoutGuestMatchesNestedInput
@@ -951,6 +989,7 @@ export type MatchUncheckedUpdateWithoutHostInput = {
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   picks?: Prisma.MatchPickUncheckedUpdateManyWithoutMatchNestedInput
@@ -967,6 +1006,7 @@ export type MatchUncheckedUpdateManyWithoutHostInput = {
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -980,6 +1020,7 @@ export type MatchUpdateWithoutGuestInput = {
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   host?: Prisma.PlayerUpdateOneRequiredWithoutHostedMatchesNestedInput
@@ -997,6 +1038,7 @@ export type MatchUncheckedUpdateWithoutGuestInput = {
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   picks?: Prisma.MatchPickUncheckedUpdateManyWithoutMatchNestedInput
@@ -1013,6 +1055,7 @@ export type MatchUncheckedUpdateManyWithoutGuestInput = {
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resultSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rules?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  botDifficulty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1059,6 +1102,7 @@ export type MatchSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   finishedAt?: boolean
   resultSnapshot?: boolean
   rules?: boolean
+  botDifficulty?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   host?: boolean | Prisma.PlayerDefaultArgs<ExtArgs>
@@ -1079,6 +1123,7 @@ export type MatchSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   finishedAt?: boolean
   resultSnapshot?: boolean
   rules?: boolean
+  botDifficulty?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   host?: boolean | Prisma.PlayerDefaultArgs<ExtArgs>
@@ -1096,6 +1141,7 @@ export type MatchSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   finishedAt?: boolean
   resultSnapshot?: boolean
   rules?: boolean
+  botDifficulty?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   host?: boolean | Prisma.PlayerDefaultArgs<ExtArgs>
@@ -1113,11 +1159,12 @@ export type MatchSelectScalar = {
   finishedAt?: boolean
   resultSnapshot?: boolean
   rules?: boolean
+  botDifficulty?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type MatchOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "status" | "inviteCode" | "hostId" | "guestId" | "winnerPlayerId" | "fightingStartedAt" | "finishedAt" | "resultSnapshot" | "rules" | "createdAt" | "updatedAt", ExtArgs["result"]["match"]>
+export type MatchOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "status" | "inviteCode" | "hostId" | "guestId" | "winnerPlayerId" | "fightingStartedAt" | "finishedAt" | "resultSnapshot" | "rules" | "botDifficulty" | "createdAt" | "updatedAt", ExtArgs["result"]["match"]>
 export type MatchInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   host?: boolean | Prisma.PlayerDefaultArgs<ExtArgs>
   guest?: boolean | Prisma.Match$guestArgs<ExtArgs>
@@ -1162,6 +1209,10 @@ export type $MatchPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
      * Снимок правил матча при create (квоты, раунды, HP%, резерв ярмарки).
      */
     rules: runtime.JsonValue | null
+    /**
+     * Уровень сложности ИИ-бота (`random` | `tactical` | `master`); null для PvP.
+     */
+    botDifficulty: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["match"]>
@@ -1601,6 +1652,7 @@ export interface MatchFieldRefs {
   readonly finishedAt: Prisma.FieldRef<"Match", 'DateTime'>
   readonly resultSnapshot: Prisma.FieldRef<"Match", 'Json'>
   readonly rules: Prisma.FieldRef<"Match", 'Json'>
+  readonly botDifficulty: Prisma.FieldRef<"Match", 'String'>
   readonly createdAt: Prisma.FieldRef<"Match", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Match", 'DateTime'>
 }

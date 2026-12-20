@@ -1,5 +1,7 @@
 export { runAbPatchComparison } from './ab';
 export { chooseBotAction } from './bot';
+export { evaluateBattleState } from './bot-eval';
+export { chooseMasterBotAction } from './bot-master';
 export {
   buildDraftPicks,
   DEFAULT_SIM_RULES,
@@ -32,6 +34,7 @@ export type {
   BalancePatch,
   BalanceTier,
   BattleRunResult,
+  BotChooseOptions,
   BotPolicyName,
   FairMode,
   FuzzFinding,

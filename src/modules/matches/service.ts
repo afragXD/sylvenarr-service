@@ -31,8 +31,24 @@ import { prisma } from '../../shared/db';
 import type { Prisma } from '../../shared/generated/prisma/client';
 import { createInviteCode } from '../../utils/create-invite-code';
 import { PresetsService } from '../presets/service';
-import { computePtsChange } from '../rating/pts';
+import {
+  BOT_MASTER_DAILY_LIMIT,
+  BOT_MASTER_PTS_CAP,
+  computeBotMasterPtsChange,
+  computePtsChange,
+  isMasterBotMatchRulesRated,
+} from '../rating/pts';
 import { withBattleLock } from './battle-lock';
+import { type BotDifficulty, ensureBotPlayer, isBotDifficulty, mapBotMeta } from './bot-players';
+import {
+  BOT_DRAFT_CHAIN_DELAY_MS,
+  BOT_FIRST_TURN_DELAY_MS,
+  cancelBotMatch,
+  resetBotStreak,
+  scheduleBotBattleStep,
+  scheduleBotDraftStep,
+  scheduleBotIfNeeded,
+} from './bot-runner';
 import type { MatchesModel } from './model';
 
 type BattleActionInput = {
@@ -110,8 +126,9 @@ type MatchRow = {
   finishedAt: Date | null;
   createdAt: Date;
   rules: unknown;
-  host: { id: string; displayName: string; avatarUrl: string | null };
-  guest: { id: string; displayName: string; avatarUrl: string | null } | null;
+  botDifficulty?: string | null;
+  host: { id: string; displayName: string; avatarUrl: string | null; isBot?: boolean };
+  guest: { id: string; displayName: string; avatarUrl: string | null; isBot?: boolean } | null;
   picks: PickRow[];
   tournamentGame?: TournamentGameRow | null;
 };
@@ -162,8 +179,8 @@ const tournamentGameInclude = {
 } as const;
 
 const matchInclude = {
-  host: { select: { id: true, displayName: true, avatarUrl: true } },
-  guest: { select: { id: true, displayName: true, avatarUrl: true } },
+  host: { select: { id: true, displayName: true, avatarUrl: true, isBot: true } },
+  guest: { select: { id: true, displayName: true, avatarUrl: true, isBot: true } },
   picks: {
     orderBy: { pickOrder: 'asc' as const },
     select: {
@@ -284,6 +301,7 @@ export abstract class MatchesService {
       spectatorCount: getSpectatorCount(row.id),
       viewerRole,
       tournamentContext: mapTournamentContext(row.tournamentGame),
+      bot: mapBotMeta(row.botDifficulty),
       rules,
       draft: {
         turnPlayerId,
@@ -364,6 +382,44 @@ export abstract class MatchesService {
         inviteCode,
         status: 'waiting',
         rules: parsed.rules as Prisma.InputJsonValue,
+      },
+      include: matchInclude,
+    });
+    return { ok: true, match: MatchesService.mapMatch(row, null, hostId) };
+  }
+
+  /**
+   * Создаёт матч против ИИ-бота сразу в статусе drafting.
+   * Ничья по соглашению отключена; рейтинг (ПТС) допускается только на сложности `master`
+   * при соблюдении честных правил (`rated: true`, отряд >= 3, без банов героев).
+   */
+  static async createBotMatch(
+    hostId: string,
+    input: {
+      readonly difficulty: BotDifficulty;
+      readonly rules?: Partial<MatchRules> | null;
+    }
+  ): Promise<{ ok: true; match: MatchesModel.match } | { ok: false; message: string }> {
+    const parsed = parseMatchRules(input.rules ?? {});
+    if (!parsed.ok) {
+      return { ok: false, message: parsed.message };
+    }
+    const allowRated = input.difficulty === 'master' && isMasterBotMatchRulesRated(parsed.rules);
+    const rules: MatchRules = {
+      ...parsed.rules,
+      rated: allowRated,
+      allowDrawOffer: false,
+    };
+    const botId = await ensureBotPlayer(input.difficulty);
+    const inviteCode = createInviteCode();
+    const row = await prisma.match.create({
+      data: {
+        hostId,
+        guestId: botId,
+        inviteCode,
+        status: 'drafting',
+        botDifficulty: input.difficulty,
+        rules: rules as Prisma.InputJsonValue,
       },
       include: matchInclude,
     });
@@ -455,6 +511,9 @@ export abstract class MatchesService {
     if (!row) {
       return null;
     }
+    if (row.botDifficulty && (row.status === 'drafting' || row.status === 'fighting')) {
+      void scheduleBotIfNeeded(row.id);
+    }
     return MatchesService.mapMatchWithBattle(row, viewerId);
   }
 
@@ -495,6 +554,7 @@ export abstract class MatchesService {
       where: {
         status: { in: ['drafting', 'fighting'] },
         guestId: { not: null },
+        botDifficulty: null,
         ...(input?.onlyTournament ? { tournamentGame: { isNot: null } } : {}),
       },
       orderBy: [{ fightingStartedAt: 'desc' }, { createdAt: 'desc' }],
@@ -641,9 +701,16 @@ export abstract class MatchesService {
         hostId: existing.hostId,
         guestId: existing.guestId,
         rules: rulesOf(existing),
+        isBotMatch: Boolean(existing.botDifficulty),
       });
     } else {
       publishDraftUpdated(existing.id);
+      if (existing.botDifficulty && input.playerId !== existing.guestId) {
+        const nextTurn = resolveTurnPlayerId(afterPicks, existing.hostId, existing.guestId, limits);
+        if (nextTurn === existing.guestId) {
+          scheduleBotDraftStep(existing.id);
+        }
+      }
     }
 
     const row = await prisma.match.findUniqueOrThrow({
@@ -800,9 +867,16 @@ export abstract class MatchesService {
         hostId: existing.hostId,
         guestId: existing.guestId,
         rules,
+        isBotMatch: Boolean(existing.botDifficulty),
       });
     } else {
       publishDraftUpdated(existing.id);
+      if (existing.botDifficulty && input.playerId !== existing.guestId) {
+        const nextTurn = resolveTurnPlayerId(working, existing.hostId, existing.guestId, limits);
+        if (nextTurn === existing.guestId) {
+          scheduleBotDraftStep(existing.id, BOT_DRAFT_CHAIN_DELAY_MS);
+        }
+      }
     }
 
     const row = await prisma.match.findUniqueOrThrow({
@@ -823,6 +897,7 @@ export abstract class MatchesService {
     readonly hostId: string;
     readonly guestId: string;
     readonly rules: MatchRules;
+    readonly isBotMatch?: boolean;
   }): Promise<void> {
     const picks = await prisma.matchPick.findMany({
       where: { matchId: input.matchId },
@@ -889,6 +964,9 @@ export abstract class MatchesService {
       undefined,
       toSpectatorBattleSummary(state)
     );
+    if (input.isBotMatch) {
+      scheduleBotBattleStep(input.matchId, BOT_FIRST_TURN_DELAY_MS);
+    }
   }
 
   /**
@@ -1046,6 +1124,7 @@ export abstract class MatchesService {
       data: { status: 'cancelled' },
       include: matchInclude,
     });
+    cancelBotMatch(existing.id);
     return { ok: true, match: await MatchesService.mapMatchWithBattle(row, input.playerId) };
   }
 
@@ -1097,6 +1176,7 @@ export abstract class MatchesService {
         ? existing.host.displayName
         : (existing.guest?.displayName ?? 'Игрок');
     forceSurrender(state, input.playerId, surrenderNick);
+    cancelBotMatch(existing.id);
     const resultMeta = await MatchesService.finalizeBattle({
       matchId: existing.id,
       winnerPlayerId: state.winnerPlayerId,
@@ -1346,11 +1426,24 @@ export abstract class MatchesService {
     | { ok: true; match: MatchesModel.match }
     | { ok: false; message: string; status: 400 | 403 | 404 }
   > {
-    return withBattleLock(input.matchId, () => MatchesService.battleActionUnlocked(input));
+    return withBattleLock(input.matchId, () => MatchesService.battleActionUnlocked(input, false));
+  }
+
+  /**
+   * Внутренний вызов хода бота из `bot-runner` (вызывается строго внутри `withBattleLock`).
+   */
+  static applyBotBattleActionUnlocked(
+    input: BattleActionInput
+  ): Promise<
+    | { ok: true; match: MatchesModel.match }
+    | { ok: false; message: string; status: 400 | 403 | 404 }
+  > {
+    return MatchesService.battleActionUnlocked(input, true);
   }
 
   private static async battleActionUnlocked(
-    input: BattleActionInput
+    input: BattleActionInput,
+    isBotCall: boolean
   ): Promise<
     | { ok: true; match: MatchesModel.match }
     | { ok: false; message: string; status: 400 | 403 | 404 }
@@ -1415,6 +1508,10 @@ export abstract class MatchesService {
         undefined,
         toSpectatorBattleSummary(state)
       );
+      if (existing.botDifficulty && !isBotCall) {
+        resetBotStreak(existing.id);
+        scheduleBotBattleStep(existing.id);
+      }
     }
 
     const row = await prisma.match.findUniqueOrThrow({
@@ -1425,7 +1522,7 @@ export abstract class MatchesService {
   }
 
   /**
-   * Завершает бой: статус, snapshot, ПТС (StickyFingaz / Heroes III).
+   * Завершает бой: статус, snapshot, ПТС (StickyFingaz / Heroes III и ограниченный PvE «Мастер»).
    */
   private static async finalizeBattle(input: {
     readonly matchId: string;
@@ -1434,11 +1531,12 @@ export abstract class MatchesService {
     readonly hostDisplayName: string;
     readonly guestDisplayName: string;
   }): Promise<BattleEndedMeta | null> {
+    cancelBotMatch(input.matchId);
     const match = await prisma.match.findUnique({
       where: { id: input.matchId },
       include: {
-        host: { select: { id: true, pts: true } },
-        guest: { select: { id: true, pts: true } },
+        host: { select: { id: true, pts: true, isBot: true } },
+        guest: { select: { id: true, pts: true, isBot: true } },
       },
     });
     if (!match || !match.guestId || !match.guest) {
@@ -1454,12 +1552,15 @@ export abstract class MatchesService {
     const guestId = match.guestId;
     const outcome =
       input.winnerPlayerId === null ? 'draw' : input.winnerPlayerId === hostId ? 'a_win' : 'b_win';
-    const rated = rulesOf(match).rated;
+    const rules = rulesOf(match);
+    const isBotMatch = Boolean(match.botDifficulty || match.guest.isBot || match.host.isBot);
 
-    const picks = await prisma.matchPick.findMany({
-      where: { matchId: input.matchId },
-      select: { playerId: true, heroClassCode: true },
-    });
+    const picks = isBotMatch
+      ? []
+      : await prisma.matchPick.findMany({
+          where: { matchId: input.matchId },
+          select: { playerId: true, heroClassCode: true },
+        });
     const pickIncrements = picks.map((pick) =>
       prisma.heroPickStat.upsert({
         where: {
@@ -1495,6 +1596,82 @@ export abstract class MatchesService {
       prisma.matchPick.deleteMany({ where: { matchId: input.matchId } }),
     ];
 
+    if (isBotMatch) {
+      const hostResult: 'win' | 'loss' | 'draw' =
+        outcome === 'draw' ? 'draw' : outcome === 'a_win' ? 'win' : 'loss';
+      let canAwardMasterPts =
+        match.botDifficulty === 'master' &&
+        hostResult !== 'draw' &&
+        isMasterBotMatchRulesRated(rules) &&
+        match.host.pts < BOT_MASTER_PTS_CAP;
+
+      if (canAwardMasterPts) {
+        const since24h = new Date(finishedAt.getTime() - 24 * 60 * 60 * 1000);
+        const recentCount = await prisma.ratingEntry.count({
+          where: {
+            playerId: hostId,
+            isBotMatch: true,
+            createdAt: { gte: since24h },
+          },
+        });
+        if (recentCount >= BOT_MASTER_DAILY_LIMIT) {
+          canAwardMasterPts = false;
+        }
+      }
+
+      if (!canAwardMasterPts) {
+        await prisma.$transaction(finishOps);
+        await MatchesService.notifyMatchFinished({
+          matchId: input.matchId,
+          winnerPlayerId: input.winnerPlayerId,
+        });
+        return {
+          durationSeconds: durationSeconds(match.fightingStartedAt, finishedAt),
+          ratings: [],
+        };
+      }
+
+      const botChange = computeBotMasterPtsChange({
+        playerPts: match.host.pts,
+        outcome: hostResult,
+      });
+
+      await prisma.$transaction([
+        ...finishOps,
+        prisma.player.update({
+          where: { id: hostId },
+          data: { pts: botChange.ptsAfter },
+        }),
+        prisma.ratingEntry.create({
+          data: {
+            playerId: hostId,
+            result: hostResult,
+            matchId: input.matchId,
+            ptsBefore: match.host.pts,
+            ptsDelta: botChange.delta,
+            ptsAfter: botChange.ptsAfter,
+            isBotMatch: true,
+          },
+        }),
+      ]);
+      await MatchesService.notifyMatchFinished({
+        matchId: input.matchId,
+        winnerPlayerId: input.winnerPlayerId,
+      });
+      return {
+        durationSeconds: durationSeconds(match.fightingStartedAt, finishedAt),
+        ratings: [
+          {
+            playerId: hostId,
+            ptsBefore: match.host.pts,
+            ptsAfter: botChange.ptsAfter,
+            ptsDelta: botChange.delta,
+          },
+        ],
+      };
+    }
+
+    const rated = rules.rated;
     if (!rated) {
       await prisma.$transaction(finishOps);
       await MatchesService.notifyMatchFinished({
@@ -1613,6 +1790,8 @@ export abstract class MatchesService {
         opponentAvatarUrl: opponent?.avatarUrl ?? null,
         finishedAt: (row.finishedAt ?? row.updatedAt).toISOString(),
         durationSeconds: durationSeconds(row.fightingStartedAt, row.finishedAt),
+        isBotMatch: Boolean(row.botDifficulty),
+        botDifficulty: isBotDifficulty(row.botDifficulty) ? row.botDifficulty : null,
       };
     });
   }
@@ -1680,6 +1859,8 @@ export abstract class MatchesService {
         opponentAvatarUrl: opponent?.avatarUrl ?? null,
         finishedAt: (row.finishedAt ?? row.updatedAt).toISOString(),
         durationSeconds: durationSeconds(row.fightingStartedAt, row.finishedAt),
+        isBotMatch: Boolean(row.botDifficulty),
+        botDifficulty: isBotDifficulty(row.botDifficulty) ? row.botDifficulty : null,
         stage: snapshot?.stage ?? null,
         outcome: snapshot?.outcome ?? null,
         hasSnapshot: snapshot !== null,
