@@ -1,4 +1,5 @@
 import { getHeroTacticalProfile } from '../bot/hero-profiles';
+import { isUndeadClass } from '../combat/races';
 import { ROW_BACK, ROW_FRONT } from '../combat/settings';
 import type { BattleState, BattleUnit, EffectId } from '../combat/types';
 import { economyOn, teamGold } from '../economy';
@@ -6,7 +7,12 @@ import { getItem } from '../items/catalog';
 
 const WIN_SCORE = 100_000;
 const BASE_ALIVE_HERO_VALUE = 250;
-const BASE_ALIVE_SUMMON_VALUE = 75;
+const BASE_ALIVE_SUMMON_VALUE = 60;
+const BASE_ALIVE_PHANTOM_VALUE = 26;
+
+function isPhantomUnit(unit: BattleUnit): boolean {
+  return unit.id.startsWith('phantom-') || (unit.isSummon && unit.maxHp <= 15);
+}
 
 /**
  * Вес статусных эффектов на носителе (положительный — выгоден носителю).
@@ -19,8 +25,8 @@ const EFFECT_BASE_WEIGHTS: Readonly<Partial<Record<EffectId, number>>> = {
   STUNNED: -72,
   PETRIFIED: -74,
   FEAR: -58,
-  POLYMORPH: -64,
-  ENSLAVED: -88,
+  POLYMORPH: -68,
+  ENSLAVED: -112,
   // Ограничители
   SILENCE: -46,
   INTERDICT: -34,
@@ -76,7 +82,7 @@ const EFFECT_BASE_WEIGHTS: Readonly<Partial<Record<EffectId, number>>> = {
   ERUPTION: 14,
   STUN_IMMUNE: 4,
   IMAGINARY_HEALTH: 20,
-  IMPISH: -38,
+  IMPISH: -58,
 };
 
 /**
@@ -124,7 +130,11 @@ function temporaryArmorDelta(unit: BattleUnit): number {
  */
 export function unitThreatMultiplier(unit: BattleUnit): number {
   if (unit.isSummon) {
-    return 0.5;
+    const offense = Math.max(unit.damage, unit.power);
+    if (isPhantomUnit(unit)) {
+      return 0.24 + Math.min(0.42, offense / 65);
+    }
+    return 0.38 + Math.min(0.28, offense / 80);
   }
   const profile = getHeroTacticalProfile(unit.heroClassCode);
   let mult = 1.0;
@@ -172,9 +182,20 @@ function scoreUnitEffects(input: {
   readonly teamHasHealer: boolean;
   readonly isCaster: boolean;
   readonly isHealer: boolean;
+  readonly usesWeaponAttacks: boolean;
   readonly enemyPhysRatio: number;
 }): number {
-  const { unit, stage, hpRatio, threat, teamHasHealer, isCaster, isHealer, enemyPhysRatio } = input;
+  const {
+    unit,
+    stage,
+    hpRatio,
+    threat,
+    teamHasHealer,
+    isCaster,
+    isHealer,
+    usesWeaponAttacks,
+    enemyPhysRatio,
+  } = input;
   let score = 0;
 
   for (const eff of unit.effects) {
@@ -242,6 +263,21 @@ function scoreUnitEffects(input: {
       continue;
     }
 
+    if (
+      eff.id === 'FIREDWEAPON' ||
+      eff.id === 'AIRWEAPON' ||
+      eff.id === 'VAMPWEAPON' ||
+      eff.id === 'POISONEDWEAPON' ||
+      eff.id === 'BREAKWEAPON'
+    ) {
+      // Оружейные чары бесполезны на чистых магах/хилерах, которые не бьют оружием.
+      if (!usesWeaponAttacks) {
+        continue;
+      }
+      score += (EFFECT_BASE_WEIGHTS[eff.id] ?? 16) * durationFactor * (0.65 + threat * 0.35);
+      continue;
+    }
+
     let base = EFFECT_BASE_WEIGHTS[eff.id] ?? 0;
     if (eff.id === 'SILENCE' && !isCaster) {
       base *= 0.2;
@@ -283,8 +319,15 @@ function scoreLivingUnit(input: {
   const profile = getHeroTacticalProfile(unit.heroClassCode);
   const isCaster = unit.maxMana > 0 || profile.damageKind === 'magic';
   const isHealer = profile.roles.includes('healer');
+  const usesWeaponAttacks =
+    (profile.damageKind === 'physical' || profile.damageKind === 'hybrid') && unit.damage >= 14;
 
-  const baseAlive = unit.isSummon ? BASE_ALIVE_SUMMON_VALUE : BASE_ALIVE_HERO_VALUE;
+  const isPhantom = isPhantomUnit(unit);
+  const baseAlive = isPhantom
+    ? BASE_ALIVE_PHANTOM_VALUE
+    : unit.isSummon
+      ? BASE_ALIVE_SUMMON_VALUE
+      : BASE_ALIVE_HERO_VALUE;
   const dodgeMult = 1 + Math.max(0, Math.min(45, unit.dodge)) / 180;
   const hpRatio = Math.max(0, Math.min(1, unit.health / Math.max(1, unit.maxHp)));
 
@@ -295,13 +338,25 @@ function scoreLivingUnit(input: {
 
   // Вогнутая шкала sqrt(hpRatio) + дополнительная срочность ниже 35% ХП:
   // поощряет жёсткий фокус-файр на добивание врагов И срочное спасение просевшего хилера/керри!
-  const criticalDanger = hpRatio < 0.35 ? (1 - hpRatio / 0.35) * 44 * threat : 0;
+  // Для 1–10 ХП фантомов шкала сжата, чтобы Белый маг не спамил бесполезных клонов вместо урона.
+  const hpCurveWeight = isPhantom ? 18 : unit.isSummon ? 58 : 155;
+  const criticalDanger = !unit.isSummon && hpRatio < 0.35 ? (1 - hpRatio / 0.35) * 44 * threat : 0;
   let score =
     baseAlive * threat +
     Math.max(0, unit.health) * 1.15 * dodgeMult +
-    permArmorValue +
-    Math.sqrt(hpRatio) * 155 * threat -
+    (isPhantom ? 0 : permArmorValue) +
+    Math.sqrt(hpRatio) * hpCurveWeight * threat -
     criticalDanger;
+
+  // Боевой дух (мораль): нежить и Золотой голем невосприимчивы; для живых отрицательная мораль
+  // усиливает урон Инкуба и грозит провалами/паникой, высокая мораль разгоняет Пиромана и криты.
+  if (!unit.isSummon && !isUndeadClass(unit.heroClassCode) && unit.heroClassCode !== 'GoldGolem') {
+    if (unit.morale < 0) {
+      score += Math.max(-42, unit.morale * 0.45);
+    } else if (unit.morale > 0) {
+      score += Math.min(28, unit.morale * (unit.heroClassCode === 'Pyro' ? 0.45 : 0.22));
+    }
+  }
 
   // Темп: учитываем ТОЛЬКО неходивших врагов, чтобы не стимулировать собственный `wait`.
   if (isEnemyOfPerspective && !state.doneIds.includes(unit.id) && !isHardControlled(unit)) {
@@ -317,6 +372,7 @@ function scoreLivingUnit(input: {
     teamHasHealer,
     isCaster,
     isHealer,
+    usesWeaponAttacks,
     enemyPhysRatio,
   });
 

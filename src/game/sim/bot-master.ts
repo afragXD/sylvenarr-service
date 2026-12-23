@@ -5,7 +5,7 @@ import { estimateDamageRange } from '../combat/damage';
 import type { DamageSource } from '../combat/damageSources';
 import { hasEffect } from '../combat/effects';
 import { applyAction } from '../combat/engine';
-import { isUnholyClass, isUnhumanClass } from '../combat/races';
+import { isUndeadClass, isUnholyClass, isUnhumanClass, resistsEnslave } from '../combat/races';
 import { ROW_FRONT } from '../combat/settings';
 import { classSkill, listSkillTargets } from '../combat/skills';
 import { withSeed } from '../combat/test/seededRandom';
@@ -152,6 +152,56 @@ function fastScoreAbility(
     if (actor.heroClassCode === 'Paladin' && ability.slot === 1) {
       return scoreHit(target, 2);
     }
+    if (actor.heroClassCode === 'DemonLord' && ability.slot === 1) {
+      const rowEnemies = state.units.filter(
+        (u) =>
+          u.alive && u.team !== actor.team && !hasEffect(u, 'INVISIBLE') && u.row === target.row
+      );
+      return rowEnemies.reduce((sum, enemy) => sum + scoreHit(enemy), 0) + 12;
+    }
+    if (actor.heroClassCode === 'DemonLord' && ability.slot === 2) {
+      const colBehind = state.units.find(
+        (u) =>
+          u.alive &&
+          u.team !== actor.team &&
+          u.id !== target.id &&
+          !hasEffect(u, 'INVISIBLE') &&
+          u.column === target.column
+      );
+      return scoreHit(target, 2) + (colBehind ? scoreHit(colBehind, 1) : 0) + 22;
+    }
+    if (actor.heroClassCode === 'Patriarch' && ability.slot === 1) {
+      const colEnemies = state.units.filter(
+        (u) =>
+          u.alive &&
+          u.team !== actor.team &&
+          !hasEffect(u, 'INVISIBLE') &&
+          u.column === target.column
+      );
+      return colEnemies.reduce((sum, enemy) => sum + scoreHit(enemy), 0) + 6;
+    }
+    if (actor.heroClassCode === 'Marauder' && ability.slot === 2) {
+      const rowEnemies = state.units.filter(
+        (u) =>
+          u.alive &&
+          u.team !== actor.team &&
+          !hasEffect(u, 'INVISIBLE') &&
+          !hasEffect(u, 'SANCTUM') &&
+          u.row === target.row
+      );
+      return rowEnemies.reduce((sum, enemy) => sum + scoreHit(enemy), 0) + 10;
+    }
+    if (actor.heroClassCode === 'Demiurge' && ability.slot === 1) {
+      const others = state.units.filter(
+        (u) => u.alive && u.team !== actor.team && u.id !== target.id && !hasEffect(u, 'INVISIBLE')
+      );
+      const bounceBonus =
+        others.length > 0
+          ? (others.reduce((sum, e) => sum + scoreHit(e, 0.38), 0) / others.length) *
+            Math.min(2, others.length)
+          : 0;
+      return scoreHit(target) + bounceBonus + 6;
+    }
     if (actor.heroClassCode === 'Titan' && ability.slot === 2) {
       const square = state.units.filter(
         (u) =>
@@ -164,6 +214,98 @@ function fastScoreAbility(
       return square.reduce((sum, enemy) => sum + scoreHit(enemy), 0) + 10;
     }
     return scoreHit(target) + (ability.slot > 1 ? 6 : 0);
+  }
+
+  // Классово-специфичные утилиты, контроль и баффы без `attackKind`.
+  if (actor.heroClassCode === 'Pyro' && ability.slot === 5) {
+    // Самосожжение — только если 1-ply/роллаут реально докажет победу, в быстром роллауте избегаем.
+    return -200;
+  }
+  if (actor.heroClassCode === 'Paladin' && ability.slot === 5) {
+    // Не отступать в тыл на высоком ХП, когда стоим во фронте.
+    const hpRatio = actor.health / Math.max(1, actor.maxHp);
+    if (actor.row === ROW_FRONT && hpRatio > 0.65) {
+      return -20;
+    }
+  }
+  if (
+    target &&
+    target.team === actor.team &&
+    actor.heroClassCode === 'Oracle' &&
+    ability.slot === 3
+  ) {
+    const tProfile = getHeroTacticalProfile(target.heroClassCode);
+    const usesWeapon =
+      (tProfile.damageKind === 'physical' || tProfile.damageKind === 'hybrid') &&
+      target.damage >= 14;
+    if (!usesWeapon) {
+      return -35;
+    }
+  }
+  if (
+    actor.heroClassCode === 'Incub' &&
+    ability.slot === 1 &&
+    target &&
+    target.team !== actor.team
+  ) {
+    const rowEnemies = state.units.filter(
+      (u) => u.alive && u.team !== actor.team && !hasEffect(u, 'INVISIBLE') && u.row === target.row
+    );
+    const share = actor.power / Math.max(1, rowEnemies.length);
+    let total = 0;
+    for (const enemy of rowEnemies) {
+      const mFactor =
+        isUndeadClass(enemy.heroClassCode) || enemy.heroClassCode === 'GoldGolem'
+          ? 1
+          : Math.max(0.1, 1 - enemy.morale / 100);
+      total += share * mFactor * 1.2 * unitThreatMultiplier(enemy);
+    }
+    return total + 14;
+  }
+  if (
+    actor.heroClassCode === 'Mermaid' &&
+    ability.slot === 3 &&
+    target &&
+    target.team !== actor.team
+  ) {
+    const targetSize = state.catalog[target.heroClassCode]?.size ?? 1;
+    if (resistsEnslave(target.heroClassCode) || (targetSize >= 2 && actor.lvl < 10)) {
+      return -60;
+    }
+    return 95 * unitThreatMultiplier(target);
+  }
+  if (
+    actor.heroClassCode === 'Witch' &&
+    ability.slot === 5 &&
+    target &&
+    target.team !== actor.team
+  ) {
+    const polyResist = target.resists.POLYMORPH;
+    if (polyResist?.immune || (polyResist?.wardCharges ?? 0) > 0) {
+      return -40;
+    }
+    const targetSize = state.catalog[target.heroClassCode]?.size ?? 1;
+    return 82 * unitThreatMultiplier(target) + (targetSize >= 2 ? 32 : 0);
+  }
+  if (actor.heroClassCode === 'Demiurge' && ability.slot === 2 && target) {
+    const imResist = target.resists.IMITATION;
+    if (imResist?.immune || (imResist?.wardCharges ?? 0) > 0) {
+      return -40;
+    }
+    const offense = target.damage * 1.2 + target.power * 1.1;
+    if (offense < 18 || target.isSummon) {
+      return -15;
+    }
+    return Math.min(90, offense * 1.15);
+  }
+  if (
+    actor.heroClassCode === 'Oracle' &&
+    ability.slot === 2 &&
+    target &&
+    target.team === actor.team
+  ) {
+    const offense = Math.max(target.damage, target.power);
+    return (45 + offense * 1.15) * unitThreatMultiplier(target);
   }
 
   // Утилитарные способности (бафф, контроль, призыв, диспел) — умеренный пре-скор,
@@ -440,6 +582,8 @@ function simulateActionWithSeed(
   seed: number
 ): { ok: true; nextState: BattleState; score: number } | { ok: false } {
   const cloned = structuredClone(state);
+  const actorBefore = cloned.units.find((u) => u.id === action.unitId);
+  const actorCodeBefore = actorBefore?.heroClassCode ?? '';
   return withSeed(seed, () => {
     const res = applyAction(cloned, action);
     if (!res.ok) {
@@ -490,6 +634,62 @@ function simulateActionWithSeed(
         return { ok: false as const };
       }
     }
+
+    // Если способность дала немедленный доп. ход или сохранение хода (Миг могущества Оракула,
+    // Зов лун Оборотня, добивание Антипаладина, Наставник Инкуба и т.п.) — делаем 1 жадный шаг
+    // бонусного юнита прямо в 1-ply, чтобы доп. ход не проигрывал по eval1 из-за траты маны.
+    const isBonusTurnTrigger =
+      cloned.outcome === 'ongoing' &&
+      (cloned.phase ?? 'combat') === 'combat' &&
+      !cloned.pendingPrompt &&
+      cloned.turnPlayerId === action.playerId &&
+      cloned.activeUnitId !== null &&
+      (cloned.activeUnitId === action.unitId ||
+        (action.action === 'ability' &&
+          ((actorCodeBefore === 'Oracle' && action.slot === 2) ||
+            (actorCodeBefore === 'Incub' && action.slot === 4))));
+    if (isBonusTurnTrigger) {
+      const bonusActor = cloned.units.find((u) => u.id === cloned.activeUnitId);
+      if (bonusActor?.alive) {
+        const { candidates, hasProactiveAction } = collectCombatCandidates(cloned, bonusActor);
+        const sorted = candidates
+          .filter(
+            (c) =>
+              c.input.action !== 'wait' &&
+              c.input.action !== 'move' &&
+              !(hasProactiveAction && c.input.action === 'defend')
+          )
+          .sort((a, b) => b.preScore - a.preScore);
+        for (let i = 0; i < Math.min(3, sorted.length); i += 1) {
+          if (applyAction(cloned, sorted[i]!.input).ok) {
+            if (cloned.pendingPrompt && cloned.pendingPrompt.options.length > 0) {
+              const p = cloned.pendingPrompt;
+              const opt = p.options.find((o) => o.id !== 'cancel') ?? p.options[0]!;
+              applyAction(
+                cloned,
+                (p.source ?? 'ability') === 'item'
+                  ? {
+                      playerId: bonusActor.playerId,
+                      unitId: bonusActor.id,
+                      action: 'item',
+                      itemCode: p.itemCode ?? undefined,
+                      choice: opt.id,
+                    }
+                  : {
+                      playerId: bonusActor.playerId,
+                      unitId: bonusActor.id,
+                      action: 'ability',
+                      slot: p.slot ?? undefined,
+                      choice: opt.id,
+                    }
+              );
+            }
+            break;
+          }
+        }
+      }
+    }
+
     return {
       ok: true as const,
       nextState: cloned,

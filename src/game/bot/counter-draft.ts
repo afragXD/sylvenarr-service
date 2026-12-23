@@ -63,21 +63,38 @@ const SYNERGY_PAIRS: ReadonlyArray<readonly [string, string, number]> = [
   ['GoldGolem', 'Incub', 9],
   ['GoldGolem', 'Demiurge', 8],
   ['GoldGolem', 'Witch', 8],
-  // Патриарх (Святилище + воскрешение) + хрупкие керри
-  ['Patriarch', 'Assassin', 9],
-  ['Patriarch', 'Detective', 8],
+  // Патриарх (Святилище + воскрешение) + керри/гиганты
+  ['Patriarch', 'DemonLord', 9],
+  ['Patriarch', 'Witch', 8],
   ['Patriarch', 'Pyro', 8],
-  ['Patriarch', 'Marauder', 8],
-  ['Patriarch', 'Incub', 8],
+  ['Patriarch', 'Archlich', 8],
+  ['Patriarch', 'Assassin', 8],
+  ['Patriarch', 'Marauder', 7],
+  ['Patriarch', 'Incub', 7],
+  // Аббатиса / Паладин / Демон / Ангел — сильные мета-связки
+  ['Abbess', 'Pyro', 8],
+  ['Abbess', 'Witch', 7],
+  ['Abbess', 'Paladin', 7],
+  ['Abbess', 'Knight', 7],
+  ['Angel', 'Paladin', 7],
+  ['Angel', 'Antipaladin', 7],
+  ['Angel', 'Marauder', 7],
+  ['Paladin', 'Pyro', 8],
+  ['Paladin', 'Witch', 7],
+  ['DemonLord', 'Witch', 9],
+  ['DemonLord', 'Pyro', 8],
+  ['Mermaid', 'Paladin', 7],
+  ['Mermaid', 'Antipaladin', 7],
+  ['Mermaid', 'Assassin', 7],
   // Нежить / воскрешение / призывы
   ['Archlich', 'Dracolich', 9],
   ['Archlich', 'GhostWarrior', 8],
   ['Archlich', 'EvilTree', 7],
   ['Incub', 'OrcKing', 8],
   ['Incub', 'DemonLord', 7],
-  ['Paladin', 'Abbess', 6],
-  ['Paladin', 'Detective', 6],
-  ['Knight', 'Marauder', 6],
+  ['Incub', 'Pyro', 7],
+  ['Knight', 'Marauder', 7],
+  ['Antipaladin', 'Assassin', 7],
 ];
 
 /**
@@ -88,21 +105,41 @@ const BLIND_ARCHETYPE_POOLS: ReadonlyArray<{
   readonly weight: number;
   readonly anchors: ReadonlyArray<string>;
 }> = [
-  // 1. Физический темп / пробой и бурст (4 юнита)
+  // 1. Святая сталь + AoE (сильнейший универсальный баланс)
   {
-    weight: 22,
-    anchors: ['Paladin', 'Knight', 'Antipaladin', 'Assassin', 'Marauder', 'Detective'],
+    weight: 20,
+    anchors: ['Paladin', 'Abbess', 'Pyro', 'Knight'],
   },
-  // 2. Магический контроль / AoE (4 юнита)
-  { weight: 22, anchors: ['Pyro', 'Incub', 'Demiurge', 'Witch', 'GoldGolem'] },
-  // 3. Нежить и истощение
-  { weight: 16, anchors: ['Archlich', 'Dracolich', 'Witch', 'Antipaladin'] },
-  // 4. Брузеры + призывы / давление
-  { weight: 18, anchors: ['OrcKing', 'Inquisitor', 'Knight', 'Marauder', 'DemonLord'] },
-  // 5. Анти-мета контроль + сильный хил
-  { weight: 14, anchors: ['GoldGolem', 'Patriarch', 'Abbess', 'Detective', 'Paladin'] },
-  // 6. Гигант-гиперкерри (только ~8% игр, распределено между тремя гигантами!)
-  { weight: 8, anchors: ['DemonLord', 'Dracolich', 'Titan'] },
+  // 2. Демон-гиперкерри + проклятия/огонь
+  {
+    weight: 16,
+    anchors: ['DemonLord', 'Patriarch', 'Pyro', 'Witch'],
+  },
+  // 3. Нежить и истощение (иммунитет к морали и порабощению)
+  {
+    weight: 16,
+    anchors: ['Archlich', 'Dracolich', 'EvilTree', 'Patriarch'],
+  },
+  // 4. Огонь и контроль
+  {
+    weight: 14,
+    anchors: ['Pyro', 'Incub', 'Paladin', 'Abbess'],
+  },
+  // 5. Анти-мета проклятия и бурст (Ведьма + Ассасин/Антипаладин)
+  {
+    weight: 14,
+    anchors: ['Witch', 'Assassin', 'Antipaladin', 'Patriarch'],
+  },
+  // 6. Сирена-темп (порабощение + мощное ядро)
+  {
+    weight: 12,
+    anchors: ['Mermaid', 'Paladin', 'Pyro', 'Antipaladin'],
+  },
+  // 7. Дальний бой / брузеры (редко Титан)
+  {
+    weight: 8,
+    anchors: ['Marauder', 'Knight', 'Witch', 'Abbess', 'Titan'],
+  },
 ];
 
 export type EnemyArchetypeId =
@@ -141,15 +178,15 @@ const ENEMY_ARCHETYPES: ReadonlyArray<EnemyArchetypeSpec> = [
     signals: {
       Herbalist: 0.78,
       Assassin: 0.55,
-      Marauder: 0.5,
+      Marauder: 0.55,
       Antipaladin: 0.45,
       Detective: 0.4,
       Titan: 0.5,
       Knight: 0.4,
     },
     expectedFollowups: ['Titan', 'Assassin', 'Marauder', 'DemonLord', 'Antipaladin', 'Patriarch'],
-    proactiveCounters: ['GhostWarrior', 'DemonLord', 'Mermaid', 'Witch', 'EvilTree', 'Knight'],
-    proactiveAvoid: ['Oracle', 'BeerElemental'],
+    proactiveCounters: ['DemonLord', 'Witch', 'Paladin', 'Pyro', 'Knight', 'EvilTree'],
+    proactiveAvoid: ['Oracle', 'BeerElemental', 'Demiurge'],
   },
   {
     id: 'magic_burst',
@@ -162,8 +199,8 @@ const ENEMY_ARCHETYPES: ReadonlyArray<EnemyArchetypeSpec> = [
       Oracle: 0.35,
     },
     expectedFollowups: ['Pyro', 'Incub', 'Demiurge', 'Witch', 'Archlich', 'Oracle'],
-    proactiveCounters: ['Inquisitor', 'DemonLord', 'GoldGolem', 'Marauder', 'Assassin', 'Abbess'],
-    proactiveAvoid: ['EvilTree', 'OrcKing'],
+    proactiveCounters: ['DemonLord', 'GoldGolem', 'Paladin', 'Abbess', 'Patriarch', 'Pyro'],
+    proactiveAvoid: ['EvilTree', 'OrcKing', 'GhostWarrior'],
   },
   {
     id: 'undead_attrition',
@@ -175,8 +212,8 @@ const ENEMY_ARCHETYPES: ReadonlyArray<EnemyArchetypeSpec> = [
       EvilTree: 0.42,
     },
     expectedFollowups: ['Archlich', 'Dracolich', 'GhostWarrior', 'Demiurge', 'Witch'],
-    proactiveCounters: ['Paladin', 'Pyro', 'Abbess', 'Angel', 'Patriarch', 'Inquisitor'],
-    proactiveAvoid: ['Mermaid', 'Antipaladin', 'Archlich'],
+    proactiveCounters: ['Paladin', 'Pyro', 'Abbess', 'Patriarch', 'EvilTree', 'DemonLord'],
+    proactiveAvoid: ['Mermaid', 'Antipaladin', 'Oracle'],
   },
   {
     id: 'clone_carry',
@@ -188,8 +225,8 @@ const ENEMY_ARCHETYPES: ReadonlyArray<EnemyArchetypeSpec> = [
       Titan: 0.38,
     },
     expectedFollowups: ['DemonLord', 'Dracolich', 'Demiurge', 'Oracle', 'Pyro'],
-    proactiveCounters: ['Inquisitor', 'Assassin', 'Detective', 'GoldGolem', 'Marauder', 'Witch'],
-    proactiveAvoid: ['BeerElemental', 'Specter'],
+    proactiveCounters: ['Witch', 'Paladin', 'Pyro', 'DemonLord', 'Archlich', 'Abbess'],
+    proactiveAvoid: ['BeerElemental', 'Specter', 'Oracle'],
   },
   {
     id: 'summon_swarm',
@@ -200,8 +237,8 @@ const ENEMY_ARCHETYPES: ReadonlyArray<EnemyArchetypeSpec> = [
       Demiurge: 0.42,
     },
     expectedFollowups: ['OrcKing', 'Incub', 'Archlich', 'Demiurge', 'DemonLord'],
-    proactiveCounters: ['Pyro', 'DemonLord', 'Dracolich', 'Incub', 'Marauder', 'Knight'],
-    proactiveAvoid: ['Specter', 'GhostWarrior'],
+    proactiveCounters: ['Pyro', 'DemonLord', 'Dracolich', 'Incub', 'Knight', 'Paladin'],
+    proactiveAvoid: ['Specter', 'GhostWarrior', 'Oracle'],
   },
   {
     id: 'sustain_turtle',
@@ -210,11 +247,11 @@ const ENEMY_ARCHETYPES: ReadonlyArray<EnemyArchetypeSpec> = [
       Abbess: 0.6,
       Angel: 0.6,
       Oracle: 0.52,
-      Mermaid: 0.45,
+      Mermaid: 0.55,
     },
-    expectedFollowups: ['Patriarch', 'Herbalist', 'Titan', 'Paladin', 'DemonLord', 'Abbess'],
-    proactiveCounters: ['EvilTree', 'Assassin', 'Antipaladin', 'Witch', 'Incub', 'Marauder'],
-    proactiveAvoid: ['BeerElemental'],
+    expectedFollowups: ['Patriarch', 'Herbalist', 'Titan', 'Paladin', 'DemonLord', 'Mermaid'],
+    proactiveCounters: ['Witch', 'EvilTree', 'Archlich', 'Pyro', 'DemonLord', 'Assassin'],
+    proactiveAvoid: ['BeerElemental', 'Oracle'],
   },
 ];
 
@@ -295,7 +332,26 @@ function scorePredictiveCounters(input: {
   return Math.max(-12, Math.min(14, scaled));
 }
 
+const PRIMARY_HEALERS = new Set(['Abbess', 'Patriarch', 'Angel']);
+const UTILITY_TANKS = new Set([
+  'GoldGolem',
+  'Inquisitor',
+  'EvilTree',
+  'GhostWarrior',
+  'Herbalist',
+  'BeerElemental',
+  'Oracle',
+]);
+const GIANT_CODES = new Set(['DemonLord', 'Dracolich', 'Titan']);
+
+function isPrimaryHealer(code: string): boolean {
+  return PRIMARY_HEALERS.has(code);
+}
+
 function isRealDamageDealer(profile: HeroTacticalProfile): boolean {
+  if (UTILITY_TANKS.has(profile.code)) {
+    return false;
+  }
   if (
     profile.primaryRole === 'mage' ||
     profile.primaryRole === 'rangedDps' ||
@@ -304,7 +360,13 @@ function isRealDamageDealer(profile: HeroTacticalProfile): boolean {
   ) {
     return true;
   }
-  return profile.code === 'DemonLord' || profile.code === 'Dracolich' || profile.code === 'Titan';
+  return (
+    profile.code === 'DemonLord' ||
+    profile.code === 'Dracolich' ||
+    profile.code === 'Titan' ||
+    profile.code === 'Paladin' ||
+    profile.code === 'Witch'
+  );
 }
 
 function synergyBonus(candidateCode: string, botPicks: ReadonlyArray<DraftPick>): number {
@@ -391,11 +453,31 @@ function scoreMatchupPair(candidate: HeroTacticalProfile, enemyCode: string): nu
   if (candidate.traits.includes('antiUnholy') && isUnholyClass(enemyCode)) {
     score += isUndeadClass(enemyCode) ? 14 : isDemonClass(enemyCode) ? 10 : 8;
   }
-  if (candidate.traits.includes('enslave') && resistsEnslave(enemyCode)) {
-    score -= 14;
+  // Песнь сирены не работает по нежити/механизмам И по гигантам (size=2) до 10 уровня.
+  const candidateResistsEnslave = resistsEnslave(candidate.code) || GIANT_CODES.has(candidate.code);
+  const enemyResistsEnslave = resistsEnslave(enemyCode) || GIANT_CODES.has(enemyCode);
+  if (candidate.traits.includes('enslave') && enemyResistsEnslave) {
+    score -= 16;
   }
-  if (enemy.traits.includes('enslave') && resistsEnslave(candidate.code)) {
+  if (enemy.traits.includes('enslave')) {
+    if (candidateResistsEnslave) {
+      score += 16;
+    } else if (candidate.code === 'Angel' || candidate.code === 'Inquisitor') {
+      score -= 8;
+    }
+  }
+  // Иммунитет к просадке морали (нежить / Золотой голем) силён против Инкуба.
+  if (enemyCode === 'Incub' && (isUndeadClass(candidate.code) || candidate.code === 'GoldGolem')) {
     score += 10;
+  }
+  // Анти-гигант: Ведьмочка (Превращение в беса + Деградация) и Злое дерево (анти-реген Драколича/Титана).
+  if (GIANT_CODES.has(enemyCode)) {
+    if (candidate.code === 'Witch' && enemyCode !== 'Dracolich') {
+      score += 12;
+    }
+    if (candidate.code === 'EvilTree' && (enemyCode === 'Dracolich' || enemyCode === 'Titan')) {
+      score += 10;
+    }
   }
   if (enemy.traits.includes('magicReflect')) {
     if (candidate.damageKind === 'magic' || candidate.traits.includes('heavyMagic')) {
@@ -460,16 +542,23 @@ function scoreOwnComposition(input: {
     0
   );
   const giantCount = botPicks.filter((pick) => pick.size >= 2).length;
-  const healerCount = botProfiles.filter((p) => p.roles.includes('healer')).length;
+  const primaryHealerCount = botProfiles.filter((p) => isPrimaryHealer(p.code)).length;
+  const healerScore = botProfiles.reduce(
+    (sum, p) => sum + (isPrimaryHealer(p.code) ? 1 : p.roles.includes('healer') ? 0.5 : 0),
+    0
+  );
   const supportOnlyCount = botProfiles.filter(
     (p) => p.primaryRole === 'healer' || p.primaryRole === 'support'
   ).length;
+  const utilityTankCount = botProfiles.filter((p) => UTILITY_TANKS.has(p.code)).length;
   const dpsCount = botProfiles.filter((p) => isRealDamageDealer(p)).length;
   const rangedOrMageCount = botProfiles.filter(
     (p) =>
-      p.primaryRole === 'mage' ||
-      p.primaryRole === 'rangedDps' ||
-      p.traits.includes('backlineReach')
+      p.preferredRow === ROW_BACK &&
+      isRealDamageDealer(p) &&
+      (p.primaryRole === 'mage' ||
+        p.primaryRole === 'rangedDps' ||
+        p.traits.includes('backlineReach'))
   ).length;
   const physicalCount = botProfiles.filter(
     (p) => p.damageKind === 'physical' || p.damageKind === 'hybrid'
@@ -481,77 +570,103 @@ function scoreOwnComposition(input: {
 
   let score = 0;
 
-  // Жёстко пресекаем спам одинаковых классов (например, 3× Инквизитора или 2× Титана).
-  if (sameClassCount === 1) {
-    score -= 24;
-  } else if (sameClassCount >= 2) {
-    score -= 52 * sameClassCount;
-  }
-
   const isFront = candidate.traits.includes('frontliner');
-  const isHealer = candidate.roles.includes('healer');
+  const isPrimaryHeal = isPrimaryHealer(candidate.code);
+  const isAnyHealer = candidate.roles.includes('healer');
   const isSupportPrimary =
     candidate.primaryRole === 'healer' || candidate.primaryRole === 'support';
+  const isUtilityTank = UTILITY_TANKS.has(candidate.code);
   const isDps = isRealDamageDealer(candidate);
   const isRangedOrMage =
-    candidate.primaryRole === 'mage' ||
-    candidate.primaryRole === 'rangedDps' ||
-    candidate.traits.includes('backlineReach');
+    candidate.preferredRow === ROW_BACK &&
+    isDps &&
+    (candidate.primaryRole === 'mage' ||
+      candidate.primaryRole === 'rangedDps' ||
+      candidate.traits.includes('backlineReach'));
   const slotsLeftAfter = remainingSize - heroSize;
+
+  // Жёстко пресекаем спам одинаковых классов (особенно танков/хилеров/саппортов вроде 2× GoldGolem).
+  if (sameClassCount === 1) {
+    score -= isUtilityTank || isSupportPrimary ? 46 : 26;
+  } else if (sameClassCount >= 2) {
+    score -= 56 * sameClassCount;
+  }
+
+  // Не стакаем 2 пассивных танка/утилити-саппорта (например GoldGolem + Inquisitor), чтобы не остаться без урона.
+  if (isUtilityTank && utilityTankCount >= 1 && initialTeamSize <= 4) {
+    score -= 18;
+  }
+  // Оракул — не самостоятельный хилер; в 4v4 без гиперкерри он проседает по темпу.
+  if (candidate.code === 'Oracle' && initialTeamSize >= 3 && dpsCount === 0) {
+    score -= 16;
+  }
+  // Демиург силён только когда в команде уже есть (или будет) сильная цель для клонирования.
+  if (candidate.code === 'Demiurge' && dpsCount === 0 && slotsLeftAfter <= 1) {
+    score -= 12;
+  }
 
   // Гиганты (size = 2) отнимают целый ход за раунд (3 юнита вместо 4 в 4v4).
   // Никогда не стакаем 2 гигантов в 4v4/5v5, и не даём гиганту съесть последние 2 слота без хилера.
   if (heroSize >= 2) {
     if (giantCount >= 1 && initialTeamSize <= 5) {
       score -= 48;
-    } else if (initialTeamSize >= 3 && healerCount === 0 && slotsLeftAfter === 0) {
-      score -= 24;
+    } else if (initialTeamSize >= 3 && primaryHealerCount === 0 && slotsLeftAfter === 0) {
+      score -= 26;
     } else if (initialTeamSize === 3) {
       score -= 12;
     } else if (initialTeamSize >= 4) {
-      score -= 8;
+      score -= 10;
     }
   }
 
   // Критично иметь хотя бы одного фронтовика в отряде от 2 слотов.
+  // Экстренный бонус +28 даём на последнем оставшемся слоте (remainingSize === 1),
+  // чтобы гигант (size=2) не получал лишние +14 при remainingSize === 2 относительно Паладина/Рыцаря.
   if (initialTeamSize >= 2 && frontSlots === 0) {
     if (isFront) {
-      score += slotsLeftAfter === 0 ? 28 : 14;
+      score += remainingSize <= 1 ? 28 : 14;
     } else if (slotsLeftAfter === 0) {
       score -= 24;
     }
   } else if (initialTeamSize >= 4 && frontSlots === 1 && isFront && heroSize === 1) {
-    // Второй 1-слотовый фронтовик в 4v4 полезен, но гигант (frontSlots=2) второй линии уже не требует.
     score += 5;
   } else if (frontSlots >= 2 && isFront && initialTeamSize <= 4) {
     score -= 10;
   }
 
-  // Гарантируем реальное боевое давление (DPS-ядро), чтобы не выходили пассивные составы «танк + хил + саппорт».
+  // Гарантируем реальное боевое давление (минимум 2 реальных DPS в 4v4!),
+  // чтобы не выходили пассивные составы «танк + Инквизитор + хил».
+  // Проверяем по `remainingSize` (до пика), чтобы гиганты (size=2) не триггерили бонус на ход раньше 1-слотовых.
   if (initialTeamSize >= 3) {
-    if (dpsCount === 0 && slotsLeftAfter <= 1) {
+    if (dpsCount === 0 && remainingSize <= 2) {
+      score += isDps ? 22 : -20;
+    } else if (initialTeamSize >= 4 && dpsCount < 2 && remainingSize <= 2) {
       score += isDps ? 18 : -16;
-    } else if (initialTeamSize >= 4 && dpsCount < 2 && slotsLeftAfter === 0) {
-      score += isDps ? 14 : -12;
     }
-    if (rangedOrMageCount === 0 && botPicks.length >= 1 && isRangedOrMage) {
+    if (rangedOrMageCount === 0 && botPicks.length >= 1 && isRangedOrMage && heroSize === 1) {
       score += 8;
     }
   }
 
-  // В отряде от 3 слотов наличие хотя бы 1 реального хилера критично для выживания против фокус-файра.
+  // В отряде от 3 слотов критичен НАСТОЯЩИЙ основной хилер (Аббатиса / Патриарх / Ангел),
+  // а не один только Оракул или Русалка.
   if (initialTeamSize >= 3) {
-    if (healerCount === 0) {
-      if (isHealer) {
-        score += slotsLeftAfter === 0 ? 30 : 15;
-      } else if (slotsLeftAfter === 0) {
+    if (primaryHealerCount === 0) {
+      if (isPrimaryHeal) {
+        score += remainingSize <= 1 ? 32 : 16;
+      } else if (isAnyHealer && healerScore === 0) {
+        // Русалка/Оракул как вторичный саппорт допустимы рано, но не закрывают слот основного хила.
+        score += remainingSize <= 1 ? 6 : 4;
+      } else if (slotsLeftAfter === 0 && healerScore < 1) {
         score -= 24;
       }
-    } else if (isHealer) {
-      score -= 18;
+    } else if (isPrimaryHeal) {
+      score -= 20;
+    } else if (isAnyHealer && initialTeamSize <= 4 && candidate.code !== 'Mermaid') {
+      score -= 16;
     }
     if (isSupportPrimary && supportOnlyCount >= 1 && initialTeamSize <= 4) {
-      score -= 12;
+      score -= 14;
     }
   } else if (initialTeamSize === 1 && isSupportPrimary && candidate.damageKind === 'support') {
     score -= 28;
@@ -576,10 +691,10 @@ function scoreOwnComposition(input: {
   // Синергии отряда (Травница + физ-керри, Голем + маги, Оракул/Демиург + гиперкерри и т.п.).
   score += synergyBonus(candidate.code, botPicks);
 
-  if (isHealer && frontSlots >= 1) {
+  if (isPrimaryHeal && frontSlots >= 1) {
     score += 4;
   }
-  if (isFront && healerCount >= 1 && frontSlots === 0) {
+  if (isFront && primaryHealerCount >= 1 && frontSlots === 0) {
     score += 5;
   }
 
@@ -758,7 +873,11 @@ export function chooseCounterDraftPick(input: CounterDraftInput): CounterDraftCh
       fairEnabled,
     });
 
-    const archetypeBonus = blindAnchors?.has(hero.code) ? 18 : 0;
+    const archetypeBonus = blindAnchors?.has(hero.code)
+      ? hero.size >= 2 && hero.code !== 'Titan'
+        ? 26
+        : 18
+      : 0;
     const rowPenalty = row === profile.preferredRow ? 0 : -6;
     const totalScore =
       (counterScore + predictiveScore) * counterWeight +
@@ -778,10 +897,12 @@ export function chooseCounterDraftPick(input: CounterDraftInput): CounterDraftCh
 
   const chosen = isBlindDraft
     ? difficulty === 'master'
-      ? pickWeightedTop(candidates, 5, 5.5)
+      ? botPicks.length === 0
+        ? pickWeightedTop(candidates, 5, 5.0)
+        : pickWeightedTop(candidates, 4, 4.2)
       : pickWeightedTop(candidates, 7, 10)
     : difficulty === 'master'
-      ? pickWeightedTop(candidates, 3, 4.5)
+      ? pickWeightedTop(candidates, 2, 2.5)
       : pickWeightedTop(candidates, 5, 9);
 
   return { hero: chosen.hero, row: chosen.row };

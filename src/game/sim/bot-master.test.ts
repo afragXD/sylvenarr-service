@@ -269,6 +269,78 @@ describe('Master Bot AI', () => {
     expect(action!.action).toBe('defend');
   });
 
+  test('Пироман не тратит Смолу гномов (слот 4) на чистого мага/хилера без физического оружия', () => {
+    const catalog = loadHeroCatalog();
+    const rules = resolveBattleRules();
+    const picks = buildDraftPicks({
+      hostPlayerId: 'human',
+      guestPlayerId: 'bot',
+      host: [
+        { heroClassCode: 'Dracolich', row: 0 },
+        { heroClassCode: 'Dracolich', row: 1 },
+      ],
+      guest: [
+        { heroClassCode: 'Pyro', row: 1 },
+        { heroClassCode: 'Patriarch', row: 1 },
+      ],
+      catalog,
+    });
+    const state = createBattleState({
+      matchId: 'pyro-no-enchant-mage-test',
+      hostPlayerId: 'human',
+      guestPlayerId: 'bot',
+      picks,
+      heroes: catalog,
+      rules,
+    });
+    const pyro = state.units.find((u) => u.heroClassCode === 'Pyro')!;
+    const patriarch = state.units.find((u) => u.heroClassCode === 'Patriarch')!;
+    state.activeUnitId = pyro.id;
+    state.turnPlayerId = 'bot';
+
+    const action = chooseBotAction(state, 'master', { botPlayerId: 'bot' });
+    expect(action).not.toBeNull();
+    const wastedEnchant =
+      action!.action === 'ability' && action!.slot === 4 && action!.targetId === patriarch.id;
+    expect(wastedEnchant).toBe(false);
+  });
+
+  test('Русалка не тратит Песнь сирены (слот 3) впустую на гиганта до 10 уровня', () => {
+    const catalog = loadHeroCatalog();
+    const rules = resolveBattleRules();
+    const picks = buildDraftPicks({
+      hostPlayerId: 'human',
+      guestPlayerId: 'bot',
+      host: [
+        { heroClassCode: 'Titan', row: 0 },
+        { heroClassCode: 'Paladin', row: 0 },
+      ],
+      guest: [
+        { heroClassCode: 'Mermaid', row: 1 },
+        { heroClassCode: 'Knight', row: 0 },
+      ],
+      catalog,
+    });
+    const state = createBattleState({
+      matchId: 'mermaid-no-giant-enslave-test',
+      hostPlayerId: 'human',
+      guestPlayerId: 'bot',
+      picks,
+      heroes: catalog,
+      rules,
+    });
+    const mermaid = state.units.find((u) => u.heroClassCode === 'Mermaid')!;
+    const titan = state.units.find((u) => u.heroClassCode === 'Titan')!;
+    state.activeUnitId = mermaid.id;
+    state.turnPlayerId = 'bot';
+
+    const action = chooseBotAction(state, 'master', { botPlayerId: 'bot' });
+    expect(action).not.toBeNull();
+    const wastedSongOnGiant =
+      action!.action === 'ability' && action!.slot === 3 && action!.targetId === titan.id;
+    expect(wastedSongOnGiant).toBe(false);
+  });
+
   test('бенчмарк силы: master статистически превосходит tactical в зеркальных матчах и укладывается по времени', () => {
     const squads: ReadonlyArray<ReadonlyArray<TeamSlotSpec>> = [
       [

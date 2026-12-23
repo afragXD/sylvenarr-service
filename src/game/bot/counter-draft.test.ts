@@ -327,4 +327,47 @@ describe('chooseCounterDraftPick', () => {
     }
     expect(smartHits).toBeGreaterThanOrEqual(9);
   });
+
+  test('против 4× Пиромана не дублирует Золотого голема и собирает урон с основным хилером', () => {
+    const picks: DraftPick[] = [
+      makePick('human', 'Pyro', 1, 0),
+      makePick('human', 'Pyro', 2, 0),
+      makePick('human', 'Pyro', 3, 1),
+      makePick('human', 'Pyro', 4, 1),
+    ];
+    const botCodes: string[] = [];
+
+    withSeed(77, () => {
+      let order = 5;
+      while (true) {
+        const choice = chooseCounterDraftPick({
+          picks,
+          botPlayerId: 'bot',
+          enemyPlayerId: 'human',
+          heroes: ALL_HEROES,
+          difficulty: 'master',
+          limits: { initialTeamSize: 4, maxRowSize: 3, heroDupes: 'allow' },
+        });
+        if (!choice) {
+          break;
+        }
+        botCodes.push(choice.hero.code);
+        picks.push({
+          id: `b-${order}`,
+          playerId: 'bot',
+          heroClassCode: choice.hero.code,
+          displayName: choice.hero.displayName,
+          size: choice.hero.size,
+          row: choice.row,
+          pickOrder: order,
+          source: 'draft',
+        });
+        order += 1;
+      }
+    });
+
+    const golemCount = botCodes.filter((c) => c === 'GoldGolem').length;
+    expect(golemCount).toBeLessThanOrEqual(1);
+    expect(botCodes.some((c) => c === 'Abbess' || c === 'Patriarch' || c === 'Angel')).toBe(true);
+  });
 });
