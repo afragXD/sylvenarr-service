@@ -5,78 +5,78 @@ import { economyOn, teamGold } from '../economy';
 import { getItem } from '../items/catalog';
 
 const WIN_SCORE = 100_000;
-const BASE_ALIVE_HERO_VALUE = 240;
+const BASE_ALIVE_HERO_VALUE = 250;
 const BASE_ALIVE_SUMMON_VALUE = 75;
 
 /**
  * Вес статусных эффектов на носителе (положительный — выгоден носителю).
- * Откалиброван относительно шкалы HP (~1.2–1.8 очка за 1 ед. урона), чтобы
- * бот не жертвовал летальным уроном ради слабых временных баффов, но ценил
- * сильный контроль, щиты, отражение и DoT.
+ * Откалиброван относительно шкалы HP (~1.15–1.8 очка за 1 ед. урона), чтобы
+ * бот не жертвовал летальным уроном ради временных баффов на полном ХП, но ценил
+ * сильный контроль, спасительные щиты, отражение и DoT.
  */
 const EFFECT_BASE_WEIGHTS: Readonly<Partial<Record<EffectId, number>>> = {
   // Жёсткий контроль
-  STUNNED: -68,
-  PETRIFIED: -72,
+  STUNNED: -72,
+  PETRIFIED: -74,
   FEAR: -58,
-  POLYMORPH: -60,
-  ENSLAVED: -85,
+  POLYMORPH: -64,
+  ENSLAVED: -88,
   // Ограничители
-  SILENCE: -44,
-  INTERDICT: -32,
-  MAGIC_SHACKLES: -36,
+  SILENCE: -46,
+  INTERDICT: -34,
+  MAGIC_SHACKLES: -38,
   DEATHSENTENCE: -56,
   CHAINED: -10,
   SLOW: -16,
   WEAKNESS: -24,
   UNLUCKY: -14,
-  INTERFERENCE: -16,
+  INTERFERENCE: -18,
   FATMAN: -10,
   MARKED: -24,
   KILLMANA: -18,
   DRUNK: -8,
   // Периодический урон
-  POISON: -26,
-  BURNING: -28,
-  BLEEDING: -22,
-  ASHILLNESS: -32,
+  POISON: -28,
+  BURNING: -30,
+  BLEEDING: -24,
+  ASHILLNESS: -34,
   INFECTED: -24,
-  GALL: -22,
+  GALL: -28,
   // Защитные и боевые баффы
-  SANCTUM: 54,
-  DEATHWARD: 42,
+  SANCTUM: 48,
+  DEATHWARD: 46,
   REFLECTION: 40,
-  GUARDED: 26,
-  ROW_FORTIFY: 18,
+  GUARDED: 24,
+  ROW_FORTIFY: 14,
   FIRESHIELD: 24,
-  AIRSHIELD: 22,
+  AIRSHIELD: 20,
   PAIN_REFLECT: 24,
-  CONTR: 16,
-  BLESSED: 22,
+  CONTR: 18,
+  BLESSED: 20,
   HASTE: 16,
   INVISIBLE: 34,
-  REGENHP: 22,
+  REGENHP: 20,
   REGENMANA: 12,
   VAMPWEAPON: 18,
-  FIREDWEAPON: 14,
-  AIRWEAPON: 14,
-  POISONEDWEAPON: 14,
+  FIREDWEAPON: 16,
+  AIRWEAPON: 16,
+  POISONEDWEAPON: 16,
   BREAKWEAPON: 16,
-  MIND_WARD: 12,
+  MIND_WARD: 10,
   LOVE_SHACKLES: 16,
   LIFE_FETTERS: 14,
   LIFE_THREAD: 14,
-  STONEFLESH: 24,
+  STONEFLESH: 18,
   CHAMELEON: 16,
   DEFEND: 4,
   LUCKY: 10,
   HAPPY: 8,
-  BERSERK: 22,
+  BERSERK: 20,
   IMMOLATION: 14,
-  ERUPTION: 16,
-  STUN_IMMUNE: 6,
-  IMAGINARY_HEALTH: 22,
-  IMPISH: -36,
+  ERUPTION: 14,
+  STUN_IMMUNE: 4,
+  IMAGINARY_HEALTH: 20,
+  IMPISH: -38,
 };
 
 /**
@@ -87,7 +87,40 @@ export function effectiveUnitTeam(unit: BattleUnit): 0 | 1 {
 }
 
 /**
+ * Возвращает базовые атаку/магию юнита за вычетом краткосрочных баффов/дебаффов,
+ * чтобы временный `STRENGTH`/`ABSOLUTEPOWER` на 1 раунд не раздувал `BASE_ALIVE_HERO_VALUE * threat`.
+ */
+function intrinsicOffenseStat(unit: BattleUnit): number {
+  let baseDamage = unit.damage;
+  let basePower = unit.power;
+  for (const eff of unit.effects) {
+    const applied = typeof eff.applied === 'number' ? eff.applied : 0;
+    if (eff.id === 'STRENGTH' || eff.id === 'WEAKNESS' || eff.id === 'BERSERK') {
+      baseDamage -= applied;
+    } else if (eff.id === 'ABSOLUTEPOWER' || eff.id === 'INTERFERENCE') {
+      basePower -= applied;
+    }
+  }
+  return Math.max(0, baseDamage, basePower);
+}
+
+/**
+ * Возвращает временный бонус брони от краткосрочных эффектов (`STONEFLESH`, `PETRIFIED`, `ROW_FORTIFY`),
+ * чтобы не считать их одновременно в постоянной броне и в весе эффекта.
+ */
+function temporaryArmorDelta(unit: BattleUnit): number {
+  let delta = 0;
+  for (const eff of unit.effects) {
+    if (eff.id === 'STONEFLESH' || eff.id === 'PETRIFIED' || eff.id === 'ROW_FORTIFY') {
+      delta += typeof eff.applied === 'number' ? eff.applied : Math.max(0, eff.power);
+    }
+  }
+  return delta;
+}
+
+/**
  * Стратегическая угроза юнита (выше у хилеров, саммонеров, керри с высоким уроном/магией/ультой).
+ * Не зависит от однораундовых баффов силы/мощи — исключает ложное завышение баффов.
  */
 export function unitThreatMultiplier(unit: BattleUnit): number {
   if (unit.isSummon) {
@@ -97,7 +130,7 @@ export function unitThreatMultiplier(unit: BattleUnit): number {
   let mult = 1.0;
 
   if (profile.roles.includes('healer')) {
-    mult += 0.28;
+    mult += 0.3;
   }
   if (profile.roles.includes('summoner')) {
     mult += 0.18;
@@ -113,11 +146,11 @@ export function unitThreatMultiplier(unit: BattleUnit): number {
     mult += 0.12;
   }
 
-  const offenseStat = Math.max(unit.damage, unit.power);
-  mult += Math.min(0.35, offenseStat / 140);
-  mult += Math.min(0.25, (unit.lvl - 1) * 0.03);
+  const offenseStat = intrinsicOffenseStat(unit);
+  mult += Math.min(0.32, offenseStat / 145);
+  mult += Math.min(0.24, (unit.lvl - 1) * 0.03);
   if ((unit.ultaCharges ?? 0) > 0) {
-    mult += 0.08;
+    mult += 0.06;
   }
   return mult;
 }
@@ -131,26 +164,81 @@ function isHardControlled(unit: BattleUnit): boolean {
 /**
  * Оценивает суммарную ценность статусных эффектов на юните с позиции его владельца.
  */
-function scoreUnitEffects(
-  unit: BattleUnit,
-  threat: number,
-  teamHasHealer: boolean,
-  isCaster: boolean
-): number {
+function scoreUnitEffects(input: {
+  readonly unit: BattleUnit;
+  readonly stage: number;
+  readonly hpRatio: number;
+  readonly threat: number;
+  readonly teamHasHealer: boolean;
+  readonly isCaster: boolean;
+  readonly isHealer: boolean;
+  readonly enemyPhysRatio: number;
+}): number {
+  const { unit, stage, hpRatio, threat, teamHasHealer, isCaster, isHealer, enemyPhysRatio } = input;
   let score = 0;
+
   for (const eff of unit.effects) {
     const durationFactor = Math.min(2.0, 0.65 + eff.rounds * 0.3);
 
     // Знакочувствительные эффекты (STRENGTH, ABSOLUTEPOWER, FOCUSED).
     if (eff.id === 'STRENGTH' || eff.id === 'ABSOLUTEPOWER' || eff.id === 'FOCUSED') {
       const sign = eff.power < 0 ? -1 : 1;
-      const mag = Math.min(26, Math.max(8, Math.abs(eff.power) * 0.6));
-      score += sign * mag * durationFactor * (0.7 + threat * 0.3);
+      // Бафф силы физическому керри / магии магу стоит дороже, чем впустую на 0-стат юните.
+      const relevant =
+        eff.id === 'STRENGTH'
+          ? unit.damage >= 15
+          : eff.id === 'ABSOLUTEPOWER'
+            ? unit.power >= 15
+            : true;
+      const relevanceMult = relevant ? 1.0 : 0.25;
+      const mag = Math.min(24, Math.max(6, Math.abs(eff.power) * 0.55));
+      score += sign * mag * relevanceMult * durationFactor * (0.7 + threat * 0.3);
       continue;
     }
 
     if (eff.id === 'IMAGINARY_HEALTH') {
-      score += Math.max(12, eff.power * 1.15);
+      score += Math.max(10, eff.power * 1.1);
+      continue;
+    }
+
+    // STONEFLESH: учитываем ОДИН раз, масштабируя по доле физ-урона врага и переднему ряду.
+    // На 100% ХП в 1-м раунде (например, Титан «Исцеляющая волна») ценность умеренная — не перебивает атаку!
+    if (eff.id === 'STONEFLESH') {
+      const armorGain = typeof eff.applied === 'number' ? eff.applied : Math.max(0, eff.power);
+      const rowMult = unit.row === ROW_FRONT ? 1.0 : 0.45;
+      const physMult = 0.25 + 0.95 * enemyPhysRatio;
+      const earlyFullHpDiscount = stage === 1 && hpRatio > 0.9 ? 0.5 : 1.0;
+      const armorVal = Math.min(24, armorGain * 0.65);
+      score += armorVal * rowMult * physMult * earlyFullHpDiscount * durationFactor;
+      continue;
+    }
+
+    // DEATHWARD бесполезен на полном ХП у жирного танка в 1-м раунде, но бесценен на пороге смерти!
+    if (eff.id === 'DEATHWARD') {
+      const dangerMult =
+        hpRatio < 0.28 || unit.health <= 55
+          ? 1.5
+          : hpRatio < 0.5 || unit.health <= 100
+            ? 1.05
+            : hpRatio < 0.72
+              ? 0.45
+              : 0.14;
+      score += (EFFECT_BASE_WEIGHTS.DEATHWARD ?? 46) * dangerMult * (0.65 + threat * 0.35);
+      continue;
+    }
+
+    // REGENHP на полном ХП менее срочен (чтобы Паладин не прыгал в тыл на 100% ОЗ).
+    if (eff.id === 'REGENHP') {
+      const needMult = 0.3 + 0.7 * (1 - hpRatio);
+      score += (EFFECT_BASE_WEIGHTS.REGENHP ?? 20) * needMult * durationFactor;
+      continue;
+    }
+
+    // SANCTUM особенно ценен на хилере или раненой цели, а не на здоровом танке.
+    if (eff.id === 'SANCTUM') {
+      const urgencyMult =
+        0.45 + 0.75 * (1 - hpRatio) + (isHealer ? 0.35 : 0) + (unit.row === ROW_BACK ? 0.15 : 0);
+      score += (EFFECT_BASE_WEIGHTS.SANCTUM ?? 48) * urgencyMult * (0.65 + threat * 0.35);
       continue;
     }
 
@@ -165,7 +253,8 @@ function scoreUnitEffects(
       eff.id === 'POISON' ||
       eff.id === 'BURNING' ||
       eff.id === 'BLEEDING' ||
-      eff.id === 'ASHILLNESS'
+      eff.id === 'ASHILLNESS' ||
+      eff.id === 'GALL'
     ) {
       const dotMag = eff.power > 0 ? Math.min(2.2, 0.75 + eff.power / 22) : 1;
       score += base * dotMag * durationFactor;
@@ -186,33 +275,54 @@ function scoreLivingUnit(input: {
   readonly isEnemyOfPerspective: boolean;
   readonly teamHasHealer: boolean;
   readonly teamHasFrontliner: boolean;
+  readonly enemyPhysRatio: number;
 }): number {
-  const { unit, state, isEnemyOfPerspective, teamHasHealer, teamHasFrontliner } = input;
+  const { unit, state, isEnemyOfPerspective, teamHasHealer, teamHasFrontliner, enemyPhysRatio } =
+    input;
   const threat = unitThreatMultiplier(unit);
   const profile = getHeroTacticalProfile(unit.heroClassCode);
   const isCaster = unit.maxMana > 0 || profile.damageKind === 'magic';
+  const isHealer = profile.roles.includes('healer');
 
   const baseAlive = unit.isSummon ? BASE_ALIVE_SUMMON_VALUE : BASE_ALIVE_HERO_VALUE;
-  const clampedArmor = Math.max(-40, Math.min(70, unit.armor));
-  const armorMitigation = 1 - clampedArmor / 100;
-  const dodgeMult = 1 + Math.max(0, Math.min(55, unit.dodge)) / 160;
-  const effectiveHp = (Math.max(0, unit.health) / Math.max(0.3, armorMitigation)) * dodgeMult;
+  const dodgeMult = 1 + Math.max(0, Math.min(45, unit.dodge)) / 180;
   const hpRatio = Math.max(0, Math.min(1, unit.health / Math.max(1, unit.maxHp)));
 
-  // Вогнутая шкала sqrt(hpRatio): круче возле 0 → поощряет жёсткий фокус-файр и срочный хил!
-  let score = baseAlive * threat + effectiveHp * 0.95 + Math.sqrt(hpRatio) * 145 * threat;
+  // Постоянная броня (за вычетом временных баффов вроде STONEFLESH) в Sylvenarr работает как плоское вычитание,
+  // а не процентное снижение — оцениваем её реалистично с учётом доли физ-урона врага.
+  const permArmor = Math.max(-20, Math.min(45, unit.armor - temporaryArmorDelta(unit)));
+  const permArmorValue = permArmor * (0.65 + 1.35 * enemyPhysRatio) * (0.4 + 0.6 * hpRatio);
+
+  // Вогнутая шкала sqrt(hpRatio) + дополнительная срочность ниже 35% ХП:
+  // поощряет жёсткий фокус-файр на добивание врагов И срочное спасение просевшего хилера/керри!
+  const criticalDanger = hpRatio < 0.35 ? (1 - hpRatio / 0.35) * 44 * threat : 0;
+  let score =
+    baseAlive * threat +
+    Math.max(0, unit.health) * 1.15 * dodgeMult +
+    permArmorValue +
+    Math.sqrt(hpRatio) * 155 * threat -
+    criticalDanger;
 
   // Темп: учитываем ТОЛЬКО неходивших врагов, чтобы не стимулировать собственный `wait`.
   if (isEnemyOfPerspective && !state.doneIds.includes(unit.id) && !isHardControlled(unit)) {
-    score += 18 * threat;
+    score += 20 * threat;
   }
 
   // Эффекты.
-  score += scoreUnitEffects(unit, threat, teamHasHealer, isCaster);
+  score += scoreUnitEffects({
+    unit,
+    stage: state.stage,
+    hpRatio,
+    threat,
+    teamHasHealer,
+    isCaster,
+    isHealer,
+    enemyPhysRatio,
+  });
 
   // Ресурсы (мана и заряды): небольшой вес для экономии при равенстве ходов.
   if (unit.maxMana > 0) {
-    score += (unit.mana / unit.maxMana) * 10;
+    score += (unit.mana / unit.maxMana) * 9;
   }
   if ((unit.critBank ?? 0) > 0) {
     score += Math.min(3, unit.critBank) * 8;
@@ -221,22 +331,23 @@ function scoreLivingUnit(input: {
     score += Math.min(3, unit.dodgeBank) * 7;
   }
   if ((unit.ultaCharges ?? 0) > 0) {
-    score += Math.min(2, unit.ultaCharges) * 9;
+    score += Math.min(2, unit.ultaCharges) * 8;
   }
   if ((unit.cumRage ?? 0) > 0) {
     score += Math.min(50, unit.cumRage ?? 0) * 0.45;
   }
 
-  // Позиционирование.
-  if (!unit.isSummon && profile.preferredRow === ROW_BACK) {
-    if (unit.row === ROW_BACK && teamHasFrontliner) {
-      score += 12;
-    } else if (unit.row === ROW_FRONT && teamHasFrontliner) {
-      score -= 16;
-    }
+  // Позиционирование: умеренный вес, чтобы Телекинез не вытеснял реальный урон,
+  // а ближние фронтовики (например, Паладин) не оставались в заднем ряду на высоком ХП.
+  if (!unit.isSummon && profile.preferredRow === ROW_BACK && teamHasFrontliner) {
+    score += unit.row === ROW_BACK ? 6 : -6;
   }
-  if (!unit.isSummon && profile.preferredRow === ROW_FRONT && unit.row === ROW_FRONT) {
-    score += 6;
+  if (!unit.isSummon && profile.preferredRow === ROW_FRONT) {
+    if (unit.row === ROW_FRONT) {
+      score += 6;
+    } else if (hpRatio > 0.45 && profile.damageKind !== 'magic') {
+      score -= 12;
+    }
   }
 
   if (unit.illnessKind) {
@@ -287,6 +398,10 @@ export function evaluateBattleState(state: BattleState, perspectiveTeam: 0 | 1):
   let enemyHasHealer = false;
   let ownHasFront = false;
   let enemyHasFront = false;
+  let ownAliveTotal = 0;
+  let enemyAliveTotal = 0;
+  let ownPhysCount = 0;
+  let enemyPhysCount = 0;
 
   for (const unit of state.units) {
     if (!unit.alive) {
@@ -294,7 +409,12 @@ export function evaluateBattleState(state: BattleState, perspectiveTeam: 0 | 1):
     }
     const team = effectiveUnitTeam(unit);
     const profile = getHeroTacticalProfile(unit.heroClassCode);
+    const isPhys = profile.damageKind === 'physical' || profile.damageKind === 'hybrid';
     if (team === perspectiveTeam) {
+      ownAliveTotal += 1;
+      if (isPhys) {
+        ownPhysCount += 1;
+      }
       if (!unit.isSummon) {
         ownAliveHeroes += 1;
       }
@@ -305,6 +425,10 @@ export function evaluateBattleState(state: BattleState, perspectiveTeam: 0 | 1):
         ownHasFront = true;
       }
     } else {
+      enemyAliveTotal += 1;
+      if (isPhys) {
+        enemyPhysCount += 1;
+      }
       if (!unit.isSummon) {
         enemyAliveHeroes += 1;
       }
@@ -317,7 +441,10 @@ export function evaluateBattleState(state: BattleState, perspectiveTeam: 0 | 1):
     }
   }
 
-  let total = (ownAliveHeroes - enemyAliveHeroes) * 75;
+  const enemyPhysRatioForOwn = enemyAliveTotal > 0 ? enemyPhysCount / enemyAliveTotal : 0.5;
+  const ownPhysRatioForEnemy = ownAliveTotal > 0 ? ownPhysCount / ownAliveTotal : 0.5;
+
+  let total = (ownAliveHeroes - enemyAliveHeroes) * 80;
 
   for (const unit of state.units) {
     if (!unit.alive) {
@@ -331,6 +458,7 @@ export function evaluateBattleState(state: BattleState, perspectiveTeam: 0 | 1):
       isEnemyOfPerspective: isEnemy,
       teamHasHealer: isEnemy ? enemyHasHealer : ownHasHealer,
       teamHasFrontliner: isEnemy ? enemyHasFront : ownHasFront,
+      enemyPhysRatio: isEnemy ? ownPhysRatioForEnemy : enemyPhysRatioForOwn,
     });
     total += isEnemy ? -unitScore : unitScore;
   }

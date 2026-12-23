@@ -1,9 +1,13 @@
 import { getHeroTacticalProfile } from '../bot/hero-profiles';
+import { attackTargets, isPilotClass, listPilotAbilities } from '../combat/abilities';
+import { basicAttackKind } from '../combat/attack-style';
+import { estimateDamageRange } from '../combat/damage';
 import type { DamageSource } from '../combat/damageSources';
 import { hasEffect } from '../combat/effects';
-import { applyAction, toBattleSummary } from '../combat/engine';
+import { applyAction } from '../combat/engine';
 import { isUnholyClass, isUnhumanClass } from '../combat/races';
 import { ROW_FRONT } from '../combat/settings';
+import { classSkill, listSkillTargets } from '../combat/skills';
 import { withSeed } from '../combat/test/seededRandom';
 import type { AbilityInfo, BattleState, BattleUnit } from '../combat/types';
 import { buyPrice, economyOn, teamGold } from '../economy';
@@ -22,9 +26,10 @@ const DEFAULT_MAX_THINK_MS = 140;
 const MAX_SIM_CANDIDATES = 14;
 const TOP_FOR_ROLLOUT = 5;
 const ONE_PLY_SEEDS = 3;
-const ROLLOUT_PLIES = 3;
+const ROLLOUT_PLIES = 4;
 const WAIT_STALL_PENALTY = 18;
-const DEFEND_PASSIVE_PENALTY = 8;
+const DEFEND_PASSIVE_PENALTY = 9;
+const MOVE_PASSIVE_PENALTY = 14;
 
 function hashStateSeed(state: BattleState, salt: number): number {
   let h = (state.stage * 2654435761) ^ (state.log.length * 1597334677) ^ (salt * 2246822519);
@@ -39,7 +44,30 @@ function teamOfPlayer(state: BattleState, playerId: string): 0 | 1 {
 }
 
 /**
- * Быстрая доменная пре-оценка способности (учитывает резисты, варды, INTERDICT, REFLECTION, темп).
+ * Распознаёт лечебные слоты, у которых мета не задаёт `previewHealMax` (например, Angel слот 1).
+ */
+function estimateHealAmount(actor: BattleUnit, ability: AbilityInfo): number | null {
+  if ((ability.previewHealMax ?? 0) > 0) {
+    return ((ability.previewHealMin ?? 0) + (ability.previewHealMax ?? 0)) / 2;
+  }
+  if (actor.heroClassCode === 'Angel' && ability.slot === 1) {
+    return Math.max(10, Math.floor(actor.power * 0.5) * 1.6);
+  }
+  if (actor.heroClassCode === 'Patriarch' && ability.slot === 2) {
+    return Math.max(15, actor.power * 1.3);
+  }
+  if (actor.heroClassCode === 'Oracle' && ability.slot === 1) {
+    return Math.max(12, actor.power * 0.9);
+  }
+  if (actor.heroClassCode === 'Mermaid' && ability.slot === 1) {
+    return Math.max(12, actor.power * 0.85);
+  }
+  return null;
+}
+
+/**
+ * Быстрая доменная пре-оценка способности на базе точной формулы `estimateDamageRange`
+ * (учитывает плоскую броню, пробитие, резисты, варды, INTERDICT, REFLECTION, фокус-файр).
  */
 function fastScoreAbility(
   actor: BattleUnit,
@@ -47,65 +75,69 @@ function fastScoreAbility(
   target: BattleUnit | null,
   state: BattleState
 ): number {
-  const isHeal = (ability.previewHealMax ?? 0) > 0;
-  if (isHeal && target && target.team === actor.team) {
+  const estHeal = estimateHealAmount(actor, ability);
+  if (estHeal !== null && target && target.team === actor.team) {
     if (hasEffect(target, 'INTERDICT')) {
       return -40;
     }
-    const missingHp = Math.max(0, target.maxHp - target.health);
-    if (missingHp === 0) {
-      return -5;
+    const isRowHeal = actor.heroClassCode === 'Abbess' && ability.slot === 2;
+    const healTargets = isRowHeal
+      ? state.units.filter(
+          (u) =>
+            u.alive && u.team === actor.team && u.row === target.row && !hasEffect(u, 'INTERDICT')
+        )
+      : [target];
+
+    let totalHealScore = 0;
+    for (const ally of healTargets) {
+      const missingHp = Math.max(0, ally.maxHp - ally.health);
+      if (missingHp === 0) {
+        continue;
+      }
+      const effectiveHeal = Math.min(missingHp, estHeal);
+      const hpRatio = ally.health / Math.max(1, ally.maxHp);
+      const urgency = hpRatio < 0.35 ? 3.2 : hpRatio < 0.65 ? 2.0 : 1.1;
+      totalHealScore += effectiveHeal * urgency * unitThreatMultiplier(ally);
     }
-    const avgHeal = ((ability.previewHealMin ?? 0) + (ability.previewHealMax ?? 0)) / 2;
-    const effectiveHeal = Math.min(missingHp, avgHeal);
-    const hpRatio = target.health / Math.max(1, target.maxHp);
-    const urgency = hpRatio < 0.35 ? 2.8 : hpRatio < 0.65 ? 1.8 : 1.1;
-    return effectiveHeal * urgency * unitThreatMultiplier(target);
+    return totalHealScore > 0 ? totalHealScore : -8;
   }
 
-  const source = ability.previewSource;
+  const source = ability.previewSource as DamageSource | undefined;
 
-  const scoreHit = (enemy: BattleUnit): number => {
+  const scoreHit = (enemy: BattleUnit, hitCount = 1): number => {
     if (hasEffect(enemy, 'SANCTUM')) {
       return -30;
     }
-    const baseStat =
-      ability.attackKind === 'magic' ? Math.max(1, actor.power) : Math.max(1, actor.damage);
-    const mult = ability.previewDamageMult ?? 1;
-    const armorIgnore = ability.previewArmorIgnore ?? 0;
-    const effArmor = Math.max(0, enemy.armor * (1 - armorIgnore));
-    let expected = Math.max(1, baseStat * mult * (1 - effArmor / 100));
-
-    // Резист / вард / иммунитет цели к источнику.
-    const resist = source ? enemy.resists?.[source as DamageSource] : undefined;
-    if (resist) {
-      if (resist.immune) {
-        return -25;
-      }
-      if ((resist.wardCharges ?? 0) > 0) {
-        expected *= 0.25;
-      } else {
-        expected *= Math.max(0.1, 1 - resist.value / 100);
-      }
+    const est = estimateDamageRange(
+      actor,
+      enemy,
+      {
+        kind: ability.attackKind ?? 'melee',
+        damageMult: ability.previewDamageMult ?? 1,
+        armorIgnore: ability.previewArmorIgnore ?? 0,
+        source,
+        accuracyPenalty: ability.previewAccuracyPenalty ?? 0,
+      },
+      state
+    );
+    if (est.blocked) {
+      return est.blockReason === 'иммунитет' ? -25 : -8;
     }
+    const avgRaw = ((est.minDamage + est.maxDamage) / 2) * hitCount;
+    const critFactor = 1 + (est.critChance / 100) * 0.75 - (est.critFailChance / 100) * 0.5;
+    let expected = avgRaw * (est.hitChance / 100) * Math.max(0.25, critFactor);
 
-    // Учёт уклонения цели для физ/дальних атак.
-    if (ability.attackKind !== 'magic') {
-      const hitChance = Math.max(
-        0.2,
-        Math.min(1, (actor.accuracy - (ability.previewAccuracyPenalty ?? 0) - enemy.dodge) / 100)
-      );
-      expected *= hitChance;
-    } else if (hasEffect(enemy, 'REFLECTION')) {
-      expected *= -0.35;
+    if (ability.attackKind === 'magic' && hasEffect(enemy, 'REFLECTION')) {
+      expected *= -0.4;
     }
 
     const threat = unitThreatMultiplier(enemy);
-    const notActedBonus = !state.doneIds.includes(enemy.id) ? 18 : 0;
+    const notActedBonus = !state.doneIds.includes(enemy.id) ? 22 : 0;
     const killBonus =
-      expected > 0 && enemy.health <= expected * 1.12 ? (90 + notActedBonus) * threat : 0;
-    const focusBonus = (1 - enemy.health / Math.max(1, enemy.maxHp)) * 24 * threat;
-    return expected * threat + killBonus + focusBonus;
+      expected > 0 && enemy.health <= expected * 1.15 ? (115 + notActedBonus) * threat : 0;
+    const hpRatio = enemy.health / Math.max(1, enemy.maxHp);
+    const focusBonus = (1 - hpRatio) * 34 * threat + (hpRatio < 0.4 ? 22 * threat : 0);
+    return expected * 1.15 * threat + killBonus + focusBonus;
   };
 
   if (ability.attackKind && !ability.needsTarget) {
@@ -116,35 +148,59 @@ function fastScoreAbility(
   }
 
   if (ability.attackKind && target && target.team !== actor.team) {
-    return scoreHit(target) + (ability.slot > 1 ? 8 : 0);
+    // Мульти-удар / AoE-способности с выбором якорной цели.
+    if (actor.heroClassCode === 'Paladin' && ability.slot === 1) {
+      return scoreHit(target, 2);
+    }
+    if (actor.heroClassCode === 'Titan' && ability.slot === 2) {
+      const square = state.units.filter(
+        (u) =>
+          u.alive &&
+          u.team !== actor.team &&
+          !hasEffect(u, 'INVISIBLE') &&
+          !hasEffect(u, 'SANCTUM') &&
+          (u.column === target.column || u.column === target.column + 1)
+      );
+      return square.reduce((sum, enemy) => sum + scoreHit(enemy), 0) + 10;
+    }
+    return scoreHit(target) + (ability.slot > 1 ? 6 : 0);
   }
 
-  // Утилитарные способности (бафф, контроль, призыв, диспел) — даём высокий базовый пре-скор,
-  // чтобы они гарантированно попали в реальную симуляцию `applyAction`!
+  // Утилитарные способности (бафф, контроль, призыв, диспел) — умеренный пре-скор,
+  // чтобы они гарантированно попадали в 1-ply симуляцию (1 слот на группу), но не вытесняли
+  // реальные добивания в быстром роллауте.
   if (!ability.needsTarget) {
-    return state.stage <= 2 ? 62 : 52;
+    return state.stage <= 2 ? 48 : 40;
   }
   if (target && target.team !== actor.team) {
     const threat = unitThreatMultiplier(target);
     const notActed = !state.doneIds.includes(target.id) ? 14 : 0;
-    return 46 * threat + notActed;
+    return 44 * threat + notActed;
   }
   if (target && target.team === actor.team) {
     const threat = unitThreatMultiplier(target);
-    return (target.health / Math.max(1, target.maxHp) < 0.7 ? 50 : 40) * threat;
+    const hpRatio = target.health / Math.max(1, target.maxHp);
+    return (hpRatio < 0.5 ? 52 : hpRatio < 0.75 ? 42 : 30) * threat;
   }
-  return 32;
+  return 28;
 }
 
 /**
  * Собирает все легальные боевые кандидаты для активного юнита.
  */
-function collectCombatCandidates(state: BattleState, actor: BattleUnit): CandidateAction[] {
-  const summary = toBattleSummary(state);
+function collectCombatCandidates(
+  state: BattleState,
+  actor: BattleUnit
+): {
+  readonly candidates: CandidateAction[];
+  readonly hasProactiveAction: boolean;
+} {
   const candidates: CandidateAction[] = [];
+  const pilot = isPilotClass(actor.heroClassCode);
+  const abilities = pilot ? listPilotAbilities(state, actor) : [];
 
   // 1. Способности пилота.
-  for (const ability of summary.abilities) {
+  for (const ability of abilities) {
     if (ability.disabledReason !== null) {
       continue;
     }
@@ -179,25 +235,38 @@ function collectCombatCandidates(state: BattleState, actor: BattleUnit): Candida
   }
 
   // 2. Базовая атака / скилл (для саммонов и не-пилотных классов).
-  if (summary.abilities.length === 0) {
-    for (const targetId of summary.legalTargetIds) {
-      const target = state.units.find((u) => u.id === targetId) ?? null;
-      const threat = target ? unitThreatMultiplier(target) : 1;
-      const raw = target ? Math.max(1, actor.damage * (1 - Math.max(0, target.armor) / 100)) : 20;
-      const kill = target && target.health <= raw * 1.15 ? 85 * threat : 0;
+  if (!pilot) {
+    const basicTargets = attackTargets(state, actor, basicAttackKind(actor.heroClassCode));
+    for (const target of basicTargets) {
+      const threat = unitThreatMultiplier(target);
+      const est = estimateDamageRange(actor, target, { kind: 'melee' }, state);
+      const raw = ((est.minDamage + est.maxDamage) / 2) * (est.hitChance / 100);
+      const kill = raw > 0 && target.health <= raw * 1.15 ? 95 * threat : 0;
       candidates.push({
-        input: { playerId: actor.playerId, unitId: actor.id, action: 'attack', targetId },
+        input: {
+          playerId: actor.playerId,
+          unitId: actor.id,
+          action: 'attack',
+          targetId: target.id,
+        },
         preScore: raw * threat + kill,
         groupKey: 'attack',
       });
     }
-    for (const targetId of summary.legalSkillTargetIds) {
-      const target = state.units.find((u) => u.id === targetId) ?? null;
-      candidates.push({
-        input: { playerId: actor.playerId, unitId: actor.id, action: 'skill', targetId },
-        preScore: 45 * (target ? unitThreatMultiplier(target) : 1),
-        groupKey: 'skill',
-      });
+    const skill = classSkill(actor.heroClassCode);
+    if (skill.kind !== 'none') {
+      for (const target of listSkillTargets(state, actor)) {
+        candidates.push({
+          input: {
+            playerId: actor.playerId,
+            unitId: actor.id,
+            action: 'skill',
+            targetId: target.id,
+          },
+          preScore: 45 * unitThreatMultiplier(target),
+          groupKey: 'skill',
+        });
+      }
     }
   }
 
@@ -264,6 +333,8 @@ function collectCombatCandidates(state: BattleState, actor: BattleUnit): Candida
     }
   }
 
+  const hasProactiveAction = candidates.length > 0;
+
   // 4. Смена ряда.
   if (!hasEffect(actor, 'CHAINED')) {
     const targetRow = actor.row === ROW_FRONT ? 1 : 0;
@@ -271,9 +342,11 @@ function collectCombatCandidates(state: BattleState, actor: BattleUnit): Candida
       (u) => u.alive && u.team === actor.team && u.row === targetRow
     ).length;
     if (rowCount < state.rules.maxRowSize) {
+      const profile = getHeroTacticalProfile(actor.heroClassCode);
+      const movingToPreferred = targetRow === profile.preferredRow;
       candidates.push({
         input: { playerId: actor.playerId, unitId: actor.id, action: 'move' },
-        preScore: candidates.length === 0 ? 30 : 12,
+        preScore: !hasProactiveAction && movingToPreferred ? 26 : 8,
         groupKey: 'move',
       });
     }
@@ -282,18 +355,47 @@ function collectCombatCandidates(state: BattleState, actor: BattleUnit): Candida
   // 5. Защита и ожидание.
   candidates.push({
     input: { playerId: actor.playerId, unitId: actor.id, action: 'defend' },
-    preScore: 18,
+    preScore: hasProactiveAction ? 14 : 24,
     groupKey: 'defend',
   });
   if (!state.delayedPhase && !state.delayedIds.includes(actor.id)) {
     candidates.push({
       input: { playerId: actor.playerId, unitId: actor.id, action: 'wait' },
-      preScore: 16,
+      preScore: 10,
       groupKey: 'wait',
     });
   }
 
-  return candidates;
+  return { candidates, hasProactiveAction };
+}
+
+/**
+ * Вычисляет штраф за пассивное действие (`wait` / `defend` / `move`) с учётом контекста юнита.
+ * Если у юнита нет доступных способностей (например, Аббатиса без маны), `defend` (+50% резистов)
+ * не штрафуется, а бессмысленное метание `move` штрафуется — бот встаёт в защиту, а не бегает туда-сюда.
+ */
+function passiveActionPenalty(
+  actor: BattleUnit,
+  action: SimActionInput['action'],
+  hasProactiveAction: boolean
+): number {
+  if (action === 'wait') {
+    return WAIT_STALL_PENALTY;
+  }
+  if (action === 'defend') {
+    return hasProactiveAction ? DEFEND_PASSIVE_PENALTY : 0;
+  }
+  if (action === 'move') {
+    const profile = getHeroTacticalProfile(actor.heroClassCode);
+    const targetRow = actor.row === ROW_FRONT ? 1 : 0;
+    const strandedFrontliner =
+      !hasProactiveAction && profile.preferredRow === ROW_FRONT && targetRow === ROW_FRONT;
+    if (strandedFrontliner) {
+      return 0;
+    }
+    return hasProactiveAction ? MOVE_PASSIVE_PENALTY : MOVE_PASSIVE_PENALTY + 6;
+  }
+  return 0;
 }
 
 /**
@@ -397,9 +499,9 @@ function simulateActionWithSeed(
 }
 
 /**
- * Симметричный короткий роллаут (на `ROLLOUT_PLIES` полуходов для обеих сторон):
- * устраняет horizon effect (особенно перекос в сторону `wait`/`defend`) и оценивает
- * реальный эффект баффов, контроля, щитов и добиваний в следующих ходах.
+ * Симметричный роллаут (на `ROLLOUT_PLIES` полуходов для обеих сторон):
+ * использует точную формулу `estimateDamageRange` + фокус-файр на слабых/хилеров,
+ * чтобы Мастер заранее видел угрозу смерти своего хилера и ценил реальный эффект баффов/контроля.
  */
 function simulateSymmetricRollout(
   stateAfterBot: BattleState,
@@ -455,14 +557,24 @@ function simulateSymmetricRollout(
       if (!actor || !actor.alive) {
         break;
       }
-      // Берём сильнейшее по быстрой эвристике действие (без wait/move в роллауте, чтобы не затягивать).
-      const cands = collectCombatCandidates(sim, actor)
-        .filter((c) => c.input.action !== 'wait' && c.input.action !== 'move')
+      const { candidates, hasProactiveAction } = collectCombatCandidates(sim, actor);
+      const filtered = candidates
+        .filter((c) => {
+          if (c.input.action === 'wait' || c.input.action === 'move') {
+            return false;
+          }
+          if (hasProactiveAction && c.input.action === 'defend') {
+            return false;
+          }
+          return true;
+        })
         .sort((a, b) => b.preScore - a.preScore);
 
+      const pool =
+        filtered.length > 0 ? filtered : candidates.sort((a, b) => b.preScore - a.preScore);
       let applied = false;
-      for (let i = 0; i < Math.min(4, cands.length); i += 1) {
-        if (applyAction(sim, cands[i]!.input).ok) {
+      for (let i = 0; i < Math.min(4, pool.length); i += 1) {
+        if (applyAction(sim, pool[i]!.input).ok) {
           applied = true;
           break;
         }
@@ -607,7 +719,6 @@ export function chooseMasterPerkAction(
 
   const scorePerk = (perkId: string, kind: 'item' | 'other'): number => {
     if (kind === 'item') {
-      // Очень полезно иметь хотя бы одного носителя расходников/артефактов/реликвий/свитков в команде.
       const alreadyCovered = teamPerks.has(perkId);
       const priority: Record<string, number> = {
         MISC: 48,
@@ -736,21 +847,16 @@ export function chooseMasterFairAction(
     const price = Math.max(1, buyPrice(item.cost, merchant));
     const owned = ownedCounts.get(item.code) ?? 0;
     let score = item.tier * 28 + item.cost * 0.08;
-    // Избегаем скупки кучи одинаковых предметов.
     score -= owned * 24;
-    // При просадке HP ценим лечебные/союзные расходники и реликвии.
     if (avgHpRatio < 0.72 && (item.target === 'ally' || item.target === 'self')) {
       score += 22;
     }
-    // Посохи (категория 8) многоразовые — очень высокий ROI.
     if (item.category === 8) {
       score += 26;
     }
-    // Артефакты и реликвии — сильные в мид/лейт-гейме.
     if (item.category === 5 || item.category === 6) {
       score += 14;
     }
-    // Небольшой бонус за эффективность по золоту.
     score += Math.min(18, (item.tier * 40) / price);
     return score;
   };
@@ -766,7 +872,7 @@ export function chooseMasterFairAction(
 
 /**
  * Основная точка входа боевого ИИ уровня `master`:
- * 1-ply мульти-сид симуляция + выборочный 2-ply просчёт ответа соперника в бюджете времени.
+ * 1-ply мульти-сид симуляция + симметричный 5-ply роллаут на топ-кандидатах в бюджете времени.
  */
 export function chooseMasterBotAction(
   state: BattleState,
@@ -796,7 +902,7 @@ export function chooseMasterBotAction(
     return null;
   }
 
-  const allCandidates = collectCombatCandidates(state, actor);
+  const { candidates: allCandidates, hasProactiveAction } = collectCombatCandidates(state, actor);
   if (allCandidates.length === 0) {
     return null;
   }
@@ -837,7 +943,6 @@ export function chooseMasterBotAction(
       if (s === 0 || !representativeState) {
         representativeState = sim.nextState;
       }
-      // Детерминированные действия (wait, defend, move) не требуют 3 прогонов RNG.
       if (
         cand.input.action === 'wait' ||
         cand.input.action === 'defend' ||
@@ -848,12 +953,7 @@ export function chooseMasterBotAction(
     }
 
     if (validRuns > 0 && representativeState) {
-      const actionPenalty =
-        cand.input.action === 'wait'
-          ? WAIT_STALL_PENALTY
-          : cand.input.action === 'defend'
-            ? DEFEND_PASSIVE_PENALTY
-            : 0;
+      const actionPenalty = passiveActionPenalty(actor, cand.input.action, hasProactiveAction);
       results.push({
         input: cand.input,
         eval1: scoreSum / validRuns - actionPenalty,
@@ -873,7 +973,7 @@ export function chooseMasterBotAction(
     return results[0]!.input;
   }
 
-  // Шаг 2: Симметричный 3-ply роллаут на топ-M кандидатах (в 2 сидах для устойчивости к RNG).
+  // Шаг 2: Симметричный 5-ply роллаут на топ-M кандидатах (в 2 сидах для устойчивости к RNG).
   const topCount = Math.min(TOP_FOR_ROLLOUT, results.length);
   let bestInput = results[0]!.input;
   let bestCombined = Number.NEGATIVE_INFINITY;
@@ -885,13 +985,8 @@ export function chooseMasterBotAction(
       const r1 = simulateSymmetricRollout(item.sampleState, botTeam, baseSeed + 9001 + i * 41);
       const r2 = simulateSymmetricRollout(item.sampleState, botTeam, baseSeed + 19007 + i * 73);
       const rolloutAvg = (r1 + r2) / 2;
-      const actionPenalty =
-        item.input.action === 'wait'
-          ? WAIT_STALL_PENALTY
-          : item.input.action === 'defend'
-            ? DEFEND_PASSIVE_PENALTY
-            : 0;
-      combined = item.eval1 * 0.4 + (rolloutAvg - actionPenalty) * 0.6;
+      const actionPenalty = passiveActionPenalty(actor, item.input.action, hasProactiveAction);
+      combined = item.eval1 * 0.42 + (rolloutAvg - actionPenalty) * 0.58;
     }
     if (combined > bestCombined) {
       bestCombined = combined;

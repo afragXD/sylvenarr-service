@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import { heroSeeds } from '../../../prisma/seed-data/heroes';
 import { withSeed } from '../combat/test/seededRandom';
 import type { DraftHeroRef, DraftPick } from '../draft/types';
-import { chooseCounterDraftPick } from './counter-draft';
+import { chooseCounterDraftPick, predictEnemyArchetypes } from './counter-draft';
 import { getHeroTacticalProfile } from './hero-profiles';
 
 const ALL_HEROES: ReadonlyArray<DraftHeroRef> = heroSeeds.map((h) => ({
@@ -178,5 +178,153 @@ describe('chooseCounterDraftPick', () => {
     expect(choiceB).not.toBeNull();
     // Один и тот же seed → одинаковый выбор, потому что скрытые пресеты не подглядываются.
     expect(choiceA!.hero.code).toBe(choiceB!.hero.code);
+  });
+
+  test('в слепом 4v4 драфте (скрытый пресет) собирает разнообразные отряды и не спамит Титана', () => {
+    const presetPicks: DraftPick[] = [
+      makePick('human', 'Pyro', 1, 0, 'preset'),
+      makePick('human', 'Pyro', 2, 0, 'preset'),
+      makePick('human', 'Pyro', 3, 1, 'preset'),
+      makePick('human', 'Pyro', 4, 1, 'preset'),
+    ];
+    const heroCounts = new Map<string, number>();
+
+    for (let seed = 1; seed <= 20; seed += 1) {
+      const picks = [...presetPicks];
+      let order = picks.length + 1;
+      const botTeam: DraftHeroRef[] = [];
+      withSeed(seed * 97, () => {
+        while (true) {
+          const choice = chooseCounterDraftPick({
+            picks,
+            botPlayerId: 'bot',
+            enemyPlayerId: 'human',
+            heroes: ALL_HEROES,
+            difficulty: 'master',
+            limits: { initialTeamSize: 4, maxRowSize: 3, heroDupes: 'allow' },
+          });
+          if (!choice) {
+            break;
+          }
+          botTeam.push(choice.hero);
+          picks.push({
+            id: `bot-${seed}-${order}`,
+            playerId: 'bot',
+            heroClassCode: choice.hero.code,
+            displayName: choice.hero.displayName,
+            size: choice.hero.size,
+            row: choice.row,
+            pickOrder: order,
+            source: 'draft',
+          });
+          order += 1;
+        }
+      });
+      // Никогда не берёт двух гигантов в 4v4.
+      const giants = botTeam.filter((h) => h.size >= 2).length;
+      expect(giants).toBeLessThanOrEqual(1);
+      for (const h of botTeam) {
+        heroCounts.set(h.code, (heroCounts.get(h.code) ?? 0) + 1);
+      }
+    }
+
+    // Широкое разнообразие героев и отсутствие спама Титана.
+    expect(heroCounts.size).toBeGreaterThanOrEqual(12);
+    expect(heroCounts.get('Titan') ?? 0).toBeLessThanOrEqual(6);
+  });
+
+  test('в открытом 4v4 контрпик-драфте не стакает двух гигантов и три дубля одного класса', () => {
+    const enemyPicks: DraftPick[] = [
+      makePick('human', 'Herbalist', 1, 1),
+      makePick('human', 'Marauder', 2, 1),
+      makePick('human', 'Marauder', 3, 1),
+      makePick('human', 'Inquisitor', 4, 0),
+    ];
+    const picks = [...enemyPicks];
+    const botCodes: string[] = [];
+    let giantCount = 0;
+
+    withSeed(123, () => {
+      let order = picks.length + 1;
+      while (true) {
+        const choice = chooseCounterDraftPick({
+          picks,
+          botPlayerId: 'bot',
+          enemyPlayerId: 'human',
+          heroes: ALL_HEROES,
+          difficulty: 'master',
+          limits: { initialTeamSize: 4, maxRowSize: 3, heroDupes: 'allow' },
+        });
+        if (!choice) {
+          break;
+        }
+        botCodes.push(choice.hero.code);
+        if (choice.hero.size >= 2) {
+          giantCount += 1;
+        }
+        picks.push({
+          id: `b-${order}`,
+          playerId: 'bot',
+          heroClassCode: choice.hero.code,
+          displayName: choice.hero.displayName,
+          size: choice.hero.size,
+          row: choice.row,
+          pickOrder: order,
+          source: 'draft',
+        });
+        order += 1;
+      }
+    });
+
+    expect(giantCount).toBeLessThanOrEqual(1);
+    const maxSame = Math.max(...botCodes.map((code) => botCodes.filter((c) => c === code).length));
+    expect(maxSame).toBeLessThanOrEqual(2);
+    expect(botCodes.some((code) => getHeroTacticalProfile(code).roles.includes('healer'))).toBe(
+      true
+    );
+  });
+
+  test('предиктивный контрпик: по ранним пикам соперника распознаёт вероятный архетип билда', () => {
+    expect(predictEnemyArchetypes(['Herbalist'])[0]?.id).toBe('phys_hypercarry');
+    expect(predictEnemyArchetypes(['GoldGolem'])[0]?.id).toBe('magic_burst');
+    expect(predictEnemyArchetypes(['Archlich'])[0]?.id).toBe('undead_attrition');
+    expect(predictEnemyArchetypes(['Demiurge'])[0]?.id).toBe('clone_carry');
+    expect(predictEnemyArchetypes(['OrcKing'])[0]?.id).toBe('summon_swarm');
+    expect(predictEnemyArchetypes([])).toEqual([]);
+  });
+
+  test('против раннего GoldGolem (1/4) предвосхищает маг-билд, но всё равно не берёт чистых магов под REFLECTION', () => {
+    const picks: DraftPick[] = [makePick('human', 'GoldGolem', 1, 0)];
+    const pureMages = new Set(['Pyro', 'Archlich', 'Demiurge', 'Witch', 'Specter']);
+    const smartAntiGolemMagic = new Set([
+      'Inquisitor',
+      'DemonLord',
+      'Detective',
+      'Marauder',
+      'Assassin',
+      'Knight',
+      'OrcKing',
+      'GoldGolem',
+    ]);
+
+    let smartHits = 0;
+    for (let seed = 1; seed <= 12; seed += 1) {
+      const choice = withSeed(seed * 29, () =>
+        chooseCounterDraftPick({
+          picks,
+          botPlayerId: 'bot',
+          enemyPlayerId: 'human',
+          heroes: ALL_HEROES,
+          difficulty: 'master',
+          limits: { initialTeamSize: 4, maxRowSize: 3, heroDupes: 'allow' },
+        })
+      );
+      expect(choice).not.toBeNull();
+      expect(pureMages.has(choice!.hero.code)).toBe(false);
+      if (smartAntiGolemMagic.has(choice!.hero.code)) {
+        smartHits += 1;
+      }
+    }
+    expect(smartHits).toBeGreaterThanOrEqual(9);
   });
 });

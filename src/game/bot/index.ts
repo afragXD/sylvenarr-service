@@ -2,6 +2,9 @@ export {
   type CounterDraftChoice,
   type CounterDraftInput,
   chooseCounterDraftPick,
+  type EnemyArchetypeId,
+  type PredictedEnemyArchetype,
+  predictEnemyArchetypes,
 } from './counter-draft';
 export {
   getHeroTacticalProfile,

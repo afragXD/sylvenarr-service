@@ -85,7 +85,8 @@ function fallbackBotBattleAction(state: BattleState, botPlayerId: string): SimAc
     if (!actor || actor.playerId !== botPlayerId) {
       return null;
     }
-    const first = prompt.options[0]!;
+    const cancelOpt = prompt.options.find((opt) => opt.id === 'cancel');
+    const first = cancelOpt ?? prompt.options[0]!;
     return (prompt.source ?? 'ability') === 'item'
       ? {
           playerId: botPlayerId,

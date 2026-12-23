@@ -32,6 +32,295 @@ const WEIGHT_EXPLICIT_WEAK = -15;
 const WEIGHT_ENEMY_COUNTERS_US = -12;
 
 /**
+ * Синергичные пары героев в одном отряде бота (симметрично поощряются на драфте).
+ */
+const SYNERGY_PAIRS: ReadonlyArray<readonly [string, string, number]> = [
+  // Травница (бафф физического урона) + мощные физ-керри
+  ['Herbalist', 'Assassin', 10],
+  ['Herbalist', 'Marauder', 10],
+  ['Herbalist', 'Titan', 11],
+  ['Herbalist', 'DemonLord', 10],
+  ['Herbalist', 'Knight', 9],
+  ['Herbalist', 'Antipaladin', 9],
+  ['Herbalist', 'OrcKing', 9],
+  ['Herbalist', 'Detective', 8],
+  // Оракул (доп. ход + макс ХП + мана) + ключевые гиперкерри/маги
+  ['Oracle', 'DemonLord', 10],
+  ['Oracle', 'Pyro', 9],
+  ['Oracle', 'Archlich', 9],
+  ['Oracle', 'Demiurge', 9],
+  ['Oracle', 'Dracolich', 9],
+  ['Oracle', 'Antipaladin', 8],
+  // Белый маг (клоны сильных союзников)
+  ['Demiurge', 'DemonLord', 10],
+  ['Demiurge', 'Dracolich', 10],
+  ['Demiurge', 'Pyro', 8],
+  ['Demiurge', 'Assassin', 8],
+  ['Demiurge', 'Titan', 8],
+  // Золотой голем (Резонанс силы +power отряду) + маги
+  ['GoldGolem', 'Pyro', 9],
+  ['GoldGolem', 'Archlich', 9],
+  ['GoldGolem', 'Incub', 9],
+  ['GoldGolem', 'Demiurge', 8],
+  ['GoldGolem', 'Witch', 8],
+  // Патриарх (Святилище + воскрешение) + хрупкие керри
+  ['Patriarch', 'Assassin', 9],
+  ['Patriarch', 'Detective', 8],
+  ['Patriarch', 'Pyro', 8],
+  ['Patriarch', 'Marauder', 8],
+  ['Patriarch', 'Incub', 8],
+  // Нежить / воскрешение / призывы
+  ['Archlich', 'Dracolich', 9],
+  ['Archlich', 'GhostWarrior', 8],
+  ['Archlich', 'EvilTree', 7],
+  ['Incub', 'OrcKing', 8],
+  ['Incub', 'DemonLord', 7],
+  ['Paladin', 'Abbess', 6],
+  ['Paladin', 'Detective', 6],
+  ['Knight', 'Marauder', 6],
+];
+
+/**
+ * Мета-архетипы для слепого первого пика (когда соперник загрузил скрытый пресет
+ * или бот ходит первым). Обеспечивают разнообразие и силу отрядов без подглядывания.
+ */
+const BLIND_ARCHETYPE_POOLS: ReadonlyArray<{
+  readonly weight: number;
+  readonly anchors: ReadonlyArray<string>;
+}> = [
+  // 1. Физический темп / пробой и бурст (4 юнита)
+  {
+    weight: 22,
+    anchors: ['Paladin', 'Knight', 'Antipaladin', 'Assassin', 'Marauder', 'Detective'],
+  },
+  // 2. Магический контроль / AoE (4 юнита)
+  { weight: 22, anchors: ['Pyro', 'Incub', 'Demiurge', 'Witch', 'GoldGolem'] },
+  // 3. Нежить и истощение
+  { weight: 16, anchors: ['Archlich', 'Dracolich', 'Witch', 'Antipaladin'] },
+  // 4. Брузеры + призывы / давление
+  { weight: 18, anchors: ['OrcKing', 'Inquisitor', 'Knight', 'Marauder', 'DemonLord'] },
+  // 5. Анти-мета контроль + сильный хил
+  { weight: 14, anchors: ['GoldGolem', 'Patriarch', 'Abbess', 'Detective', 'Paladin'] },
+  // 6. Гигант-гиперкерри (только ~8% игр, распределено между тремя гигантами!)
+  { weight: 8, anchors: ['DemonLord', 'Dracolich', 'Titan'] },
+];
+
+export type EnemyArchetypeId =
+  | 'phys_hypercarry'
+  | 'magic_burst'
+  | 'undead_attrition'
+  | 'clone_carry'
+  | 'summon_swarm'
+  | 'sustain_turtle';
+
+export type PredictedEnemyArchetype = {
+  readonly id: EnemyArchetypeId;
+  /** Уверенность 0..1 на основе уже открытых пиков соперника. */
+  readonly confidence: number;
+};
+
+type EnemyArchetypeSpec = {
+  readonly id: EnemyArchetypeId;
+  /** Сигнальные герои соперника и вес их вклада в распознавание билда. */
+  readonly signals: Readonly<Record<string, number>>;
+  /** Вероятные будущие герои, которых соперник доберёт в этот билд (для расчёта превентивной контры). */
+  readonly expectedFollowups: ReadonlyArray<string>;
+  /** Прямые герои-контры к данному архетипу (бонус на упреждение). */
+  readonly proactiveCounters: ReadonlyArray<string>;
+  /** Герои, которые плохо зайдут, если соперник достроит этот архетип (штраф). */
+  readonly proactiveAvoid: ReadonlyArray<string>;
+};
+
+/**
+ * Карта мета-архетипов соперника: по 1–2 ранним пикам бот предсказывает,
+ * какой билд строит игрок, и готовит контрпик на упреждение.
+ */
+const ENEMY_ARCHETYPES: ReadonlyArray<EnemyArchetypeSpec> = [
+  {
+    id: 'phys_hypercarry',
+    signals: {
+      Herbalist: 0.78,
+      Assassin: 0.55,
+      Marauder: 0.5,
+      Antipaladin: 0.45,
+      Detective: 0.4,
+      Titan: 0.5,
+      Knight: 0.4,
+    },
+    expectedFollowups: ['Titan', 'Assassin', 'Marauder', 'DemonLord', 'Antipaladin', 'Patriarch'],
+    proactiveCounters: ['GhostWarrior', 'DemonLord', 'Mermaid', 'Witch', 'EvilTree', 'Knight'],
+    proactiveAvoid: ['Oracle', 'BeerElemental'],
+  },
+  {
+    id: 'magic_burst',
+    signals: {
+      GoldGolem: 0.68,
+      Pyro: 0.62,
+      Incub: 0.58,
+      Demiurge: 0.5,
+      Witch: 0.48,
+      Oracle: 0.35,
+    },
+    expectedFollowups: ['Pyro', 'Incub', 'Demiurge', 'Witch', 'Archlich', 'Oracle'],
+    proactiveCounters: ['Inquisitor', 'DemonLord', 'GoldGolem', 'Marauder', 'Assassin', 'Abbess'],
+    proactiveAvoid: ['EvilTree', 'OrcKing'],
+  },
+  {
+    id: 'undead_attrition',
+    signals: {
+      Archlich: 0.78,
+      Dracolich: 0.72,
+      GhostWarrior: 0.58,
+      Specter: 0.48,
+      EvilTree: 0.42,
+    },
+    expectedFollowups: ['Archlich', 'Dracolich', 'GhostWarrior', 'Demiurge', 'Witch'],
+    proactiveCounters: ['Paladin', 'Pyro', 'Abbess', 'Angel', 'Patriarch', 'Inquisitor'],
+    proactiveAvoid: ['Mermaid', 'Antipaladin', 'Archlich'],
+  },
+  {
+    id: 'clone_carry',
+    signals: {
+      Demiurge: 0.72,
+      Oracle: 0.58,
+      DemonLord: 0.42,
+      Dracolich: 0.42,
+      Titan: 0.38,
+    },
+    expectedFollowups: ['DemonLord', 'Dracolich', 'Demiurge', 'Oracle', 'Pyro'],
+    proactiveCounters: ['Inquisitor', 'Assassin', 'Detective', 'GoldGolem', 'Marauder', 'Witch'],
+    proactiveAvoid: ['BeerElemental', 'Specter'],
+  },
+  {
+    id: 'summon_swarm',
+    signals: {
+      OrcKing: 0.72,
+      Archlich: 0.55,
+      Incub: 0.48,
+      Demiurge: 0.42,
+    },
+    expectedFollowups: ['OrcKing', 'Incub', 'Archlich', 'Demiurge', 'DemonLord'],
+    proactiveCounters: ['Pyro', 'DemonLord', 'Dracolich', 'Incub', 'Marauder', 'Knight'],
+    proactiveAvoid: ['Specter', 'GhostWarrior'],
+  },
+  {
+    id: 'sustain_turtle',
+    signals: {
+      Patriarch: 0.66,
+      Abbess: 0.6,
+      Angel: 0.6,
+      Oracle: 0.52,
+      Mermaid: 0.45,
+    },
+    expectedFollowups: ['Patriarch', 'Herbalist', 'Titan', 'Paladin', 'DemonLord', 'Abbess'],
+    proactiveCounters: ['EvilTree', 'Assassin', 'Antipaladin', 'Witch', 'Incub', 'Marauder'],
+    proactiveAvoid: ['BeerElemental'],
+  },
+];
+
+/**
+ * Распознаёт вероятные архетипы билда соперника по его уже открытым пикам.
+ * Возвращает архетипы с уверенностью >= 0.35, отсортированные по убыванию.
+ */
+export function predictEnemyArchetypes(
+  visibleEnemyCodes: ReadonlyArray<string>
+): PredictedEnemyArchetype[] {
+  if (visibleEnemyCodes.length === 0) {
+    return [];
+  }
+  const results: PredictedEnemyArchetype[] = [];
+  for (const spec of ENEMY_ARCHETYPES) {
+    let raw = 0;
+    for (const code of visibleEnemyCodes) {
+      raw += spec.signals[code] ?? 0;
+    }
+    const confidence = Math.min(1, raw);
+    if (confidence >= 0.35) {
+      results.push({ id: spec.id, confidence });
+    }
+  }
+  results.sort((a, b) => b.confidence - a.confidence);
+  return results.slice(0, 2);
+}
+
+/**
+ * Оценивает превентивную контру к ожидаемому будущему билду соперника.
+ * Работает только пока у соперника остались незанятые слоты (в завершённом драфте и при скрытом пресете = 0).
+ */
+function scorePredictiveCounters(input: {
+  readonly candidate: HeroTacticalProfile;
+  readonly visibleEnemyCodes: ReadonlyArray<string>;
+  readonly predicted: ReadonlyArray<PredictedEnemyArchetype>;
+  readonly enemyRemainingRatio: number;
+}): number {
+  const { candidate, visibleEnemyCodes, predicted, enemyRemainingRatio } = input;
+  if (predicted.length === 0 || enemyRemainingRatio <= 0) {
+    return 0;
+  }
+
+  const alreadyVisible = new Set(visibleEnemyCodes);
+  let total = 0;
+
+  for (const pred of predicted) {
+    const spec = ENEMY_ARCHETYPES.find((item) => item.id === pred.id);
+    if (!spec) {
+      continue;
+    }
+    let archScore = 0;
+
+    // 1. Прямая превентивная контра / избегание под архетип.
+    if (spec.proactiveCounters.includes(candidate.code)) {
+      archScore += 9;
+    }
+    if (spec.proactiveAvoid.includes(candidate.code)) {
+      archScore -= 8;
+    }
+
+    // 2. Усреднённый прогноз матчапа против ещё НЕ пикнутых вероятных напарников врага.
+    const unseenFollowups = spec.expectedFollowups.filter((code) => !alreadyVisible.has(code));
+    if (unseenFollowups.length > 0) {
+      let followupSum = 0;
+      for (const expectedEnemy of unseenFollowups) {
+        followupSum += scoreMatchupPair(candidate, expectedEnemy);
+      }
+      archScore += (followupSum / unseenFollowups.length) * 0.45;
+    }
+
+    total += archScore * pred.confidence;
+  }
+
+  // Масштабируем по доле ещё не выбранных слотов врага и держим в безопасном капе,
+  // чтобы прогноз дополнял, а не перебивал уже открытые угрозы.
+  const scaled = total * enemyRemainingRatio;
+  return Math.max(-12, Math.min(14, scaled));
+}
+
+function isRealDamageDealer(profile: HeroTacticalProfile): boolean {
+  if (
+    profile.primaryRole === 'mage' ||
+    profile.primaryRole === 'rangedDps' ||
+    profile.primaryRole === 'assassin' ||
+    profile.primaryRole === 'meleeDps'
+  ) {
+    return true;
+  }
+  return profile.code === 'DemonLord' || profile.code === 'Dracolich' || profile.code === 'Titan';
+}
+
+function synergyBonus(candidateCode: string, botPicks: ReadonlyArray<DraftPick>): number {
+  let total = 0;
+  const allyCodes = new Set(botPicks.map((p) => p.heroClassCode));
+  for (const [a, b, bonus] of SYNERGY_PAIRS) {
+    if (candidateCode === a && allyCodes.has(b)) {
+      total += bonus;
+    } else if (candidateCode === b && allyCodes.has(a)) {
+      total += bonus;
+    }
+  }
+  return Math.min(18, total);
+}
+
+/**
  * Оценивает, насколько хорошо `candidate` контрит одного видимого врага `enemyCode`.
  */
 function scoreMatchupPair(candidate: HeroTacticalProfile, enemyCode: string): number {
@@ -49,50 +338,54 @@ function scoreMatchupPair(candidate: HeroTacticalProfile, enemyCode: string): nu
     score += WEIGHT_ENEMY_COUNTERS_US;
   }
 
-  // 2. Анализ стихийных/статусных резистов врага против наших источников урона.
+  // 2. Анализ стихийных/статусных резистов врага против наших источников урона (с капом).
   const enemyResists = resistsForClass(enemyCode);
+  let offenseResistScore = 0;
   for (const src of candidate.offenseSources) {
     const entry = enemyResists[src];
     if (!entry) {
       continue;
     }
     if (entry.immune) {
-      score -= 14;
+      offenseResistScore -= 14;
       continue;
     }
     if (entry.value < 0) {
-      // Уязвимость врага (например, FIRE -20 или HOLY -35 у нежити).
-      score += Math.abs(entry.value) * 0.45;
+      offenseResistScore += Math.abs(entry.value) * 0.45;
     } else if (entry.value >= 50) {
-      score -= entry.value * 0.22;
+      offenseResistScore -= entry.value * 0.22;
     } else if (entry.value >= 25) {
-      score -= entry.value * 0.12;
+      offenseResistScore -= entry.value * 0.12;
     }
     if (entry.wardCharges && entry.wardCharges > 0) {
-      score -= 4;
+      offenseResistScore -= 4;
     }
   }
+  score += Math.max(-18, Math.min(14, offenseResistScore));
 
-  // 3. Обратная проверка: наши стартовые резисты и раса против источников урона врага.
+  // 3. Обратная проверка: наши стартовые резисты против источников урона врага (с капом,
+  // чтобы герои с 4–5 мелкими резистами вроде Титана не выигрывали каждый матчап пассивно).
   const ownResists = resistsForClass(candidate.code);
+  let defenseResistScore = 0;
   for (const src of enemy.offenseSources) {
     const entry = ownResists[src];
     if (!entry) {
       continue;
     }
     if (entry.immune) {
-      score += 11;
+      defenseResistScore += 10;
       continue;
     }
     if (entry.value >= 25) {
-      score += entry.value * 0.16;
+      defenseResistScore += entry.value * 0.14;
     } else if (entry.value < 0) {
-      score -= Math.abs(entry.value) * 0.3;
+      defenseResistScore -= Math.abs(entry.value) * 0.3;
     }
     if (entry.wardCharges && entry.wardCharges > 0) {
-      score += 3;
+      defenseResistScore += 2.5;
     }
   }
+  score += Math.max(-14, Math.min(10, defenseResistScore));
 
   // 4. Расовые и механик-контры.
   if (candidate.traits.includes('antiUnholy') && isUnholyClass(enemyCode)) {
@@ -122,7 +415,7 @@ function scoreMatchupPair(candidate: HeroTacticalProfile, enemyCode: string): nu
       candidate.traits.includes('aoe') ||
       candidate.damageKind === 'magic'
     ) {
-      score += 9;
+      score += 8;
     }
   }
   if (enemy.traits.includes('heavyHeal')) {
@@ -130,7 +423,7 @@ function scoreMatchupPair(candidate: HeroTacticalProfile, enemyCode: string): nu
       score += 13;
     }
     if (candidate.traits.includes('backlineReach')) {
-      score += 6;
+      score += 5;
     }
   }
   if (enemy.traits.includes('summons') && candidate.traits.includes('aoe')) {
@@ -160,10 +453,23 @@ function scoreOwnComposition(input: {
   const { candidate, heroSize, botPicks, initialTeamSize, remainingSize, fairEnabled } = input;
   const botProfiles = botPicks.map((pick) => getHeroTacticalProfile(pick.heroClassCode));
 
-  const frontCount = botProfiles.filter((p) => p.traits.includes('frontliner')).length;
+  const frontSlots = botPicks.reduce(
+    (sum, pick) =>
+      sum +
+      (getHeroTacticalProfile(pick.heroClassCode).traits.includes('frontliner') ? pick.size : 0),
+    0
+  );
+  const giantCount = botPicks.filter((pick) => pick.size >= 2).length;
   const healerCount = botProfiles.filter((p) => p.roles.includes('healer')).length;
   const supportOnlyCount = botProfiles.filter(
     (p) => p.primaryRole === 'healer' || p.primaryRole === 'support'
+  ).length;
+  const dpsCount = botProfiles.filter((p) => isRealDamageDealer(p)).length;
+  const rangedOrMageCount = botProfiles.filter(
+    (p) =>
+      p.primaryRole === 'mage' ||
+      p.primaryRole === 'rangedDps' ||
+      p.traits.includes('backlineReach')
   ).length;
   const physicalCount = botProfiles.filter(
     (p) => p.damageKind === 'physical' || p.damageKind === 'hybrid'
@@ -175,54 +481,89 @@ function scoreOwnComposition(input: {
 
   let score = 0;
 
-  // Избегаем дублирования одинаковых классов, если правила допускают дубли (разнообразнее и устойчивее к контрпикам).
-  if (sameClassCount > 0) {
-    score -= 14 * sameClassCount;
+  // Жёстко пресекаем спам одинаковых классов (например, 3× Инквизитора или 2× Титана).
+  if (sameClassCount === 1) {
+    score -= 24;
+  } else if (sameClassCount >= 2) {
+    score -= 52 * sameClassCount;
   }
 
   const isFront = candidate.traits.includes('frontliner');
   const isHealer = candidate.roles.includes('healer');
   const isSupportPrimary =
     candidate.primaryRole === 'healer' || candidate.primaryRole === 'support';
+  const isDps = isRealDamageDealer(candidate);
+  const isRangedOrMage =
+    candidate.primaryRole === 'mage' ||
+    candidate.primaryRole === 'rangedDps' ||
+    candidate.traits.includes('backlineReach');
   const slotsLeftAfter = remainingSize - heroSize;
 
-  // Критично иметь хотя бы одного фронтовика в отряде от 2 слотов.
-  if (initialTeamSize >= 2 && frontCount === 0) {
-    if (isFront) {
-      score += slotsLeftAfter === 0 ? 28 : 16;
-    } else if (slotsLeftAfter === 0) {
-      score -= 22;
+  // Гиганты (size = 2) отнимают целый ход за раунд (3 юнита вместо 4 в 4v4).
+  // Никогда не стакаем 2 гигантов в 4v4/5v5, и не даём гиганту съесть последние 2 слота без хилера.
+  if (heroSize >= 2) {
+    if (giantCount >= 1 && initialTeamSize <= 5) {
+      score -= 48;
+    } else if (initialTeamSize >= 3 && healerCount === 0 && slotsLeftAfter === 0) {
+      score -= 24;
+    } else if (initialTeamSize === 3) {
+      score -= 12;
+    } else if (initialTeamSize >= 4) {
+      score -= 8;
     }
-  } else if (initialTeamSize >= 4 && frontCount < 2 && isFront) {
-    score += 7;
-  } else if (frontCount >= 2 && isFront && initialTeamSize <= 4) {
-    score -= 5;
   }
 
-  // Первый хилер/саппорт в отряде >= 3 очень полезен, второй — обычно лишний.
+  // Критично иметь хотя бы одного фронтовика в отряде от 2 слотов.
+  if (initialTeamSize >= 2 && frontSlots === 0) {
+    if (isFront) {
+      score += slotsLeftAfter === 0 ? 28 : 14;
+    } else if (slotsLeftAfter === 0) {
+      score -= 24;
+    }
+  } else if (initialTeamSize >= 4 && frontSlots === 1 && isFront && heroSize === 1) {
+    // Второй 1-слотовый фронтовик в 4v4 полезен, но гигант (frontSlots=2) второй линии уже не требует.
+    score += 5;
+  } else if (frontSlots >= 2 && isFront && initialTeamSize <= 4) {
+    score -= 10;
+  }
+
+  // Гарантируем реальное боевое давление (DPS-ядро), чтобы не выходили пассивные составы «танк + хил + саппорт».
   if (initialTeamSize >= 3) {
-    if (isHealer && healerCount === 0) {
-      score += 11;
-    } else if (isHealer && healerCount >= 1) {
-      score -= 14;
+    if (dpsCount === 0 && slotsLeftAfter <= 1) {
+      score += isDps ? 18 : -16;
+    } else if (initialTeamSize >= 4 && dpsCount < 2 && slotsLeftAfter === 0) {
+      score += isDps ? 14 : -12;
+    }
+    if (rangedOrMageCount === 0 && botPicks.length >= 1 && isRangedOrMage) {
+      score += 8;
+    }
+  }
+
+  // В отряде от 3 слотов наличие хотя бы 1 реального хилера критично для выживания против фокус-файра.
+  if (initialTeamSize >= 3) {
+    if (healerCount === 0) {
+      if (isHealer) {
+        score += slotsLeftAfter === 0 ? 30 : 15;
+      } else if (slotsLeftAfter === 0) {
+        score -= 24;
+      }
+    } else if (isHealer) {
+      score -= 18;
     }
     if (isSupportPrimary && supportOnlyCount >= 1 && initialTeamSize <= 4) {
-      score -= 10;
+      score -= 12;
     }
   } else if (initialTeamSize === 1 && isSupportPrimary && candidate.damageKind === 'support') {
-    // В 1v1 чистый саппорт без урона слаб.
-    score -= 25;
+    score -= 28;
   }
 
-  // Разнообразие типов урона (физика + магия), чтобы враг не закрылся одним резистом/бронёй.
+  // Разнообразие типов урона (физика + магия): гибрид получает бонус ТОЛЬКО когда чего-то не хватает.
   if (botProfiles.length >= 1) {
     if (candidate.damageKind === 'magic' && magicCount === 0 && physicalCount > 0) {
       score += 8;
-    }
-    if (candidate.damageKind === 'physical' && physicalCount === 0 && magicCount > 0) {
+    } else if (candidate.damageKind === 'physical' && physicalCount === 0 && magicCount > 0) {
       score += 8;
-    }
-    if (candidate.damageKind === 'hybrid') {
+    } else if (candidate.damageKind === 'hybrid' && (magicCount === 0 || physicalCount === 0)) {
       score += 4;
     }
   }
@@ -232,19 +573,32 @@ function scoreOwnComposition(input: {
     score += 7;
   }
 
-  // Синергии: танки + хилеры, а также не оставлять "мёртвый" остаток под гиганта.
-  if (isHealer && frontCount >= 1) {
-    score += 6;
+  // Синергии отряда (Травница + физ-керри, Голем + маги, Оракул/Демиург + гиперкерри и т.п.).
+  score += synergyBonus(candidate.code, botPicks);
+
+  if (isHealer && frontSlots >= 1) {
+    score += 4;
   }
-  if (isFront && healerCount >= 1) {
+  if (isFront && healerCount >= 1 && frontSlots === 0) {
     score += 5;
-  }
-  if (heroSize === 2 && initialTeamSize === 3 && botPicks.length === 0) {
-    // В 3-слотовом отряде гигант (2) + саппорт/керри (1) — рабочая, но чуть рискованная связка.
-    score += 2;
   }
 
   return score;
+}
+
+/**
+ * Выбирает случайный архетип для слепого первого пика бота (разнообразие против скрытых пресетов).
+ */
+function pickBlindArchetypeAnchors(): ReadonlySet<string> {
+  const totalWeight = BLIND_ARCHETYPE_POOLS.reduce((sum, p) => sum + p.weight, 0);
+  let roll = Math.random() * totalWeight;
+  for (const pool of BLIND_ARCHETYPE_POOLS) {
+    roll -= pool.weight;
+    if (roll <= 0) {
+      return new Set(pool.anchors);
+    }
+  }
+  return new Set(BLIND_ARCHETYPE_POOLS[0]!.anchors);
 }
 
 /**
@@ -300,8 +654,9 @@ function pickWeightedTop(
  * Выбирает героя и ряд для бота на этапе драфта.
  *
  * - `random` (Новичок): случайный валидный герой с мягким предпочтением родного ряда.
- * - `tactical` (Тактик): контрпик видимых врагов + баланс композиции (выбор из топ-4).
- * - `master` (Мастер): максимальный контрпик + баланс композиции + синергии (выбор из топ-2).
+ * - `tactical` (Тактик): контрпик видимых врагов + баланс композиции (выбор из топ-5).
+ * - `master` (Мастер): контрпик + баланс композиции + синергии отряда (выбор из топ-3,
+ *   а при слепом драфте — выбор сильного разнообразного мета-архетипа).
  *
  * Честность: если соперник загрузил скрытый пресет (`source === 'preset'`), бот не подглядывает
  * в его состав и собирает сильный сбалансированный мета-отряд.
@@ -343,9 +698,21 @@ export function chooseCounterDraftPick(input: CounterDraftInput): CounterDraftCh
   const remainingSize = Math.max(0, limits.initialTeamSize - usedSize);
   const banned = new Set(limits.bannedHeroCodes ?? []);
 
+  const isBlindDraft = visibleEnemyCodes.length === 0;
+  const blindAnchors = isBlindDraft && botPicks.length === 0 ? pickBlindArchetypeAnchors() : null;
+
+  // Предиктивное распознавание будущего билда врага работает только при открытом незаконченном драфте.
+  const enemyUsedSize = isBlindDraft ? 0 : teamSize(picks, enemyPlayerId);
+  const enemyRemainingSize = isBlindDraft ? 0 : Math.max(0, limits.initialTeamSize - enemyUsedSize);
+  const enemyRemainingRatio =
+    limits.initialTeamSize > 0 ? enemyRemainingSize / limits.initialTeamSize : 0;
+  const predictedArchetypes =
+    !isBlindDraft && enemyRemainingSize > 0 ? predictEnemyArchetypes(visibleEnemyCodes) : [];
+  const predictiveWeight = difficulty === 'master' ? 1.0 : 0.45;
+
   const counterWeight = difficulty === 'master' ? 1.25 : 0.95;
-  const compWeight = difficulty === 'master' ? 1.15 : 0.9;
-  const tierWeight = visibleEnemyCodes.length === 0 ? 3.0 : difficulty === 'master' ? 1.4 : 1.1;
+  const compWeight = difficulty === 'master' ? 1.15 : 0.95;
+  const tierWeight = isBlindDraft ? 2.0 : difficulty === 'master' ? 1.2 : 1.0;
 
   const candidates: ScoredDraftCandidate[] = [];
 
@@ -374,6 +741,14 @@ export function chooseCounterDraftPick(input: CounterDraftInput): CounterDraftCh
       counterScore = counterScore / Math.sqrt(visibleEnemyCodes.length);
     }
 
+    const predictiveScore =
+      scorePredictiveCounters({
+        candidate: profile,
+        visibleEnemyCodes,
+        predicted: predictedArchetypes,
+        enemyRemainingRatio,
+      }) * predictiveWeight;
+
     const compScore = scoreOwnComposition({
       candidate: profile,
       heroSize: hero.size,
@@ -383,12 +758,13 @@ export function chooseCounterDraftPick(input: CounterDraftInput): CounterDraftCh
       fairEnabled,
     });
 
-    // Небольшой штраф, если пришлось ставить героя не в его родной ряд.
+    const archetypeBonus = blindAnchors?.has(hero.code) ? 18 : 0;
     const rowPenalty = row === profile.preferredRow ? 0 : -6;
     const totalScore =
-      counterScore * counterWeight +
+      (counterScore + predictiveScore) * counterWeight +
       compScore * compWeight +
       profile.baseTier * tierWeight +
+      archetypeBonus +
       rowPenalty;
 
     candidates.push({ hero, row, score: totalScore });
@@ -400,10 +776,13 @@ export function chooseCounterDraftPick(input: CounterDraftInput): CounterDraftCh
 
   candidates.sort((a, b) => b.score - a.score);
 
-  const chosen =
-    difficulty === 'master'
-      ? pickWeightedTop(candidates, 2, 3.5)
-      : pickWeightedTop(candidates, 4, 9);
+  const chosen = isBlindDraft
+    ? difficulty === 'master'
+      ? pickWeightedTop(candidates, 5, 5.5)
+      : pickWeightedTop(candidates, 7, 10)
+    : difficulty === 'master'
+      ? pickWeightedTop(candidates, 3, 4.5)
+      : pickWeightedTop(candidates, 5, 9);
 
   return { hero: chosen.hero, row: chosen.row };
 }

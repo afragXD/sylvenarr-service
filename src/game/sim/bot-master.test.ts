@@ -158,6 +158,117 @@ describe('Master Bot AI', () => {
     expect(wastedHealOnPaladin).toBe(false);
   });
 
+  test('Титан в 1-м раунде на полном ОЗ не тратит ход на Исцеляющую волну (слот 4)', () => {
+    const catalog = loadHeroCatalog();
+    const rules = resolveBattleRules();
+    const picks = buildDraftPicks({
+      hostPlayerId: 'human',
+      guestPlayerId: 'bot',
+      host: [
+        { heroClassCode: 'Pyro', row: 0 },
+        { heroClassCode: 'Pyro', row: 0 },
+        { heroClassCode: 'Pyro', row: 1 },
+        { heroClassCode: 'Pyro', row: 1 },
+      ],
+      guest: [
+        { heroClassCode: 'Titan', row: 0 },
+        { heroClassCode: 'Paladin', row: 0 },
+        { heroClassCode: 'Abbess', row: 1 },
+      ],
+      catalog,
+    });
+    const state = createBattleState({
+      matchId: 'titan-r1-fullhp-test',
+      hostPlayerId: 'human',
+      guestPlayerId: 'bot',
+      picks,
+      heroes: catalog,
+      rules,
+    });
+    const titan = state.units.find((u) => u.heroClassCode === 'Titan')!;
+    state.activeUnitId = titan.id;
+    state.turnPlayerId = 'bot';
+
+    const action = chooseBotAction(state, 'master', { botPlayerId: 'bot' });
+    expect(action).not.toBeNull();
+    expect(action!.action).toBe('ability');
+    expect(action!.slot).not.toBe(4);
+  });
+
+  test('Ангел не тратит Оковы войны (слот 2) на здорового Титана в R1, но спасает себя при 30% ОЗ', () => {
+    const catalog = loadHeroCatalog();
+    const rules = resolveBattleRules();
+    const picks = buildDraftPicks({
+      hostPlayerId: 'human',
+      guestPlayerId: 'bot',
+      host: [
+        { heroClassCode: 'DemonLord', row: 0 },
+        { heroClassCode: 'Antipaladin', row: 0 },
+        { heroClassCode: 'Antipaladin', row: 0 },
+      ],
+      guest: [
+        { heroClassCode: 'Titan', row: 0 },
+        { heroClassCode: 'Angel', row: 1 },
+        { heroClassCode: 'Antipaladin', row: 0 },
+      ],
+      catalog,
+    });
+    const state = createBattleState({
+      matchId: 'angel-deathward-test',
+      hostPlayerId: 'human',
+      guestPlayerId: 'bot',
+      picks,
+      heroes: catalog,
+      rules,
+    });
+    const angel = state.units.find((u) => u.heroClassCode === 'Angel')!;
+    const titan = state.units.find((u) => u.heroClassCode === 'Titan')!;
+    state.activeUnitId = angel.id;
+    state.turnPlayerId = 'bot';
+
+    const r1Full = chooseBotAction(state, 'master', { botPlayerId: 'bot' });
+    expect(r1Full).not.toBeNull();
+    expect(
+      r1Full!.action === 'ability' && r1Full!.slot === 2 && r1Full!.targetId === titan.id
+    ).toBe(false);
+
+    angel.health = Math.round(angel.maxHp * 0.3);
+    const r1Low = chooseBotAction(state, 'master', { botPlayerId: 'bot' });
+    expect(r1Low).not.toBeNull();
+    expect(r1Low!.action).toBe('ability');
+    // При 30% ОЗ Ангел спасает себя — Оковами войны (2) или двойным лечением (1).
+    expect(r1Low!.targetId).toBe(angel.id);
+    expect([1, 2]).toContain(r1Low!.slot ?? -1);
+  });
+
+  test('Аббатиса без маны встаёт в защиту, а не бегает туда-сюда через move', () => {
+    const catalog = loadHeroCatalog();
+    const rules = resolveBattleRules();
+    const picks = buildDraftPicks({
+      hostPlayerId: 'human',
+      guestPlayerId: 'bot',
+      host: [{ heroClassCode: 'Pyro', row: 1 }],
+      guest: [{ heroClassCode: 'Abbess', row: 1 }],
+      catalog,
+    });
+    const state = createBattleState({
+      matchId: 'abbess-oom-defend-test',
+      hostPlayerId: 'human',
+      guestPlayerId: 'bot',
+      picks,
+      heroes: catalog,
+      rules,
+    });
+    const abbess = state.units.find((u) => u.heroClassCode === 'Abbess')!;
+    abbess.mana = 0;
+    state.activeUnitId = abbess.id;
+    state.turnPlayerId = 'bot';
+
+    const action = chooseBotAction(state, 'master', { botPlayerId: 'bot' });
+    expect(action).not.toBeNull();
+    expect(action!.action).toBe('defend');
+  });
+
   test('бенчмарк силы: master статистически превосходит tactical в зеркальных матчах и укладывается по времени', () => {
     const squads: ReadonlyArray<ReadonlyArray<TeamSlotSpec>> = [
       [
