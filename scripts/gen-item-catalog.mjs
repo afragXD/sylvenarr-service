@@ -1,10 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const botPath = path.resolve(
-  import.meta.dirname,
-  '../../arenamsterbot/datastore/dinventroy.py'
-);
+const botPath = path.resolve(import.meta.dirname, '../../arenamsterbot/datastore/dinventroy.py');
 const src = fs.readFileSync(botPath, 'utf8');
 const re = /^\s*(\d+):\s*\['([^']*)',\s*(\d+)\]/gm;
 const raw = [];

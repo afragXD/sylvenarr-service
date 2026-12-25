@@ -17,7 +17,11 @@ const SCENES = join(import.meta.dir, '..', '..', 'angie', 'static', 'images', 's
 async function uploadExactName(localPath: string, fileName: string): Promise<string> {
   const bytes = await readFile(localPath);
   const form = new FormData();
-  form.append('file', new Blob([bytes], { type: fileName.endsWith('.png') ? 'image/png' : 'image/jpeg' }), fileName);
+  form.append(
+    'file',
+    new Blob([bytes], { type: fileName.endsWith('.png') ? 'image/png' : 'image/jpeg' }),
+    fileName
+  );
   const res = await fetch(`${API}/admin/news/upload`, {
     method: 'POST',
     headers: { Cookie: `playerId=${PLAYER_ID}` },
@@ -33,7 +37,10 @@ async function uploadExactName(localPath: string, fileName: string): Promise<str
 
 async function main() {
   const moraleUrl = await uploadExactName(join(SCENES, 'morale-wards.jpg'), 'morale-wards.jpg');
-  const profileUrl = await uploadExactName(join(SCENES, 'profile-avatar.jpg'), 'profile-avatar.jpg');
+  const profileUrl = await uploadExactName(
+    join(SCENES, 'profile-avatar.jpg'),
+    'profile-avatar.jpg'
+  );
   const ratingUrl = await uploadExactName(join(SCENES, 'rating-avatars.png'), 'rating-avatars.png');
 
   // Upload даёт stamp-имя; кладём канонические пути в посты и

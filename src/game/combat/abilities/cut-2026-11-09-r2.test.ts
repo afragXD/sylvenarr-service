@@ -318,9 +318,17 @@ describe('CUT-2026-11-09 AC-21 charge hint matches grant', () => {
   ] as const;
 
   test('«через K» совпадает с начислением на 20 раундах', () => {
-    const heroes = new Map(clocked.map((code) => [code, hero(code)]));
+    const heroes = new Map<string, ReturnType<typeof hero>>(
+      clocked.map((code) => [code, hero(code)])
+    );
     heroes.set('B', hero('B', { initiative: 1 }));
-    const picks = clocked.map((code, index) => ({
+    const picks: Array<{
+      id: string;
+      playerId: string;
+      heroClassCode: string;
+      row: 0 | 1;
+      pickOrder: number;
+    }> = clocked.map((code, index) => ({
       id: `u${index}`,
       playerId: 'h',
       heroClassCode: code,

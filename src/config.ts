@@ -7,6 +7,13 @@ const nodeEnv = env
   .default('development')
   .asEnum(['production', 'test', 'development']);
 
+const apiKey = env.get('API_KEY').default('').asString();
+const sessionSecret = env.get('SESSION_SECRET').default('').asString() || apiKey;
+
+if (nodeEnv === 'production' && sessionSecret.trim().length < 16) {
+  throw new Error('В production должен быть задан SESSION_SECRET (или API_KEY длиной >= 16)');
+}
+
 export const config = {
   NODE_ENV: nodeEnv,
 
@@ -18,7 +25,8 @@ export const config = {
   DATABASE_URL: env.get('DATABASE_URL').required().asString(),
   /** Опционально до фазы 3 (realtime бой). */
   REDIS_URL: env.get('REDIS_URL').asString(),
-  API_KEY: env.get('API_KEY').required().asString(),
+  API_KEY: apiKey,
+  SESSION_SECRET: sessionSecret || 'sylvenarr-dev-session-secret-local-only',
   FRONTEND_URL: env.get('FRONTEND_URL').required().asString(),
   LOCAL_FRONTEND_URL: env.get('LOCAL_FRONTEND_URL').default('http://localhost:4001').asString(),
   LOCAL_FRONTEND_URL2: env.get('LOCAL_FRONTEND_URL2').default('https://localhost:4001').asString(),

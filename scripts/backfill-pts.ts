@@ -60,10 +60,8 @@ for (const match of matches) {
         : 'b_win';
   const change = computePtsChange({ ptsA, ptsB, outcome });
 
-  const hostResult =
-    outcome === 'draw' ? 'draw' : outcome === 'a_win' ? 'win' : 'loss';
-  const guestResult =
-    outcome === 'draw' ? 'draw' : outcome === 'b_win' ? 'win' : 'loss';
+  const hostResult = outcome === 'draw' ? 'draw' : outcome === 'a_win' ? 'win' : 'loss';
+  const guestResult = outcome === 'draw' ? 'draw' : outcome === 'b_win' ? 'win' : 'loss';
 
   entries.push(
     {

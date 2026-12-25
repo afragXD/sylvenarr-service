@@ -163,8 +163,8 @@ describe('applyTeamInventoryPatch', () => {
         ['B', hero('B')],
       ]),
     });
-    expect(() =>
-      applyTeamInventoryPatch(state, 1, [{ code: 99999, quantity: 1 }])
-    ).toThrow(/Неизвестный предмет/);
+    expect(() => applyTeamInventoryPatch(state, 1, [{ code: 99999, quantity: 1 }])).toThrow(
+      /Неизвестный предмет/
+    );
   });
 });

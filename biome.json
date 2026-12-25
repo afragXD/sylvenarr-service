@@ -9,21 +9,22 @@
     "ignoreUnknown": true,
     "includes": [
       "**",
-      "!.next",
       "!dist",
       "!build",
-      "!.turbo",
       "!coverage",
       "!*.min.js",
       "!.cache",
       "!prisma",
-      "!src/shared/generated"
+      "!swagger.json",
+      "!src/shared/generated",
+      "!src/game/combat/fixtures"
     ]
   },
   "formatter": {
     "enabled": true,
     "indentStyle": "space",
     "indentWidth": 2,
+    "lineEnding": "lf",
     "lineWidth": 100
   },
   "assist": {
@@ -44,8 +45,7 @@
       },
       "correctness": {
         "noUnusedVariables": "warn",
-        "useExhaustiveDependencies": "warn",
-        "noUnknownPseudoClass": "off"
+        "useExhaustiveDependencies": "warn"
       },
       "style": {
         "noNonNullAssertion": "off",
@@ -53,14 +53,8 @@
         "useImportType": "warn"
       },
       "suspicious": {
-        "noExplicitAny": "off",
-        "noArrayIndexKey": "warn",
-        "noUnknownAtRules": "off"
+        "noExplicitAny": "off"
       }
-    },
-    "domains": {
-      "next": "recommended",
-      "react": "recommended"
     }
   },
   "javascript": {

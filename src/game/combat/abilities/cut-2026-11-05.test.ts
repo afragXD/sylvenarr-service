@@ -1,12 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-
+import { resistsForClass } from '../defaultResists';
 import { grantEffect, hasEffect } from '../effects';
 import { applyAction, createBattleState } from '../engine';
-import { resistsForClass } from '../defaultResists';
 import type { HeroClassStats } from '../types';
-import { applyAbility } from './registry';
 import { archlichAbilities } from './archlich';
 import { ghostWarriorAbilities } from './ghost-warrior';
+import { applyAbility } from './registry';
 
 const hero = (code: string, overrides: Partial<HeroClassStats> = {}): HeroClassStats => ({
   code,
@@ -190,7 +189,9 @@ describe('CUT-2026-11-05', () => {
     grantEffect(mermaid, 'SILENCE', 2, 0);
     const outcome = applyAbility(state, mermaid, { slot: 2, targetId: 'e' });
     expect(outcome.status).toBe('reject');
-    expect(outcome.message).toContain('Немота');
+    if (outcome.status === 'reject') {
+      expect(outcome.message).toContain('Немота');
+    }
   });
 
   test('giant STUN resists: Titan 60 ward 1', () => {

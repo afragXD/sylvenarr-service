@@ -1,6 +1,5 @@
 import { Elysia, t } from 'elysia';
 
-import { PLAYER_COOKIE_NAME } from '../../shared/constants/session';
 import { playerSessionPlugin } from '../../shared/plugins/player-session';
 import { saveStaticImage } from '../../shared/static-upload';
 import { MatchesService } from '../matches/service';
@@ -11,20 +10,13 @@ export const playersController = new Elysia({ prefix: '/players', tags: ['Player
   .use(playerSessionPlugin)
   .get(
     '/me',
-    async ({ cookie }) => {
-      const rawValue: unknown = cookie[PLAYER_COOKIE_NAME]?.value;
+    async ({ viewer }) => {
       // Возвращаем null (не new Response): Elysia 1.4 валидирует Response как {} → 422.
       // Клиент в fetchCurrentPlayer уже принимает 200 + пустое тело / "null" / JSON null.
-      if (typeof rawValue !== 'string' || rawValue.length === 0) {
-        return null;
-      }
-      const player = await PlayersService.findAuthenticatedById(rawValue);
-      if (!player) {
-        return null;
-      }
-      return player;
+      return viewer;
     },
     {
+      optionalAuth: true,
       response: {
         200: t.Nullable(PlayersModel.player),
       },

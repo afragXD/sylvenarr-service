@@ -1,41 +1,36 @@
 import { Elysia, t } from 'elysia';
 
 import { isStaffRole } from '../../shared/auth/roles';
-import { PLAYER_COOKIE_NAME } from '../../shared/constants/session';
 import { playerSessionPlugin } from '../../shared/plugins/player-session';
 import { saveStaticImage } from '../../shared/static-upload';
-import { PlayersService } from '../players/service';
 import { TournamentsModel } from './model';
 import { TournamentsService } from './service';
 
-async function resolveOptionalViewer(
-  cookieValue: unknown
-): Promise<{ readonly playerId: string | null; readonly isStaff: boolean }> {
-  if (typeof cookieValue !== 'string' || cookieValue.length === 0) {
+function toTournamentViewer(viewer: { readonly id: string; readonly role: string } | null): {
+  readonly playerId: string | null;
+  readonly isStaff: boolean;
+} {
+  if (!viewer) {
     return { playerId: null, isStaff: false };
   }
-  const player = await PlayersService.findAuthenticatedById(cookieValue);
-  if (!player) {
-    return { playerId: null, isStaff: false };
-  }
-  return { playerId: player.id, isStaff: isStaffRole(player.role) };
+  return { playerId: viewer.id, isStaff: isStaffRole(viewer.role) };
 }
 
 export const tournamentsController = new Elysia({ prefix: '/tournaments', tags: ['Tournaments'] })
   .use(playerSessionPlugin)
   .get(
     '',
-    async ({ cookie, query }) => {
-      const viewer = await resolveOptionalViewer(cookie[PLAYER_COOKIE_NAME]?.value);
+    async ({ viewer, query }) => {
       const includeDrafts = query.includeDrafts === 'true' || query.includeDrafts === '1';
       return await TournamentsService.listTournaments({
         status: query.status,
         visibility: query.visibility,
         includeDrafts,
-        viewer,
+        viewer: toTournamentViewer(viewer),
       });
     },
     {
+      optionalAuth: true,
       query: TournamentsModel.listQuery,
       response: {
         200: t.Array(TournamentsModel.tournamentSummary),
@@ -143,15 +138,18 @@ export const tournamentsController = new Elysia({ prefix: '/tournaments', tags: 
   )
   .get(
     '/:slugOrId',
-    async ({ cookie, params, status }) => {
-      const viewer = await resolveOptionalViewer(cookie[PLAYER_COOKIE_NAME]?.value);
-      const result = await TournamentsService.getBySlugOrId(params.slugOrId, viewer);
+    async ({ viewer, params, status }) => {
+      const result = await TournamentsService.getBySlugOrId(
+        params.slugOrId,
+        toTournamentViewer(viewer)
+      );
       if (!result.ok) {
         return status(result.status, { message: result.message });
       }
       return result.tournament;
     },
     {
+      optionalAuth: true,
       params: TournamentsModel.slugOrIdParams,
       response: {
         200: TournamentsModel.tournamentDetail,

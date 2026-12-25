@@ -13,7 +13,10 @@ if (!email) {
 
 const viaOAuth = await prisma.oAuthAccount.findFirst({
   where: { email: { equals: email, mode: 'insensitive' } },
-  select: { playerId: true, player: { select: { id: true, displayName: true, email: true, role: true } } },
+  select: {
+    playerId: true,
+    player: { select: { id: true, displayName: true, email: true, role: true } },
+  },
 });
 
 const viaPlayer =

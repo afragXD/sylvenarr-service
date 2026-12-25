@@ -16,10 +16,7 @@ if (!displayName || !email || !password) {
 
 const existing = await prisma.player.findFirst({
   where: {
-    OR: [
-      { displayName },
-      { email: { equals: email, mode: 'insensitive' } },
-    ],
+    OR: [{ displayName }, { email: { equals: email, mode: 'insensitive' } }],
   },
   select: { id: true, displayName: true, email: true },
 });

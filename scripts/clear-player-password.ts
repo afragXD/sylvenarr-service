@@ -10,8 +10,7 @@ if (!lookup) {
   process.exit(1);
 }
 
-const uuidRe =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const byId = uuidRe.test(lookup)
   ? await prisma.player.findUnique({
@@ -24,10 +23,7 @@ const player =
   byId ??
   (await prisma.player.findFirst({
     where: {
-      OR: [
-        { email: { equals: lookup, mode: 'insensitive' } },
-        { displayName: lookup },
-      ],
+      OR: [{ email: { equals: lookup, mode: 'insensitive' } }, { displayName: lookup }],
     },
     select: { id: true },
   }));

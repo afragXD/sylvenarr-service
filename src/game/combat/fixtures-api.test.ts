@@ -34,6 +34,9 @@ const hero = (code: string, overrides: Partial<HeroClassStats> = {}): HeroClassS
 });
 
 function writeFixtureJson(fixtureId: string, payload: string): void {
+  if (process.env.UPDATE_FIXTURES !== '1') {
+    return;
+  }
   mkdirSync(FIXTURES_DIR, { recursive: true });
   writeFileSync(join(FIXTURES_DIR, `${fixtureId}.json`), payload, 'utf8');
 }

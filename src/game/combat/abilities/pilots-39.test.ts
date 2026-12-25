@@ -24,7 +24,7 @@ describe('phase 3.9 pilots', () => {
   test('Marauder slot 1 deals more vs MARKED', () => {
     const heroes = new Map([
       ['Marauder', hero('Marauder', { initiative: 99, luck: 0, damage: 30 })],
-      ['B', hero('B', { initiative: 1, armor: 0 })],
+      ['B', hero('B', { initiative: 1, armor: 0, dodge: 0 })],
       ['Werewolf', hero('Werewolf', { initiative: 50, damage: 25 })],
     ]);
     const mk = (marked: boolean) => {
@@ -166,7 +166,7 @@ describe('phase 3.9 pilots', () => {
   test('GUARDED: метка без брони, блокирует атаку, детектив пробивает', () => {
     const heroes = new Map([
       ['Knight', hero('Knight', { initiative: 99, gold: 200 })],
-      ['Ally', hero('Ally', { initiative: 1, armor: 10 })],
+      ['Ally', hero('Ally', { initiative: 1, armor: 10, dodge: 0 })],
       ['B', hero('B', { initiative: 50, damage: 25, accuracy: 100 })],
       ['Detective', hero('Detective', { initiative: 40, damage: 20, accuracy: 100 })],
     ]);

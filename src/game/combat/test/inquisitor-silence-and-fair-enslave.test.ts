@@ -7,9 +7,9 @@ import { beginPerkPhase } from '../../perks/offers';
 import { listPilotAbilities, PILOT_CLASS_CODES } from '../abilities/registry';
 import { enslaveUnit, grantEffect } from '../effects';
 import { applyAction, createBattleState, toBattleSummary } from '../engine';
-import type { HeroCatalogEntry } from '../types';
+import type { HeroClassStats } from '../types';
 
-function hero(code: string, overrides: Partial<HeroCatalogEntry> = {}): HeroCatalogEntry {
+function hero(code: string, overrides: Partial<HeroClassStats> = {}): HeroClassStats {
   return {
     code,
     displayName: code,
@@ -22,8 +22,8 @@ function hero(code: string, overrides: Partial<HeroCatalogEntry> = {}): HeroCata
     accuracy: 100,
     power: 30,
     mana: 15,
+    maxMana: 15,
     gold: 200,
-    merchant: 0.1,
     size: 1,
     ...overrides,
   };
@@ -215,11 +215,8 @@ describe('Inquisitor slot 5 Silence (Немота) & UI mana gating', () => {
 describe('ENSLAVED unit in Fair and Perk phases', () => {
   test('enslaved hero trades for its original team and does not cancel 1v1 fair', () => {
     const heroes = new Map([
-      [
-        'Mermaid',
-        hero('Mermaid', { displayName: 'Русалка', merchant: 0.05, gold: 150, initiative: 30 }),
-      ],
-      ['Titan', hero('Titan', { displayName: 'Титан', merchant: 0.5, gold: 300, initiative: 40 })],
+      ['Mermaid', hero('Mermaid', { displayName: 'Русалка', gold: 150, initiative: 30 })],
+      ['Titan', hero('Titan', { displayName: 'Титан', gold: 300, initiative: 40 })],
     ]);
     const state = createBattleState({
       matchId: 'fair-enslave-1v1',
@@ -287,7 +284,7 @@ describe('ENSLAVED unit in Fair and Perk phases', () => {
 
   test('summarizeFair includes description, category, tier, and quantity for own sellByTeam items', () => {
     const heroes = new Map([
-      ['Titan', hero('Titan', { displayName: 'Титан', merchant: 0.2 })],
+      ['Titan', hero('Titan', { displayName: 'Титан' })],
       ['Knight', hero('Knight', { displayName: 'Рыцарь' })],
     ]);
     const state = createBattleState({

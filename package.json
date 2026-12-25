@@ -12,6 +12,7 @@
     "db:dump-pre-uuid": "bun scripts/db-dump-pre-uuid.ts",
     "sim": "bun scripts/sim.ts",
     "sim:mcp": "bun scripts/sim-mcp.ts",
+    "sync-contracts": "bun scripts/sync-client-contracts.ts",
     "test": "bun test src"
   },
   "prisma": {

@@ -1,4 +1,5 @@
 import { Elysia } from 'elysia';
+import { SESSION_MAX_AGE_SECONDS, signPlayerSession } from '../../shared/auth/session-token';
 import { OAUTH_STATE_COOKIE_NAME, PLAYER_COOKIE_NAME } from '../../shared/constants/session';
 import { isDev } from '../../utils/isDev';
 import { AuthModel } from './model';
@@ -10,7 +11,7 @@ const sessionCookieOptions = {
   path: '/',
   sameSite: isDev ? ('lax' as const) : ('none' as const),
   secure: !isDev,
-  maxAge: 60 * 60 * 24 * 365,
+  maxAge: SESSION_MAX_AGE_SECONDS,
 };
 
 const stateCookieOptions = {
@@ -44,7 +45,7 @@ export const authController = new Elysia({ prefix: '/auth', tags: ['Auth'] })
         return status(401, { message: 'Неверный логин или пароль' });
       }
       cookie[PLAYER_COOKIE_NAME]!.set({
-        value: player.id,
+        value: signPlayerSession(player.id),
         ...sessionCookieOptions,
       });
       return { ok: true as const, playerId: player.id, displayName: player.displayName };
@@ -71,7 +72,7 @@ export const authController = new Elysia({ prefix: '/auth', tags: ['Auth'] })
         return status(404, { message: 'Игрок не найден' });
       }
       cookie[PLAYER_COOKIE_NAME]!.set({
-        value: player.id,
+        value: signPlayerSession(player.id),
         ...sessionCookieOptions,
       });
       return { ok: true, playerId: player.id, displayName: player.displayName };

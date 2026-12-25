@@ -252,9 +252,7 @@ describe('CUT-2026-11-03b T13 ability↔items', () => {
     // После кражи prompt сброшен; новый вызов у ярмарки — без steal:*.
     const nearFairPrompt = on.pendingPrompt;
     expect(nearFairPrompt).toBeTruthy();
-    expect(nearFairPrompt && nearFairPrompt.options.every((o) => !o.id.startsWith('steal:'))).toBe(
-      true
-    );
+    expect(nearFairPrompt?.options.every((o) => !o.id.startsWith('steal:'))).toBe(true);
   });
 
   test('Detective on: отравить отряд через prompt', () => {

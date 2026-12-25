@@ -9,8 +9,8 @@ import {
   toSpectatorBattleSummary,
 } from '../../game/combat';
 import { resolveMatchRules } from '../../game/matchRules';
-import { PLAYER_COOKIE_NAME } from '../../shared/constants/session';
 import { prisma } from '../../shared/db';
+import { parseWsJsonFrame, resolveWsPlayerId } from '../../shared/ws/ws-utils';
 import { scheduleBotIfNeeded } from './bot-runner';
 import { MatchesService } from './service';
 
@@ -33,33 +33,64 @@ const ABILITY_SLOTS = new Set([1, 2, 3, 4, 5]);
 const SPECTATABLE_STATUSES = new Set(['drafting', 'drafted', 'fighting', 'finished']);
 
 type SocketSession = {
+  params: { readonly id: string };
+  request: Request;
   playerId?: string | null;
   matchId?: string;
   role?: BattleSubscriberRole;
   ready?: boolean;
+  closed?: boolean;
   unsub?: () => void;
 };
 
-/**
- * WebSocket комнаты боя: /matches/ws/:id
- * Участники шлют action / surrender / draw-*; зрители — только ping (read-only).
- * Сервер пушит battle:state / battle:ended / battle:spectators / match:draft-updated.
- */
-export const matchesWsController = new Elysia({ prefix: '/matches' }).ws('/ws/:id', {
-  params: t.Object({ id: t.String() }),
-  open(ws) {
-    const matchId = ws.data.params.id;
-    const cookieHeader = ws.data.request.headers.get('cookie') ?? '';
-    const playerId = readCookie(cookieHeader, PLAYER_COOKIE_NAME);
-    const session = ws.data as SocketSession;
-    session.matchId = matchId;
-    session.playerId = playerId;
+type MatchSocketLike = {
+  readonly data: SocketSession;
+  send: (payload: string) => unknown;
+  close: () => unknown;
+};
 
-    void (async () => {
-      const match = await prisma.match.findUnique({
-        where: { id: matchId },
-        select: { hostId: true, guestId: true, status: true, rules: true, botDifficulty: true },
-      });
+export type MatchWsLookupRow = {
+  readonly hostId: string;
+  readonly guestId: string | null;
+  readonly status: string;
+  readonly rules: unknown;
+  readonly botDifficulty: string | null;
+};
+
+export type MatchWsDeps = {
+  readonly findMatch?: (matchId: string) => Promise<MatchWsLookupRow | null>;
+  readonly getBattleState?: (
+    matchId: string
+  ) => ReturnType<ReturnType<typeof getBattleStore>['get']>;
+};
+
+const defaultFindMatch = (matchId: string): Promise<MatchWsLookupRow | null> =>
+  prisma.match.findUnique({
+    where: { id: matchId },
+    select: { hostId: true, guestId: true, status: true, rules: true, botDifficulty: true },
+  });
+
+const defaultGetBattleState = (matchId: string) => getBattleStore().get(matchId);
+
+/**
+ * Инициализация подключения к WebSocket комнаты боя с защитой от гонки `open` / `close`.
+ */
+export function handleMatchWsOpen(ws: MatchSocketLike, deps: MatchWsDeps = {}): void {
+  const matchId = ws.data.params.id;
+  const playerId = resolveWsPlayerId(ws.data.request);
+  const session = ws.data;
+  session.matchId = matchId;
+  session.playerId = playerId;
+  session.closed = false;
+  const findMatch = deps.findMatch ?? defaultFindMatch;
+  const loadBattleState = deps.getBattleState ?? defaultGetBattleState;
+
+  void (async () => {
+    try {
+      const match = await findMatch(matchId);
+      if (session.closed) {
+        return;
+      }
       if (!match) {
         ws.send(JSON.stringify({ type: 'error', message: 'Матч не найден' }));
         ws.close();
@@ -84,7 +115,9 @@ export const matchesWsController = new Elysia({ prefix: '/matches' }).ws('/ws/:i
       const unsub = subscribeBattle(
         matchId,
         (payload) => {
-          ws.send(JSON.stringify(payload));
+          if (!session.closed) {
+            ws.send(JSON.stringify(payload));
+          }
         },
         role
       );
@@ -93,6 +126,10 @@ export const matchesWsController = new Elysia({ prefix: '/matches' }).ws('/ws/:i
           JSON.stringify({ type: 'error', message: 'Достигнут лимит зрителей для этого боя' })
         );
         ws.close();
+        return;
+      }
+      if (session.closed) {
+        unsub();
         return;
       }
 
@@ -107,7 +144,10 @@ export const matchesWsController = new Elysia({ prefix: '/matches' }).ws('/ws/:i
         })
       );
 
-      const state = await getBattleStore().get(matchId);
+      const state = await loadBattleState(matchId);
+      if (session.closed) {
+        return;
+      }
       if (state) {
         ws.send(
           JSON.stringify({
@@ -123,16 +163,46 @@ export const matchesWsController = new Elysia({ prefix: '/matches' }).ws('/ws/:i
       ) {
         void scheduleBotIfNeeded(matchId);
       }
-    })();
+    } catch {
+      if (!session.closed) {
+        ws.send(JSON.stringify({ type: 'error', message: 'Внутренняя ошибка соединения' }));
+        ws.close();
+      }
+    }
+  })();
+}
+
+/**
+ * Закрытие WebSocket комнаты боя с отменой подписки и блокировкой отложенных `await`.
+ */
+export function handleMatchWsClose(ws: MatchSocketLike): void {
+  const session = ws.data;
+  session.closed = true;
+  session.ready = false;
+  const unsub = session.unsub;
+  session.unsub = undefined;
+  unsub?.();
+}
+
+/**
+ * WebSocket комнаты боя: /matches/ws/:id
+ * Участники шлют action / surrender / draw-*; зрители — только ping (read-only).
+ * Сервер пушит battle:state / battle:ended / battle:spectators / match:draft-updated.
+ */
+export const matchesWsController = new Elysia({ prefix: '/matches' }).ws('/ws/:id', {
+  params: t.Object({ id: t.String() }),
+  open(ws) {
+    handleMatchWsOpen(ws as unknown as MatchSocketLike);
   },
   close(ws) {
-    const session = ws.data as SocketSession;
-    session.ready = false;
-    session.unsub?.();
+    handleMatchWsClose(ws as unknown as MatchSocketLike);
   },
   message(ws, raw) {
     const session = ws.data as SocketSession;
-    const message = parseMessage(raw);
+    if (session.closed) {
+      return;
+    }
+    const message = parseWsJsonFrame(raw);
     if (!message) {
       ws.send(JSON.stringify({ type: 'error', message: 'Некорректный кадр' }));
       return;
@@ -237,33 +307,4 @@ async function handleBattleMessage(
   }
 
   fail('Неизвестный кадр');
-}
-
-function parseMessage(raw: unknown): Record<string, unknown> | null {
-  if (typeof raw === 'string') {
-    try {
-      const parsed: unknown = JSON.parse(raw);
-      if (typeof parsed === 'object' && parsed !== null && 'type' in parsed) {
-        return parsed as Record<string, unknown>;
-      }
-    } catch {
-      return null;
-    }
-    return null;
-  }
-  if (typeof raw === 'object' && raw !== null && 'type' in raw) {
-    return raw as Record<string, unknown>;
-  }
-  return null;
-}
-
-function readCookie(header: string, name: string): string | null {
-  const parts = header.split(';');
-  for (const part of parts) {
-    const [key, ...rest] = part.trim().split('=');
-    if (key === name) {
-      return decodeURIComponent(rest.join('='));
-    }
-  }
-  return null;
 }

@@ -10,7 +10,7 @@ import { rollSrcChance } from '../resists';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
 import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
 import { availableSummonRows, createSummon } from './summon';
-import { alliesOf, enemiesOf, meleeOrAll } from './targets';
+import { enemiesOf, meleeOrAll } from './targets';
 import type { AbilityHandler, AbilityOutcome } from './types';
 
 /** Трупы союзников (герои и саммоны) для Тауматургии. */
@@ -82,7 +82,10 @@ export function distributeHealBank(
   return result;
 }
 
-function graveTargets(state: BattleState, actor: BattleUnit): Array<{
+function graveTargets(
+  state: BattleState,
+  actor: BattleUnit
+): Array<{
   entryId: string;
   label: string;
   unit: BattleUnit;

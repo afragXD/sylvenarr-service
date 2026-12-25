@@ -32,7 +32,11 @@ function resolvePgBin(name: 'pg_dump' | 'pg_restore'): string {
     stderr: 'pipe',
   });
   if (which.exitCode === 0) {
-    const first = which.stdout.toString().split(/\r?\n/).map((line) => line.trim()).find(Boolean);
+    const first = which.stdout
+      .toString()
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .find(Boolean);
     if (first && existsSync(first)) {
       return first;
     }
@@ -62,9 +66,7 @@ const pgDump = resolvePgBin('pg_dump');
 const pgRestore = resolvePgBin('pg_restore');
 
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-const outPath = resolve(
-  process.argv[2] ?? `backups/sylvenarr-pre-uuid-${stamp}.dump`
-);
+const outPath = resolve(process.argv[2] ?? `backups/sylvenarr-pre-uuid-${stamp}.dump`);
 
 mkdirSync(dirname(outPath), { recursive: true });
 
@@ -93,5 +95,9 @@ if (list.exitCode !== 0) {
 
 const listing = list.stdout.toString();
 const lineCount = listing.split('\n').filter((line) => line.trim().length > 0).length;
-console.log(`OK: dump readable (${lineCount} TOC lines). Keep this file until UUID migration is confirmed.`);
-console.log(`Restore if needed: pg_restore --clean --if-exists --dbname="$DATABASE_URL" "${outPath}"`);
+console.log(
+  `OK: dump readable (${lineCount} TOC lines). Keep this file until UUID migration is confirmed.`
+);
+console.log(
+  `Restore if needed: pg_restore --clean --if-exists --dbname="$DATABASE_URL" "${outPath}"`
+);

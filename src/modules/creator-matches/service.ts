@@ -157,12 +157,7 @@ export class CreatorMatchesService {
         publishBattle(input.matchId, 'battle:state', summary);
         return {
           ok: true as const,
-          detail: toDetail(
-            row.id,
-            row.host.displayName,
-            row.guest?.displayName ?? null,
-            state
-          ),
+          detail: toDetail(row.id, row.host.displayName, row.guest?.displayName ?? null, state),
           summary,
         };
       });
@@ -198,18 +193,12 @@ export class CreatorMatchesService {
         publishBattle(input.matchId, 'battle:state', summary);
         return {
           ok: true as const,
-          detail: toDetail(
-            row.id,
-            row.host.displayName,
-            row.guest?.displayName ?? null,
-            state
-          ),
+          detail: toDetail(row.id, row.host.displayName, row.guest?.displayName ?? null, state),
           summary,
         };
       });
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : 'Не удалось обновить инвентарь';
+      const message = error instanceof Error ? error.message : 'Не удалось обновить инвентарь';
       return { ok: false, status: 400, message };
     }
   }
