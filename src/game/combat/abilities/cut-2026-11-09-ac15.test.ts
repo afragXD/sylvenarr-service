@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { grantEffect, delEffect } from '../effects';
+import { delEffect, grantEffect } from '../effects';
 import { createBattleState } from '../engine';
 import { consumeSrcFactor } from '../resists';
 import { applyCatalogStats } from '../transform';

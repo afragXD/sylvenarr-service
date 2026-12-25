@@ -90,9 +90,9 @@ describe('CUT-2026-11-01c AC-5 Knight', () => {
     expect(run(true)).toBe(40);
   });
 
-  test('fixture sacrifice: 60% ok / 59% no; ignore saves; no loop', () => {
+  test('slot 5: Падение дисциплины заменило Самопожертвование (труп союзника, +N ур., +10*N ОЗ, КД 3)', () => {
     const state = createBattleState({
-      matchId: 'ac5-sac',
+      matchId: 'ac5-fall-discipline',
       hostPlayerId: 'h',
       guestPlayerId: 'g',
       picks: [
@@ -108,8 +108,8 @@ describe('CUT-2026-11-01c AC-5 Knight', () => {
     });
     const knight = state.units.find((u) => u.id === 'p1')!;
     const ally = state.units.find((u) => u.id === 'p2')!;
-    knight.maxHp = 200;
-    knight.health = 119;
+    knight.health = 100;
+    ally.lvl = 6;
     ally.health = 0;
     ally.alive = false;
     state.graveyard.push({
@@ -119,16 +119,10 @@ describe('CUT-2026-11-01c AC-5 Knight', () => {
       displayName: 'Ally',
       forbiddenResurrect: false,
     });
-    let info = listPilotAbilities(state, knight).find((a) => a.slot === 5)!;
-    expect(info.disabledReason).toBe('нельзя, нужно 120 ОЗ');
-
-    knight.health = 120;
-    grantEffect(knight, 'IMAGINARY_HEALTH', 2, 50);
-    knight.lives = 1;
-    knight.resists.FINALSTRIKE = { value: 100, wardCharges: 2 };
-    info = listPilotAbilities(state, knight).find((a) => a.slot === 5)!;
+    const info = listPilotAbilities(state, knight).find((a) => a.slot === 5)!;
+    expect(info.label).toBe('Падение дисциплины');
     expect(info.disabledReason).toBeNull();
-    expect(info.label).toContain('можно');
+    expect(info.legalTargetIds).toEqual(['p2']);
 
     state.activeUnitId = 'p1';
     state.turnPlayerId = 'h';
@@ -140,41 +134,11 @@ describe('CUT-2026-11-01c AC-5 Knight', () => {
       targetId: 'p2',
     });
     expect(result.ok).toBe(true);
-    expect(knight.alive).toBe(false);
-    expect(knight.sacrificedSelf).toBe(true);
-    expect(knight.lives).toBe(1); // не потрачена
-    expect(ally.alive).toBe(true);
-
-    // Второй кентавр не может поднять пожертвовавшего собой.
-    const state2 = createBattleState({
-      matchId: 'ac5-sac2',
-      hostPlayerId: 'h',
-      guestPlayerId: 'g',
-      picks: [
-        { id: 'k2', playerId: 'h', heroClassCode: 'Knight', row: 0, pickOrder: 1 },
-        { id: 'dead', playerId: 'h', heroClassCode: 'Knight', row: 0, pickOrder: 2 },
-        { id: 'e1', playerId: 'g', heroClassCode: 'B', row: 0, pickOrder: 1 },
-      ],
-      heroes: new Map([
-        ['Knight', hero('Knight', { health: 200 })],
-        ['B', hero('B')],
-      ]),
-    });
-    const k2 = state2.units.find((u) => u.id === 'k2')!;
-    const dead = state2.units.find((u) => u.id === 'dead')!;
-    dead.alive = false;
-    dead.health = 0;
-    dead.sacrificedSelf = true;
-    state2.graveyard.push({
-      unitId: 'dead',
-      team: 0,
-      heroClassCode: 'Knight',
-      displayName: 'Knight',
-      forbiddenResurrect: false,
-    });
-    k2.health = 200;
-    const sac = listPilotAbilities(state2, k2).find((a) => a.slot === 5)!;
-    expect(sac.legalTargetIds).not.toContain('dead');
+    expect(knight.lvl).toBe(4);
+    expect(knight.health).toBe(130);
+    expect(knight.abilityCds?.[5]).toBe(3);
+    expect(state.graveyard.some((g) => g.unitId === 'p2')).toBe(false);
+    expect(state.units.some((u) => u.id === 'p2')).toBe(false);
   });
 });
 

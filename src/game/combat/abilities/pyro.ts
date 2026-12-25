@@ -2,6 +2,7 @@ import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from '../d
 import { grantEffect, hasEffect } from '../effects';
 import { ROW_BACK, ROW_FRONT } from '../settings';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
+import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
 import { alliesOf, enemiesOf, tryForcedRowMove } from './targets';
 import type { AbilityHandler, AbilityOutcome } from './types';
 
@@ -54,16 +55,14 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         disabledReason: actor.ultaCharges <= 0 ? 'Нет бутылок' : null,
         legalTargetIds: [],
       };
-    case 4: {
-      const allies = alliesOf(state, actor);
+    case 4:
       return {
         slot: 4,
-        label: 'Смола гномов',
-        needsTarget: true,
-        disabledReason: allies.length === 0 ? 'Нет союзников' : null,
-        legalTargetIds: allies.map((unit) => unit.id),
+        label: 'Адреналин',
+        needsTarget: false,
+        disabledReason: cdReason(actor, 4, 5),
+        legalTargetIds: [],
       };
-    }
     case 5: {
       const halfHp = actor.maxHp / 2;
       return {
@@ -84,11 +83,15 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
 }
 
 /**
- * Pyro: flamethrower, crossbow, bomb bottles, fired weapon, self-immolation.
+ * Pyro: flamethrower, crossbow, bomb bottles, adrenaline double turn, self-immolation.
  */
 export const pyroAbilities: AbilityHandler = {
   listAbilities(state, actor) {
     return ([1, 2, 3, 4, 5] as AbilitySlot[]).map((slot) => abilityMeta(state, actor, slot));
+  },
+
+  preChoice(_state, actor) {
+    tickSlotCds(actor);
   },
 
   apply(state, actor, input): AbilityOutcome {
@@ -168,13 +171,13 @@ export const pyroAbilities: AbilityHandler = {
     }
 
     if (input.slot === 4) {
-      const target = alliesOf(state, actor).find((unit) => unit.id === input.targetId);
-      if (!target) {
-        return { status: 'reject', message: 'Нужен союзник' };
-      }
-      grantEffect(target, 'FIREDWEAPON', Math.min(3, 1 + Math.floor(actor.lvl / 6)), 0);
-      state.log.push(`${actor.displayName} зачаровывает оружие ${target.displayName} пламенем.`);
-      return { status: 'done' };
+      setSlotCd(actor, 4, 5);
+      actor.adrenalineExtraTurn = true;
+      grantEffect(actor, 'ADRENALINE', 1, 10);
+      state.log.push(
+        `${actor.displayName} вкалывает адреналин: два действия в этом раунде, −10 к точности.`
+      );
+      return { status: 'done', keepTurn: true };
     }
 
     // slot 5 — самосожжение

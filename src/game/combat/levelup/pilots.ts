@@ -131,7 +131,13 @@ export const pilotLevelUps: Record<string, ClassLevelUpFn> = {
     // CUT-2026-11-01c AC-3: randInt(2,3) + L//2 (было 1..3).
     unit.damage += (randInt(2, 3) + Math.floor(unit.lvl / 2)) * ind;
     unit.luck += (Math.floor(unit.lvl / 2) + 1) * ind;
-    unit.initiative = Math.round(28 * werewolfRage(unit));
+    const initShift = unit.effects.reduce((sum, effect) => {
+      if (effect.id === 'HASTE' || effect.id === 'SLOW') {
+        return sum + (typeof effect.applied === 'number' ? effect.applied : 0);
+      }
+      return sum;
+    }, 0);
+    unit.initiative = Math.max(1, Math.round(28 * werewolfRage(unit)) + initShift);
     unit.maxHp += (unit.lvl * 2 + randInt(1, 5)) * ind;
     if (ind > 0) {
       unit.morale -= randInt(4, 6);
@@ -243,9 +249,8 @@ export const pilotLevelUps: Record<string, ClassLevelUpFn> = {
     bumpLevel(unit, ind);
   },
 
-  /** Quirk: damage += 2 без * ind. */
   Pyro(unit, ind, state) {
-    unit.damage += 2;
+    unit.damage += (2 + Math.floor(unit.lvl / 3)) * ind;
     unit.power += (2 + Math.floor(unit.lvl / 3)) * ind;
     if (claimChargeIfDue('Pyro', unit, state.stage, ind)) {
       unit.ultaCharges += 1;

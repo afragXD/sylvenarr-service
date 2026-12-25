@@ -43,8 +43,14 @@ const rules = {
 };
 
 function makeState(
-  picks: Array<{ id: string; playerId: string; heroClassCode: string; row: 0 | 1; pickOrder: number }>,
-  heroes: Map<string, HeroClassStats>,
+  picks: Array<{
+    id: string;
+    playerId: string;
+    heroClassCode: string;
+    row: 0 | 1;
+    pickOrder: number;
+  }>,
+  heroes: Map<string, HeroClassStats>
 ): BattleState {
   return createBattleState({
     matchId: 'r5',
@@ -231,14 +237,14 @@ describe('CUT-2026-11-09 r5 AC-4 abbess boundaries', () => {
         { id: 'ally', playerId: 'h', heroClassCode: 'Ally', row: 0, pickOrder: 2 },
         { id: 'f', playerId: 'g', heroClassCode: 'Foe', row: 0, pickOrder: 1 },
       ],
-      heroes,
+      heroes
     );
     unit(allyOk, 'a').lvl = 5;
     const allyLvl = unit(allyOk, 'ally').lvl;
     randomSpy = spyOn(Math, 'random').mockReturnValue(0.54); // randInt → 55 ≤ 55
-    expect(abbessAbilities.apply(allyOk, unit(allyOk, 'a'), { slot: 4, targetId: 'ally' }).status).toBe(
-      'done',
-    );
+    expect(
+      abbessAbilities.apply(allyOk, unit(allyOk, 'a'), { slot: 4, targetId: 'ally' }).status
+    ).toBe('done');
     expect(unit(allyOk, 'ally').lvl).toBeGreaterThan(allyLvl);
 
     randomSpy.mockRestore();
@@ -248,13 +254,13 @@ describe('CUT-2026-11-09 r5 AC-4 abbess boundaries', () => {
         { id: 'ally', playerId: 'h', heroClassCode: 'Ally', row: 0, pickOrder: 2 },
         { id: 'f', playerId: 'g', heroClassCode: 'Foe', row: 0, pickOrder: 1 },
       ],
-      heroes,
+      heroes
     );
     unit(allyFail, 'a').lvl = 5;
     const allyLvlFail = unit(allyFail, 'ally').lvl;
     randomSpy = spyOn(Math, 'random').mockReturnValue(0.55); // → 56 > 55
     expect(
-      abbessAbilities.apply(allyFail, unit(allyFail, 'a'), { slot: 4, targetId: 'ally' }).status,
+      abbessAbilities.apply(allyFail, unit(allyFail, 'a'), { slot: 4, targetId: 'ally' }).status
     ).toBe('done');
     expect(unit(allyFail, 'ally').lvl).toBe(allyLvlFail);
 
@@ -265,7 +271,7 @@ describe('CUT-2026-11-09 r5 AC-4 abbess boundaries', () => {
         { id: 'ally', playerId: 'h', heroClassCode: 'Ally', row: 0, pickOrder: 2 },
         { id: 'f', playerId: 'g', heroClassCode: 'Foe', row: 0, pickOrder: 1 },
       ],
-      heroes,
+      heroes
     );
     const foe = unit(foeOk, 'f');
     foe.initialMaxHp = 200;
@@ -275,7 +281,7 @@ describe('CUT-2026-11-09 r5 AC-4 abbess boundaries', () => {
     unit(foeOk, 'a').lvl = 5;
     randomSpy = spyOn(Math, 'random').mockReturnValue(0.62); // → 63 ≤ 63
     expect(abbessAbilities.apply(foeOk, unit(foeOk, 'a'), { slot: 4, targetId: 'f' }).status).toBe(
-      'done',
+      'done'
     );
     expect(foe.maxHp).toBe(170);
 
@@ -286,7 +292,7 @@ describe('CUT-2026-11-09 r5 AC-4 abbess boundaries', () => {
         { id: 'ally', playerId: 'h', heroClassCode: 'Ally', row: 0, pickOrder: 2 },
         { id: 'f', playerId: 'g', heroClassCode: 'Foe', row: 0, pickOrder: 1 },
       ],
-      heroes,
+      heroes
     );
     const foe2 = unit(foeFail, 'f');
     foe2.initialMaxHp = 200;
@@ -295,9 +301,9 @@ describe('CUT-2026-11-09 r5 AC-4 abbess boundaries', () => {
     foe2.resists = {};
     unit(foeFail, 'a').lvl = 5;
     randomSpy = spyOn(Math, 'random').mockReturnValue(0.63); // → 64 > 63
-    expect(abbessAbilities.apply(foeFail, unit(foeFail, 'a'), { slot: 4, targetId: 'f' }).status).toBe(
-      'done',
-    );
+    expect(
+      abbessAbilities.apply(foeFail, unit(foeFail, 'a'), { slot: 4, targetId: 'f' }).status
+    ).toBe('done');
     expect(foe2.maxHp).toBe(200);
   });
 
@@ -313,7 +319,7 @@ describe('CUT-2026-11-09 r5 AC-4 abbess boundaries', () => {
         ['Abbess', hero('Abbess', { initiative: 99, mana: 10, maxMana: 10 })],
         ['Ally', hero('Ally')],
         ['Foe', hero('Foe')],
-      ]),
+      ])
     );
     const abbess = unit(state, 'a');
     const meta = abbessAbilities.listAbilities(state, abbess).find((item) => item.slot === 5);
@@ -339,7 +345,10 @@ describe('CUT-2026-11-09 r5 AC-5 DemonLord roar HP', () => {
   test('Рёв L5: при 50% HP бафф союзников; при 51% — давление на врагов', () => {
     // CUT-2026-11-09 AC-5
     const heroes = new Map([
-      ['DemonLord', hero('DemonLord', { initiative: 99, damage: 30, health: 400, mana: 20, maxMana: 20 })],
+      [
+        'DemonLord',
+        hero('DemonLord', { initiative: 99, damage: 30, health: 400, mana: 20, maxMana: 20 }),
+      ],
       ['Ally', hero('Ally', { initiative: 1, damage: 20 })],
       ['Foe', hero('Foe', { initiative: 1, health: 300 })],
     ]);
@@ -350,7 +359,7 @@ describe('CUT-2026-11-09 r5 AC-5 DemonLord roar HP', () => {
         { id: 'ally', playerId: 'h', heroClassCode: 'Ally', row: 0, pickOrder: 2 },
         { id: 'f', playerId: 'g', heroClassCode: 'Foe', row: 0, pickOrder: 1 },
       ],
-      heroes,
+      heroes
     );
     const demonLow = unit(low, 'd');
     demonLow.lvl = 5;
@@ -369,7 +378,7 @@ describe('CUT-2026-11-09 r5 AC-5 DemonLord roar HP', () => {
         { id: 'ally', playerId: 'h', heroClassCode: 'Ally', row: 0, pickOrder: 2 },
         { id: 'f', playerId: 'g', heroClassCode: 'Foe', row: 0, pickOrder: 1 },
       ],
-      heroes,
+      heroes
     );
     const demonHigh = unit(high, 'd');
     demonHigh.lvl = 5;
@@ -403,7 +412,7 @@ describe('CUT-2026-11-09 r5 AC-19 Witch ammo R5…R20', () => {
       new Map([
         ['Witch', hero('Witch', { initiative: 99, damage: 34 })],
         ['B', hero('B')],
-      ]),
+      ])
     );
     const witch = unit(state, 'w');
     witch.gun = 0;
@@ -430,7 +439,7 @@ describe('CUT-2026-11-09 r5 AC-19 Witch ammo R5…R20', () => {
       new Map([
         ['Witch', hero('Witch', { initiative: 99, damage: 34 })],
         ['B', hero('B')],
-      ]),
+      ])
     );
     const nonAmmo = makeState(
       [
@@ -440,7 +449,7 @@ describe('CUT-2026-11-09 r5 AC-19 Witch ammo R5…R20', () => {
       new Map([
         ['Witch', hero('Witch', { initiative: 99, damage: 34 })],
         ['B', hero('B')],
-      ]),
+      ])
     );
     const wAmmo = unit(ammo, 'w');
     const wPlain = unit(nonAmmo, 'w');
@@ -475,7 +484,7 @@ describe('CUT-2026-11-09 r5 AC-22 ABSOLUTEPOWER', () => {
       new Map([
         ['Demiurge', hero('Demiurge', { power: 0 })],
         ['B', hero('B')],
-      ]),
+      ])
     );
     const mage = unit(state, 'm');
     mage.power = 0;
@@ -497,7 +506,7 @@ describe('CUT-2026-11-09 r5 AC-22 ABSOLUTEPOWER', () => {
       new Map([
         ['Demiurge', hero('Demiurge', { power: 20 })],
         ['B', hero('B')],
-      ]),
+      ])
     );
     const mage = unit(state, 'm');
     mage.power = 20;

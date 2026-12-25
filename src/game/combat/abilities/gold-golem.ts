@@ -2,6 +2,7 @@ import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from '../d
 import { addMana, grantEffect, tryStun } from '../effects';
 import { setWard } from '../resists';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
+import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
 import { alliesOf, enemiesOf, meleeOrAll } from './targets';
 import type { AbilityHandler, AbilityOutcome } from './types';
 
@@ -50,14 +51,16 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         legalTargetIds: [],
       };
     }
-    case 5:
+    case 5: {
+      const allies = alliesOf(state, actor).filter((unit) => unit.id !== actor.id);
       return {
         slot: 5,
-        label: 'Базовые действия',
-        needsTarget: false,
-        disabledReason: 'Используйте защиту / ожидание',
-        legalTargetIds: [],
+        label: 'Руна берсерка',
+        needsTarget: true,
+        disabledReason: cdReason(actor, 5, 2) ?? (allies.length === 0 ? 'Нет союзников' : null),
+        legalTargetIds: allies.map((unit) => unit.id),
       };
+    }
   }
 }
 
@@ -70,6 +73,7 @@ export const goldGolemAbilities: AbilityHandler = {
   },
 
   preChoice(state, actor) {
+    tickSlotCds(actor);
     const allies = alliesOf(state, actor).filter((unit) => unit.id !== actor.id);
     if (allies.length === 0 || randInt(1, 100) > 50) {
       return;
@@ -155,6 +159,19 @@ export const goldGolemAbilities: AbilityHandler = {
       return { status: 'done' };
     }
 
-    return { status: 'reject', message: 'Используйте защиту / ожидание' };
+    // slot 5 — Руна берсерка (перенесена с Антипаладина, КД 2)
+    const target = alliesOf(state, actor).find(
+      (unit) => unit.id === input.targetId && unit.id !== actor.id
+    );
+    if (!target) {
+      return { status: 'reject', message: 'Нужен союзник' };
+    }
+    setSlotCd(actor, 5, 2);
+    const bonus = Math.round(target.armor * (1 + 0.01 * actor.lvl));
+    grantEffect(target, 'BERSERK', 1, bonus);
+    state.log.push(
+      `${actor.displayName} чертит руну берсерка: ${target.displayName} сбрасывает броню и получает +${bonus} атаки.`
+    );
+    return { status: 'done' };
   },
 };

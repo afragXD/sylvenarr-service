@@ -1,17 +1,17 @@
-import { dealDamage, formatLastLogDamage, harmWithSource, markDeadIfNeeded } from '../damage';
+import {
+  dealDamage,
+  formatLastLogDamage,
+  harmWithSource,
+  markDeadIfNeeded,
+  randInt,
+} from '../damage';
 import { formatLogDamage } from '../damageSources';
 import { grantEffect } from '../effects';
 import { isHolyClass } from '../races';
 import { rollSrcChance } from '../resists';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
 import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
-import {
-  alliesOf,
-  isConcealedFrom,
-  meleeTargets,
-  neighbourBehind,
-  withoutHiddenEnemies,
-} from './targets';
+import { isConcealedFrom, meleeTargets, neighbourBehind, withoutHiddenEnemies } from './targets';
 import type { AbilityHandler, AbilityOutcome } from './types';
 
 /** Порог шкалы нанесённого урона для «Шквала ударов». */
@@ -66,16 +66,14 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }
-    case 4: {
-      const allies = alliesOf(state, actor).filter((unit) => unit.id !== actor.id);
+    case 4:
       return {
         slot: 4,
-        label: 'Руна берсерка',
-        needsTarget: true,
-        disabledReason: cdReason(actor, 4) ?? (allies.length === 0 ? 'Нет союзников' : null),
-        legalTargetIds: allies.map((unit) => unit.id),
+        label: 'Начистить топор',
+        needsTarget: false,
+        disabledReason: null,
+        legalTargetIds: [],
       };
-    }
     case 5:
       return {
         slot: 5,
@@ -107,7 +105,7 @@ function ramHit(state: BattleState, actor: BattleUnit, target: BattleUnit): numb
 }
 
 /**
- * Antipaladin: секира с доп. ходом, шкала урона, бомба с гвоздями, руна берсерка, таран.
+ * Antipaladin: секира с доп. ходом, шкала урона, бомба с гвоздями, начистить топор, таран.
  */
 export const antipaladinAbilities: AbilityHandler = {
   listAbilities(state, actor) {
@@ -123,6 +121,14 @@ export const antipaladinAbilities: AbilityHandler = {
     if (meta.disabledReason) {
       return { status: 'reject', message: meta.disabledReason };
     }
+
+    if (input.slot === 4) {
+      const gain = randInt(5, 7) + Math.floor(actor.lvl / 2);
+      actor.damage += gain;
+      state.log.push(`${actor.displayName} начищает топор: +${gain} к атаке навсегда.`);
+      return { status: 'done' };
+    }
+
     const target = state.units.find(
       (unit) => unit.id === input.targetId && meta.legalTargetIds.includes(unit.id)
     );
@@ -194,16 +200,6 @@ export const antipaladinAbilities: AbilityHandler = {
           state.log.push(`${enemy.displayName} истекает кровью.`);
         }
       }
-      return { status: 'done' };
-    }
-
-    if (input.slot === 4) {
-      setSlotCd(actor, 4, 2);
-      const bonus = Math.round(target.armor * (1 + 0.01 * actor.lvl));
-      grantEffect(target, 'BERSERK', 1, bonus);
-      state.log.push(
-        `${actor.displayName} чертит руну берсерка: ${target.displayName} сбрасывает броню и получает +${bonus} атаки.`
-      );
       return { status: 'done' };
     }
 

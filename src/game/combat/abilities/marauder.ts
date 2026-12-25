@@ -9,7 +9,7 @@ import { formatLogDamage } from '../damageSources';
 import { addMana, grantEffect, hasEffect, healUnit, manaReason, trySpendMana } from '../effects';
 import { setWard } from '../resists';
 import { ROW_FRONT } from '../settings';
-import { applyCatalogStats } from '../transform';
+import { transformClassOnly } from '../transform';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
 import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
 import {
@@ -251,11 +251,12 @@ function applyMarauder(
     }
     actor.transformParentCode = 'Marauder';
     const oldName = actor.displayName;
-    if (!applyCatalogStats(state, actor, 'Werewolf')) {
+    if (!transformClassOnly(state, actor, 'Werewolf')) {
       actor.ultaCharges += 1;
       return { status: 'reject', message: 'Нет статов оборотня в каталоге' };
     }
     // Вард от оружия при превращении (порт marauder_werewolf.py: lvl // 7 + 1).
+    // Все накопленные уровни и статы Мародёра сохраняются.
     setWard(actor, 'WEAPON', Math.floor(actor.lvl / 7) + 1);
     actor.initiative = Math.max(1, Math.floor(actor.initiative / 2));
     state.log.push(`${oldName} превращается в оборотня!`);
@@ -355,10 +356,23 @@ function applyWerewolf(
 
   if (input.slot === 3) {
     const parent = actor.transformParentCode ?? 'Marauder';
-    if (!applyCatalogStats(state, actor, parent, { resistMode: 'restore' })) {
+    if (!transformClassOnly(state, actor, parent)) {
       return { status: 'reject', message: 'Не удалось вернуть форму' };
     }
     actor.transformParentCode = null;
+    if (actor.resists.WEAPON) {
+      actor.resists.WEAPON.wardCharges = undefined;
+    }
+    const baseInit = state.catalog[parent]?.initiative;
+    if (typeof baseInit === 'number') {
+      const initShift = actor.effects.reduce((sum, effect) => {
+        if (effect.id === 'HASTE' || effect.id === 'SLOW') {
+          return sum + (typeof effect.applied === 'number' ? effect.applied : 0);
+        }
+        return sum;
+      }, 0);
+      actor.initiative = Math.max(1, baseInit + initShift);
+    }
     const healed = healUnit(actor, 20 + actor.lvl * 5);
     const moraleGain = 10 + actor.lvl;
     actor.morale += moraleGain;

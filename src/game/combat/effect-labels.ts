@@ -62,6 +62,7 @@ const LABELS: Record<EffectId, string> = {
   DRUNK: 'Опьянение',
   POISONEDWEAPON: 'Отравленный клинок',
   BREAKWEAPON: 'Рунический клинок',
+  ADRENALINE: 'Адреналин',
 };
 
 /**

@@ -335,6 +335,7 @@ export function advanceToNextUnit(state: BattleState): void {
         unit.wasEffected = false;
         unit.effectsAgedThisRound = false;
         unit.lowHpExtraTurn = false;
+        unit.adrenalineExtraTurn = false;
       }
       if (state.stage > state.rules.maxRounds) {
         state.outcome = 'draw';
@@ -441,9 +442,9 @@ export function applyAction(
 ): { ok: true } | { ok: false; message: string } {
   const stageBefore = state.stage;
   const phaseBefore = state.phase ?? 'combat';
-  const unitBefore = state.units.find((u) => u.id === input.unitId);
-  const targetBefore = input.targetId
-    ? state.units.find((u) => u.id === input.targetId)
+  const unitClassBefore = state.units.find((u) => u.id === input.unitId)?.heroClassCode;
+  const targetClassBefore = input.targetId
+    ? state.units.find((u) => u.id === input.targetId)?.heroClassCode
     : undefined;
   const team: 0 | 1 = input.playerId === state.hostPlayerId ? 0 : 1;
 
@@ -459,10 +460,10 @@ export function applyAction(
         phase: phaseBefore,
         team,
         unitId: input.unitId,
-        ...(unitBefore ? { unitClass: unitBefore.heroClassCode } : {}),
+        ...(unitClassBefore !== undefined ? { unitClass: unitClassBefore } : {}),
         action: input.action,
         ...(input.targetId ? { targetId: input.targetId } : {}),
-        ...(targetBefore ? { targetClass: targetBefore.heroClassCode } : {}),
+        ...(targetClassBefore !== undefined ? { targetClass: targetClassBefore } : {}),
         ...(input.slot !== undefined ? { slot: input.slot } : {}),
         ...(input.choice !== undefined ? { choice: input.choice } : {}),
         ...(input.itemCode !== undefined ? { itemCode: input.itemCode } : {}),
@@ -651,6 +652,7 @@ function applyActionCore(
     actor.lowHpExtraTurn = false;
     state.delayedPhase = state.delayedPhase ?? false;
     if (state.delayedPhase) {
+      actor.adrenalineExtraTurn = false;
       endTurnTick(state, actor);
       state.doneIds.push(actor.id);
       // preChoiceDoneIds не трогаем — DoT держит wasEffected, КД не тикает снова.
@@ -678,8 +680,12 @@ function applyActionCore(
     grantEffect(actor, 'DEFEND', 1, 0);
     applyDefendPassives(actor);
     endTurnTick(state, actor);
-    state.doneIds.push(actor.id);
     state.log.push(`${actor.displayName} встаёт в защитную стойку.`);
+    if (consumeAdrenalineExtraTurn(state, actor)) {
+      resolveOutcome(state);
+      return { ok: true };
+    }
+    state.doneIds.push(actor.id);
     resolveOutcome(state);
     if (state.outcome === 'ongoing') {
       advanceToNextUnit(state);
@@ -1122,6 +1128,21 @@ function finishFairPhase(state: BattleState): void {
   advanceToNextUnit(state);
 }
 
+function consumeAdrenalineExtraTurn(state: BattleState, actor: BattleUnit): boolean {
+  if (!actor.alive || !actor.adrenalineExtraTurn) {
+    actor.adrenalineExtraTurn = false;
+    return false;
+  }
+  actor.adrenalineExtraTurn = false;
+  const eff = actor.effects.find((effect) => effect.id === 'ADRENALINE');
+  if (eff) {
+    eff.fresh = undefined;
+    eff.agedAtStage = undefined;
+  }
+  state.log.push(`${actor.displayName} действует повторно под адреналином.`);
+  return true;
+}
+
 function finishUnitTurn(state: BattleState, actor: BattleUnit): void {
   if (actor.alive) {
     endTurnTick(state, actor);
@@ -1131,6 +1152,10 @@ function finishUnitTurn(state: BattleState, actor: BattleUnit): void {
     maybePunishLowMorale(state, actor);
   }
   state.pendingPrompt = null;
+  if (consumeAdrenalineExtraTurn(state, actor)) {
+    resolveOutcome(state);
+    return;
+  }
   if (actor.alive && tryLowHpExtraTurn(state, actor)) {
     resolveOutcome(state);
     return;

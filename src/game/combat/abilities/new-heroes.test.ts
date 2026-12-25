@@ -8,8 +8,8 @@ import { angelAbilities } from './angel';
 import { APAL, antipaladinAbilities } from './antipaladin';
 import { resetCooldowns, slotCd } from './cooldowns';
 import { incubAbilities } from './incub';
-import { oracleAbilities } from './oracle';
 import { mermaidAbilities } from './mermaid';
+import { oracleAbilities } from './oracle';
 import { titanAbilities } from './titan';
 
 const hero = (code: string, overrides: Partial<HeroClassStats> = {}): HeroClassStats => ({
@@ -115,17 +115,14 @@ describe('Antipaladin', () => {
     );
   });
 
-  test('Руна берсерка: броня → атака и точный откат', () => {
-    const state = battle('Antipaladin', { ally: { armor: 30, damage: 10 } });
+  test('Начистить топор: навсегда увеличивает атаку на randint(5,7) + ⌊lvl/2⌋', () => {
+    const state = battle('Antipaladin', { actor: { damage: 24 } });
     const actor = unit(state, 'p1');
-    const ally = unit(state, 'p2');
-    antipaladinAbilities.apply(state, actor, { slot: 4, targetId: 'p2' });
-    expect(ally.armor).toBe(0);
-    expect(ally.damage).toBe(10 + 30);
-    ally.effects.find((effect) => effect.id === 'BERSERK')!.fresh = undefined;
-    tickEffectsOnTurnEnd(ally, state);
-    expect(ally.armor).toBe(30);
-    expect(ally.damage).toBe(10);
+    actor.lvl = 6;
+    const outcome = antipaladinAbilities.apply(state, actor, { slot: 4 });
+    expect(outcome.status).toBe('done');
+    expect(actor.damage).toBeGreaterThanOrEqual(24 + 5 + 3);
+    expect(actor.damage).toBeLessThanOrEqual(24 + 7 + 3);
   });
 
   test('спасение от смертельного удара снижает резист на 33', () => {

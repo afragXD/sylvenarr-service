@@ -4,8 +4,8 @@ import { dealDamage, estimateDamageRange } from '../damage';
 import { createBattleState } from '../engine';
 import { ROW_BACK } from '../settings';
 import type { HeroClassStats } from '../types';
-import { listPilotAbilities } from './registry';
 import { pyRound } from './abbess';
+import { listPilotAbilities } from './registry';
 
 const hero = (code: string, overrides: Partial<HeroClassStats> = {}): HeroClassStats => ({
   code,

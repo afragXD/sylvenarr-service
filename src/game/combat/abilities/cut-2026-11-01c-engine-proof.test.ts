@@ -2,27 +2,19 @@
  * CUT-2026-11-01c — proof через реальный боевой движок (не копии формул).
  * Каждый кейс пишет fixture JSON в combat/fixtures/engine-proof/<id>.json.
  */
+
+import { describe, expect, spyOn, test } from 'bun:test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { describe, expect, spyOn, test } from 'bun:test';
-
-import {
-  dealDamage,
-  estimateDamageRange,
-  lastDealDamageResult,
-  markDeadIfNeeded,
-} from '../damage';
-import {
-  applyPsycho,
-  maybePunishLowMorale,
-} from '../morale';
+import { dealDamage, estimateDamageRange, lastDealDamageResult, markDeadIfNeeded } from '../damage';
 import { grantEffect, hasEffect } from '../effects';
 import { applyAction, createBattleState, meleeTargets, toBattleSummary } from '../engine';
+import { applyPsycho, maybePunishLowMorale } from '../morale';
 import { setWard } from '../resists';
 import { ROW_BACK } from '../settings';
-import type { HeroClassStats } from '../types';
 import { battleApiJson } from '../test/seededRandom';
+import type { HeroClassStats } from '../types';
 import { applyAbility } from './registry';
 
 const SEED = 20261101;
@@ -51,13 +43,20 @@ const rFor = (min: number, max: number, value: number): number =>
   (value - min) / (max - min + 1) + 1e-9;
 
 function writeFixture(fixtureId: string, payload: Record<string, unknown>): void {
+  if (process.env.UPDATE_FIXTURES !== '1') {
+    return;
+  }
   mkdirSync(FIXTURE_DIR, { recursive: true });
   const body = {
     fixtureId,
     seed: SEED,
     ...payload,
   };
-  writeFileSync(join(FIXTURE_DIR, `${fixtureId}.json`), `${JSON.stringify(body, null, 2)}\n`, 'utf8');
+  writeFileSync(
+    join(FIXTURE_DIR, `${fixtureId}.json`),
+    `${JSON.stringify(body, null, 2)}\n`,
+    'utf8'
+  );
 }
 
 describe('CUT-2026-11-01c engine-proof', () => {
@@ -98,8 +97,20 @@ describe('CUT-2026-11-01c engine-proof', () => {
 
     writeFixture('ac1-psycho-threshold', {
       cases: [
-        { morale: -85, rollSuccess: 60, rollFail: 61, illnessOnSuccess: true, illnessOnFail: false },
-        { morale: -100, rollSuccess: 90, rollFail: 91, illnessOnSuccess: true, illnessOnFail: false },
+        {
+          morale: -85,
+          rollSuccess: 60,
+          rollFail: 61,
+          illnessOnSuccess: true,
+          illnessOnFail: false,
+        },
+        {
+          morale: -100,
+          rollSuccess: 90,
+          rollFail: 91,
+          illnessOnSuccess: true,
+          illnessOnFail: false,
+        },
       ],
       apiJson: JSON.parse(
         battleApiJson({
@@ -144,7 +155,11 @@ describe('CUT-2026-11-01c engine-proof', () => {
       const rnd = spyOn(Math, 'random').mockReturnValue(rFor(1, 100, roll));
       maybePunishLowMorale(state, unit);
       rnd.mockRestore();
-      return { debuffed: hasEffect(unit, 'STRENGTH'), log: state.log, effects: unit.effects.map((e) => e.id) };
+      return {
+        debuffed: hasEffect(unit, 'STRENGTH'),
+        log: state.log,
+        effects: unit.effects.map((e) => e.id),
+      };
     };
 
     const m50ok = run(-50, 50);
@@ -387,8 +402,10 @@ describe('CUT-2026-11-01c engine-proof', () => {
       { lostPct: 90, health: 10, expectedMult: 1.75 },
     ] as const;
 
-    const results: Record<string, Record<string, { withThread: number; without: number; mult: number }>> =
-      {};
+    const results: Record<
+      string,
+      Record<string, { withThread: number; without: number; mult: number }>
+    > = {};
 
     for (const scenario of scenarios) {
       gw.health = scenario.health;
@@ -416,7 +433,13 @@ describe('CUT-2026-11-01c engine-proof', () => {
         gw.effects.push(...saved);
 
         expect(withThread).toBe(Math.round(without * scenario.expectedMult));
-        results[`lost${scenario.lostPct}`][kind] = {
+        const bucketKey = `lost${scenario.lostPct}`;
+        let bucket = results[bucketKey];
+        if (!bucket) {
+          bucket = {};
+          results[bucketKey] = bucket;
+        }
+        bucket[kind] = {
           withThread,
           without,
           mult: scenario.expectedMult,
@@ -441,7 +464,10 @@ describe('CUT-2026-11-01c engine-proof', () => {
           { id: 'e1', playerId: 'g', heroClassCode: 'B', row: 0, pickOrder: 1 },
         ],
         heroes: new Map([
-          ['GhostWarrior', hero('GhostWarrior', { damage: 20, accuracy: 100, luck: 0, initiative: 99 })],
+          [
+            'GhostWarrior',
+            hero('GhostWarrior', { damage: 20, accuracy: 100, luck: 0, initiative: 99 }),
+          ],
           ['B', hero('B', { health: 500, dodge: 0 })],
         ]),
       });
@@ -614,7 +640,12 @@ describe('CUT-2026-11-01c engine-proof', () => {
     expect(fs.health).toBe(1);
     expect(fs.finalStrikeAfter).toBe(0);
 
-    const dwWeapon = mk({ matchId: 'ac8-deathward-weapon', health: 80, deathWard: true, damage: 40 });
+    const dwWeapon = mk({
+      matchId: 'ac8-deathward-weapon',
+      health: 80,
+      deathWard: true,
+      damage: 40,
+    });
     expect(dwWeapon.deathWardAfter).toBe(dwWeapon.deathWardBefore);
     expect(dwWeapon.deathWardBefore).toBe(2);
 
@@ -622,14 +653,19 @@ describe('CUT-2026-11-01c engine-proof', () => {
     expect(dwExec.alive).toBe(true);
     expect(dwExec.health).toBeGreaterThan(0);
     expect(dwExec.deathWardAfter).toBe(dwExec.deathWardBefore - 1);
-    expect(
-      dwExec.log.some((l) => l.includes('вард от смерти') || /вард.*Смерт/i.test(l))
-    ).toBe(true);
+    expect(dwExec.log.some((l) => l.includes('вард от смерти') || /вард.*Смерт/i.test(l))).toBe(
+      true
+    );
 
     writeFixture('ac8-devour-armor', {
       executeAt19: { alive: at19.alive, log: at19.log },
       noExecuteAt20: { alive: at20.alive, health: at20.health, log: at20.log },
-      finalStrike: { alive: fs.alive, health: fs.health, wardAfter: fs.finalStrikeAfter, log: fs.log },
+      finalStrike: {
+        alive: fs.alive,
+        health: fs.health,
+        wardAfter: fs.finalStrikeAfter,
+        log: fs.log,
+      },
       deathWardWeaponPath: {
         before: dwWeapon.deathWardBefore,
         after: dwWeapon.deathWardAfter,
@@ -1056,7 +1092,10 @@ describe('CUT-2026-11-01c engine-proof', () => {
         { id: 'e1', playerId: 'g', heroClassCode: 'B', row: 0, pickOrder: 1 },
       ],
       heroes: new Map([
-        ['Marauder', hero('Marauder', { damage: 40, accuracy: 100, luck: 0, mana: 10, initiative: 99 })],
+        [
+          'Marauder',
+          hero('Marauder', { damage: 40, accuracy: 100, luck: 0, mana: 10, initiative: 99 }),
+        ],
         ['B', hero('B', { health: 500 })],
       ]),
     });
@@ -1102,7 +1141,17 @@ describe('CUT-2026-11-01c engine-proof', () => {
           { id: 'e1', playerId: 'g', heroClassCode: 'B', row: 0, pickOrder: 1 },
         ],
         heroes: new Map([
-          ['Abbess', hero('Abbess', { power: 49, mana: 20, maxMana: 20, accuracy: 100, luck: 0, initiative: 99 })],
+          [
+            'Abbess',
+            hero('Abbess', {
+              power: 49,
+              mana: 20,
+              maxMana: 20,
+              accuracy: 100,
+              luck: 0,
+              initiative: 99,
+            }),
+          ],
           ['B', hero('B', { health: 5000, armor: 0, dodge: 0 })],
         ]),
       });

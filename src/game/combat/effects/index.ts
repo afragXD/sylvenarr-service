@@ -130,6 +130,34 @@ function undoStatShift(effect: BattleEffect, current: number, fallbackApplied: n
 }
 
 /**
+ * Откатывает временный сдвиг брони с учётом активного BERSERK:
+ * пока BERSERK обнулил броню и держит снятое значение в `berserk.extra`,
+ * положительный откат (STONEFLESH / PETRIFIED / ROW_FORTIFY) списывает недостающую
+ * часть из `berserk.extra`, чтобы `unit.armor` не уходил в минус и точно восстановился
+ * после окончания BERSERK.
+ */
+function undoArmorShift(unit: BattleUnit, effect: BattleEffect, fallbackApplied: number): void {
+  const applied = typeof effect.applied === 'number' ? effect.applied : fallbackApplied;
+  const berserk = unit.effects.find((item) => item.id === 'BERSERK');
+  if (berserk && applied > 0) {
+    const savedExtra = berserk.extra ?? 0;
+    const fromArmor = Math.min(Math.max(0, unit.armor), applied);
+    unit.armor -= fromArmor;
+    const overflow = applied - fromArmor;
+    if (overflow > 0) {
+      const fromExtra = Math.min(savedExtra, overflow);
+      berserk.extra = savedExtra - fromExtra;
+      const remainder = overflow - fromExtra;
+      if (remainder > 0) {
+        unit.armor = Math.max(0, unit.armor - remainder);
+      }
+    }
+    return;
+  }
+  unit.armor = undoStatShift(effect, unit.armor, fallbackApplied);
+}
+
+/**
  * Снимает эффект и откатывает числовые баффы, если применимо.
  */
 export function delEffect(unit: BattleUnit, id: EffectId, state?: BattleState): void {
@@ -600,6 +628,9 @@ export function tickEffectsOnTurnEnd(unit: BattleUnit, state?: BattleState): str
     if (effect.fresh) {
       continue;
     }
+    if (effect.id === 'ADRENALINE' && unit.adrenalineExtraTurn) {
+      continue;
+    }
     if (typeof stage === 'number' && effect.agedAtStage === stage) {
       continue;
     }
@@ -715,6 +746,9 @@ export function applyEffectOnAdd(unit: BattleUnit, effect: BattleEffect): void {
     case 'DRUNK':
       unit.accuracy = applyStatShift(effect, unit.accuracy, -Math.round(effect.power));
       break;
+    case 'ADRENALINE':
+      unit.accuracy = applyStatShift(effect, unit.accuracy, -Math.round(effect.power || 10));
+      break;
     case 'INVISIBLE':
       // CUT-2026-11-09 AC-1: уклонение не растёт. applied=0 — снятие не трогает чужой бонус.
       effect.applied = 0;
@@ -801,13 +835,13 @@ function reverseEffect(unit: BattleUnit, effect: BattleEffect, state?: BattleSta
       unit.dodge = undoStatShift(effect, unit.dodge, Math.round(effect.power || 20));
       break;
     case 'PETRIFIED':
-      unit.armor = undoStatShift(effect, unit.armor, Math.round(effect.power || 15));
+      undoArmorShift(unit, effect, Math.round(effect.power || 15));
       break;
     case 'SLOW':
       unit.initiative = undoStatShift(effect, unit.initiative, -Math.round(effect.power || 15));
       break;
     case 'STONEFLESH':
-      unit.armor = undoStatShift(effect, unit.armor, Math.max(1, Math.round(effect.power || 20)));
+      undoArmorShift(unit, effect, Math.max(1, Math.round(effect.power || 20)));
       break;
     case 'DEATHSENTENCE':
       unit.armor = undoStatShift(effect, unit.armor, -Math.round(effect.power || 5));
@@ -861,6 +895,9 @@ function reverseEffect(unit: BattleUnit, effect: BattleEffect, state?: BattleSta
     case 'DRUNK':
       unit.accuracy = undoStatShift(effect, unit.accuracy, -Math.round(effect.power));
       break;
+    case 'ADRENALINE':
+      unit.accuracy = undoStatShift(effect, unit.accuracy, -Math.round(effect.power || 10));
+      break;
     case 'INVISIBLE':
       if (typeof effect.applied === 'number') {
         unit.dodge -= effect.applied;
@@ -897,7 +934,7 @@ function reverseEffect(unit: BattleUnit, effect: BattleEffect, state?: BattleSta
       break;
     }
     case 'ROW_FORTIFY':
-      unit.armor = undoStatShift(effect, unit.armor, Math.max(1, Math.round(effect.power || 1)));
+      undoArmorShift(unit, effect, Math.max(1, Math.round(effect.power || 1)));
       break;
     case 'ASHILLNESS':
       // Снижение постоянное на время маркера; откат не восстанавливаем (доля от текущего).

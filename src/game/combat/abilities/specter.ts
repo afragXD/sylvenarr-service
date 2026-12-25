@@ -1,10 +1,10 @@
 import { harmWithSource, markDeadIfNeeded, randInt } from '../damage';
 import { formatLogDamage } from '../damageSources';
 import { grantEffect, tryStun } from '../effects';
-import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
 import { setWardExact } from '../resists';
 import { unitChoiceLabel } from '../transform';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
+import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
 import { alliesOf, enemiesOf } from './targets';
 import type { AbilityHandler, AbilityOutcome } from './types';
 
@@ -41,8 +41,7 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
         slot: 3,
         label: 'Сглаз',
         needsTarget: true,
-        disabledReason:
-          cdReason(actor, 3, 2) ?? (targets.length === 0 ? 'Нет целей' : null),
+        disabledReason: cdReason(actor, 3, 2) ?? (targets.length === 0 ? 'Нет целей' : null),
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }
@@ -210,14 +209,14 @@ export const specterAbilities: AbilityHandler = {
         const dealt = harmWithSource(state, target, raw, 'FIRE');
         if (dealt > 0) {
           state.log.push(
-            `${actor.displayName}: сглаз жжёт ${target.displayName} ${formatLogDamage(dealt, 'FIRE')}.`,
+            `${actor.displayName}: сглаз жжёт ${target.displayName} ${formatLogDamage(dealt, 'FIRE')}.`
           );
         }
         markDeadIfNeeded(state, target);
       }
       setSlotCd(actor, 3, 2);
       state.log.push(
-        `${actor.displayName} отмечает ${target.displayName} сглазом (−${dodgeLoss} уклонения, ${rounds} р.).`,
+        `${actor.displayName} отмечает ${target.displayName} сглазом (−${dodgeLoss} уклонения, ${rounds} р.).`
       );
       return { status: 'done' };
     }

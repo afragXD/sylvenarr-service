@@ -1,25 +1,28 @@
 import { economyOn, spendTeamGold, teamGold } from '../../economy';
 import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from '../damage';
-import { delEffect, grantEffect, resurrectUnit } from '../effects';
+import { delEffect, grantEffect, healUnit } from '../effects';
+import { levelUpUnit } from '../level';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
+import { cdReason, setSlotCd, tickSlotCds } from './cooldowns';
 import { alliesOf, isConcealedFrom, meleeOrAll, neighbourBehind, ownRowAllies } from './targets';
 import type { AbilityHandler, AbilityOutcome } from './types';
 
-function sacrificeHpNeed(actor: BattleUnit): number {
-  return Math.ceil(actor.maxHp * 0.6);
+function allyCorpseTargets(state: BattleState, actor: BattleUnit): BattleUnit[] {
+  return state.graveyard
+    .filter((entry) => entry.team === actor.team)
+    .map((entry) => state.units.find((item) => item.id === entry.unitId))
+    .filter((unit): unit is BattleUnit => Boolean(unit && !unit.alive && unit.team === actor.team));
 }
 
-function sacrificeTargets(state: BattleState, actor: BattleUnit): BattleUnit[] {
-  return state.graveyard
-    .filter((entry) => {
-      if (entry.team !== actor.team || entry.forbiddenResurrect) {
-        return false;
-      }
-      const unit = state.units.find((item) => item.id === entry.unitId);
-      return Boolean(unit && !unit.alive && !unit.sacrificedSelf);
-    })
-    .map((entry) => state.units.find((item) => item.id === entry.unitId)!)
-    .filter(Boolean);
+function removeCorpseFromBattle(state: BattleState, unitId: string): void {
+  state.units = state.units.filter((unit) => unit.id !== unitId);
+  state.graveyard = state.graveyard.filter((entry) => entry.unitId !== unitId);
+  state.doneIds = state.doneIds.filter((id) => id !== unitId);
+  state.delayedIds = state.delayedIds.filter((id) => id !== unitId);
+  state.preChoiceDoneIds = state.preChoiceDoneIds.filter((id) => id !== unitId);
+  if (state.activeUnitId === unitId) {
+    state.activeUnitId = null;
+  }
 }
 
 function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): AbilityInfo {
@@ -80,19 +83,13 @@ function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): 
       };
     }
     case 5: {
-      const need = sacrificeHpNeed(actor);
-      const canHp = actor.health >= need;
-      const targets = sacrificeTargets(state, actor);
-      const tip = canHp ? `можно, нужно ${need} ОЗ` : `нельзя, нужно ${need} ОЗ`;
+      const targets = allyCorpseTargets(state, actor);
       return {
         slot: 5,
-        label: `Самопожертвование (${tip})`,
+        label: 'Падение дисциплины',
         needsTarget: true,
-        disabledReason: !canHp
-          ? `нельзя, нужно ${need} ОЗ`
-          : targets.length === 0
-            ? 'Нет цели на кладбище'
-            : null,
+        disabledReason:
+          cdReason(actor, 5, 3) ?? (targets.length === 0 ? 'Нет трупов союзников' : null),
         legalTargetIds: targets.map((unit) => unit.id),
       };
     }
@@ -108,6 +105,7 @@ export const knightAbilities: AbilityHandler = {
   },
 
   preChoice(state, actor) {
+    tickSlotCds(actor);
     if (randInt(1, 100) > 65 + actor.lvl) {
       return;
     }
@@ -237,20 +235,20 @@ export const knightAbilities: AbilityHandler = {
       return { status: 'done' };
     }
 
-    // slot 5 — Самопожертвование (CUT AC-5 Р-1)
-    const ally = sacrificeTargets(state, actor).find((unit) => unit.id === input.targetId);
-    if (!ally) {
-      return { status: 'reject', message: 'Цель не найдена' };
+    // slot 5 — Падение дисциплины: поедание трупа союзника (КД 3)
+    const corpse = allyCorpseTargets(state, actor).find((unit) => unit.id === input.targetId);
+    if (!corpse) {
+      return { status: 'reject', message: 'Труп союзника не найден' };
     }
-    const selfDamage = actor.maxHp;
-    actor.health = 0;
-    actor.sacrificedSelf = true;
+    const gainedLevels = Math.max(1, Math.floor(corpse.lvl / 2));
+    const corpseName = corpse.displayName;
+    setSlotCd(actor, 5, 3);
+    removeCorpseFromBattle(state, corpse.id);
+    levelUpUnit(actor, gainedLevels, state);
+    const healed = healUnit(actor, 10 * gainedLevels);
     state.log.push(
-      `${actor.displayName} жертвует собой (${selfDamage} урона себе) ради ${ally.displayName}.`
+      `${actor.displayName} (падение дисциплины) пожирает труп ${corpseName}: +${gainedLevels} ур., +${healed} ОЗ.`
     );
-    markDeadIfNeeded(state, actor, { ignoreSaves: true });
-    resurrectUnit(state, ally);
-    state.log.push(`${ally.displayName} возвращается к жизни.`);
     return { status: 'done' };
   },
 };

@@ -164,6 +164,18 @@ const PROFILES: ReadonlyArray<HeroTacticalProfile> = [
     baseTier: 8.3,
   },
   {
+    code: 'Werewolf',
+    preferredRow: 0,
+    primaryRole: 'meleeDps',
+    roles: ['meleeDps', 'control', 'tank'],
+    damageKind: 'physical',
+    offenseSources: ['WEAPON', 'WATER'],
+    traits: ['frontliner', 'armorPierce'],
+    strongAgainst: ['GoldGolem', 'Titan', 'Paladin', 'Abbess', 'Patriarch', 'Witch', 'Oracle'],
+    weakAgainst: ['Pyro', 'Dracolich', 'DemonLord', 'Inquisitor'],
+    baseTier: 8.4,
+  },
+  {
     code: 'Archlich',
     preferredRow: 1,
     primaryRole: 'mage',

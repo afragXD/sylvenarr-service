@@ -4,21 +4,20 @@
  */
 import { describe, expect, spyOn, test } from 'bun:test';
 
-import { teamGold } from '../../economy';
 import { dealDamage, transferFettersDamage } from '../damage';
+import { grantEffect, hasEffect, tickEffectsOnTurnStart } from '../effects';
+import { applyAction, createBattleState, meleeTargets } from '../engine';
+import { applyClassLevelUp } from '../levelup';
 import {
   addMentalIllness,
   applyMasochismRoundStart,
   applyPsycho,
   maybePunishLowMorale,
 } from '../morale';
-import { grantEffect, hasEffect, tickEffectsOnTurnStart } from '../effects';
-import { applyAction, createBattleState, meleeTargets } from '../engine';
-import { applyClassLevelUp } from '../levelup';
 import { setWard } from '../resists';
+import { withSeed } from '../test/seededRandom';
 import type { HeroClassStats } from '../types';
 import { applyAbility, listPilotAbilities } from './registry';
-import { withSeed } from '../test/seededRandom';
 
 const hero = (code: string, overrides: Partial<HeroClassStats> = {}): HeroClassStats => ({
   code,
@@ -126,13 +125,7 @@ describe('CUT-2026-11-01c proof AC-1 thresholds / immunity / fate / masochism wa
       addMentalIllness(state, unit, fate);
       return unit.illnessKind;
     });
-    expect(kinds).toEqual([
-      'paranoia',
-      'apathy',
-      'schizophrenia',
-      'degradation',
-      'masochism',
-    ]);
+    expect(kinds).toEqual(['paranoia', 'apathy', 'schizophrenia', 'degradation', 'masochism']);
   });
 
   test('мазохизм сквозь вард WEAPON и броню', () => {
@@ -325,58 +318,9 @@ describe('CUT-2026-11-01c proof AC-5 ballad/sac/two-centaurs', () => {
     expect(ally.damage - before).toBe(35); // 15+L
   });
 
-  test('самопожертвование проходит сквозь обычный и DEATH вард', () => {
-    const run = (withDeathWard: boolean) => {
-      const state = createBattleState({
-        matchId: `ac5-sac-ward-${withDeathWard ? 'd' : 'n'}`,
-        hostPlayerId: 'h',
-        guestPlayerId: 'g',
-        picks: [
-          { id: 'p1', playerId: 'h', heroClassCode: 'Knight', row: 0, pickOrder: 1 },
-          { id: 'p2', playerId: 'h', heroClassCode: 'Ally', row: 0, pickOrder: 2 },
-          { id: 'e1', playerId: 'g', heroClassCode: 'B', row: 0, pickOrder: 1 },
-        ],
-        heroes: new Map([
-          ['Knight', hero('Knight', { health: 200 })],
-          ['Ally', hero('Ally')],
-          ['B', hero('B')],
-        ]),
-      });
-      const knight = state.units.find((u) => u.id === 'p1')!;
-      const ally = state.units.find((u) => u.id === 'p2')!;
-      knight.maxHp = 200;
-      knight.health = 120;
-      setWard(knight, 'WEAPON', 2);
-      if (withDeathWard) {
-        setWard(knight, 'DEATH', 2);
-      }
-      ally.alive = false;
-      ally.health = 0;
-      state.graveyard.push({
-        unitId: 'p2',
-        team: 0,
-        heroClassCode: 'Ally',
-        displayName: 'Ally',
-        forbiddenResurrect: false,
-      });
-      state.activeUnitId = 'p1';
-      state.turnPlayerId = 'h';
-      const result = applyAction(state, {
-        playerId: 'h',
-        unitId: 'p1',
-        action: 'ability',
-        slot: 5,
-        targetId: 'p2',
-      });
-      return { ok: result.ok, knightAlive: knight.alive, allyAlive: ally.alive };
-    };
-    expect(run(false)).toEqual({ ok: true, knightAlive: false, allyAlive: true });
-    expect(run(true)).toEqual({ ok: true, knightAlive: false, allyAlive: true });
-  });
-
-  test('два Кентавра: позитивный подъём + причина запрета; HP ≤ max', () => {
+  test('Падение дисциплины: труп 1 ур. даёт минимум 1 ур. и 10 ОЗ, повторно не съесть', () => {
     const state = createBattleState({
-      matchId: 'ac5-two-ok',
+      matchId: 'ac5-fall-min1',
       hostPlayerId: 'h',
       guestPlayerId: 'g',
       picks: [
@@ -392,7 +336,8 @@ describe('CUT-2026-11-01c proof AC-5 ballad/sac/two-centaurs', () => {
     const k1 = state.units.find((u) => u.id === 'k1')!;
     const k2 = state.units.find((u) => u.id === 'k2')!;
     k1.maxHp = 200;
-    k1.health = 120;
+    k1.health = 150;
+    k2.lvl = 1;
     k2.alive = false;
     k2.health = 0;
     state.graveyard.push({
@@ -400,7 +345,7 @@ describe('CUT-2026-11-01c proof AC-5 ballad/sac/two-centaurs', () => {
       team: 0,
       heroClassCode: 'Knight',
       displayName: 'Knight',
-      forbiddenResurrect: false,
+      forbiddenResurrect: true,
     });
     state.activeUnitId = 'k1';
     state.turnPlayerId = 'h';
@@ -412,14 +357,10 @@ describe('CUT-2026-11-01c proof AC-5 ballad/sac/two-centaurs', () => {
       targetId: 'k2',
     });
     expect(ok.ok).toBe(true);
-    expect(k2.alive).toBe(true);
-    expect(k2.health).toBeLessThanOrEqual(k2.maxHp);
-
-    // Запрет: жертва с sacrificedSelf не цель.
-    const blocked = listPilotAbilities(state, k2).find((a) => a.slot === 5)!;
-    // k1 мёртв с sacrificedSelf — не в legalTargetIds второго.
-    expect(k1.sacrificedSelf).toBe(true);
-    expect(blocked.legalTargetIds).not.toContain('k1');
+    expect(k1.lvl).toBe(2);
+    expect(k1.health).toBe(160);
+    expect(k1.health).toBeLessThanOrEqual(k1.maxHp);
+    expect(state.graveyard).toHaveLength(0);
   });
 });
 
@@ -627,11 +568,16 @@ describe('CUT-2026-11-01c proof AC-7 GW', () => {
     grantEffect(gw, 'LIFE_THREAD', 2);
     for (const kind of ['melee', 'ranged', 'magic'] as const) {
       foe.health = 5000;
-      const dealt = dealDamage(gw, foe, {
-        kind,
-        forceHit: true,
-        source: kind === 'magic' ? 'FIRE' : undefined,
-      }, state);
+      const dealt = dealDamage(
+        gw,
+        foe,
+        {
+          kind,
+          forceHit: true,
+          source: kind === 'magic' ? 'FIRE' : undefined,
+        },
+        state
+      );
       expect(dealt).toBeGreaterThan(0);
     }
   });
@@ -652,7 +598,6 @@ describe('CUT-2026-11-01c proof AC-8 devour/prayer persist', () => {
         ['B', hero('B', { health: 500, armor: 20 })],
       ]),
     });
-    const draco = state.units.find((u) => u.id === 'p1')!;
     const foe = state.units.find((u) => u.id === 'e1')!;
     foe.armor = 20;
     grantEffect(foe, 'MARKED', 2);

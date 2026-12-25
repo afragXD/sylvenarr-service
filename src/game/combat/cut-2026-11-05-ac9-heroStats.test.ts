@@ -44,7 +44,10 @@ describe('CUT-2026-11-05 AC-9 heroStats sync', () => {
                 mana: seed.mana,
                 maxMana: seed.mana,
                 gold: seed.gold,
-                size: seed.code === 'Titan' || seed.code === 'DemonLord' || seed.code === 'Dracolich' ? 2 : 1,
+                size:
+                  seed.code === 'Titan' || seed.code === 'DemonLord' || seed.code === 'Dracolich'
+                    ? 2
+                    : 1,
               },
             ],
             [

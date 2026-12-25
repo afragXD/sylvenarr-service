@@ -127,10 +127,7 @@ const HANDLERS: Record<number, (ctx: ItemUsageContext) => ItemUsageOutcome> = {
   },
   935: (ctx) => {
     ctx.target.lives += 2;
-    log(
-      ctx,
-      'Ознакомившись с учением пророка Изатиса, вы получили две дополнительные жизни.',
-    );
+    log(ctx, 'Ознакомившись с учением пророка Изатиса, вы получили две дополнительные жизни.');
     return done();
   },
 };

@@ -76,7 +76,9 @@ describe('Archlich evolution keeps the original master', () => {
 
     const second = evolve(state, caster, zombie!.id);
     expect(second.status).toBe('done');
-    const skeleton = state.units.find((unit) => unit.alive && unit.heroClassCode === 'SkeletonChampion');
+    const skeleton = state.units.find(
+      (unit) => unit.alive && unit.heroClassCode === 'SkeletonChampion'
+    );
     expect(skeleton).toBeTruthy();
     expect(skeleton!.summonerId).toBe(owner.id);
     expect(skeleton!.lvl).toBe(caster.lvl);

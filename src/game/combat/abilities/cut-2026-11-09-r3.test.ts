@@ -2,11 +2,11 @@ import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 
 import { buildFairShop } from '../../economy/fair';
 import { getItem } from '../../items/catalog';
+import { PERK_BY_ID } from '../../perks/catalog';
 import { grantEffect, hasEffect } from '../effects';
 import { setEffectState } from '../effects/context';
 import { applyAction, createBattleState } from '../engine';
 import { levelUpUnit } from '../level';
-import { PERK_BY_ID } from '../../perks/catalog';
 import type { BattleState, BattleUnit, HeroClassStats } from '../types';
 import { abbessAbilities } from './abbess';
 import { demonLordAbilities } from './demon-lord';
@@ -42,9 +42,15 @@ const rules = {
 };
 
 function makeState(
-  picks: Array<{ id: string; playerId: string; heroClassCode: string; row: 0 | 1; pickOrder: number }>,
+  picks: Array<{
+    id: string;
+    playerId: string;
+    heroClassCode: string;
+    row: 0 | 1;
+    pickOrder: number;
+  }>,
   heroes: Map<string, HeroClassStats>,
-  extraRules: Partial<typeof rules> = {},
+  extraRules: Partial<typeof rules> = {}
 ): BattleState {
   return createBattleState({
     matchId: 'r3',
@@ -75,23 +81,23 @@ describe('CUT-2026-11-09 r3 AC-1 re-cast invisibility + REFLECTION', () => {
         { id: 'p1', playerId: 'h', heroClassCode: 'Detective', row: 0, pickOrder: 1 },
         { id: 'p2', playerId: 'g', heroClassCode: 'B', row: 0, pickOrder: 1 },
       ],
-      heroes,
+      heroes
     );
     const det = unit(state, 'p1');
     state.activeUnitId = 'p1';
     state.turnPlayerId = 'h';
-    expect(
-      applyAction(state, { playerId: 'h', unitId: 'p1', action: 'ability', slot: 3 }).ok,
-    ).toBe(true);
+    expect(applyAction(state, { playerId: 'h', unitId: 'p1', action: 'ability', slot: 3 }).ok).toBe(
+      true
+    );
     expect(hasEffect(det, 'INVISIBLE')).toBe(true);
     const chargesAfterFirst = det.ultaCharges;
 
     state.activeUnitId = 'p1';
     state.turnPlayerId = 'h';
     state.doneIds = state.doneIds.filter((id) => id !== 'p1');
-    expect(
-      applyAction(state, { playerId: 'h', unitId: 'p1', action: 'ability', slot: 3 }).ok,
-    ).toBe(true);
+    expect(applyAction(state, { playerId: 'h', unitId: 'p1', action: 'ability', slot: 3 }).ok).toBe(
+      true
+    );
     expect(hasEffect(det, 'INVISIBLE')).toBe(true);
     expect(det.ultaCharges).toBe(chargesAfterFirst - 1);
   });
@@ -108,7 +114,7 @@ describe('CUT-2026-11-09 r3 AC-1 re-cast invisibility + REFLECTION', () => {
         { id: 'vis', playerId: 'g', heroClassCode: 'Vis', row: 0, pickOrder: 1 },
         { id: 'hid', playerId: 'g', heroClassCode: 'Hid', row: 0, pickOrder: 2 },
       ],
-      heroes,
+      heroes
     );
     setEffectState(state);
     const bearer = unit(state, 'a');
@@ -142,14 +148,14 @@ describe('CUT-2026-11-09 r3 AC-14 psychic shock morale', () => {
           { id: 'a', playerId: 'h', heroClassCode: 'Incub', row: 0, pickOrder: 1 },
           { id: 't', playerId: 'g', heroClassCode: entry.code, row: 0, pickOrder: 1 },
         ],
-        heroes,
+        heroes
       );
       const target = unit(state, 't');
       target.morale = entry.morale;
       target.resists = {};
       const hp = target.health;
       expect(incubAbilities.apply(state, unit(state, 'a'), { slot: 1, targetId: 't' }).status).toBe(
-        'done',
+        'done'
       );
       expect(hp - target.health).toBe(Math.round(100 * entry.expectedMult));
     }
@@ -172,7 +178,7 @@ describe('CUT-2026-11-09 r3 AC-17 fair shop quotas', () => {
         { id: 'f', playerId: 'g', heroClassCode: 'Foe', row: 0, pickOrder: 1 },
       ],
       heroes,
-      { shopSize: 8 },
+      { shopSize: 8 }
     );
     const categories = new Set<number>();
     for (const live of state.units) {
@@ -228,7 +234,7 @@ describe('CUT-2026-11-09 r3 AC-23 Demiurge mana regen', () => {
         { id: 'm', playerId: 'h', heroClassCode: 'Demiurge', row: 0, pickOrder: 1 },
         { id: 'f', playerId: 'g', heroClassCode: 'B', row: 0, pickOrder: 1 },
       ],
-      heroes,
+      heroes
     );
     const mage = unit(state, 'm');
     const gains: number[] = [];
@@ -259,7 +265,7 @@ describe('CUT-2026-11-09 r3 AC-22 weakness clamp list', () => {
         { id: 'm', playerId: 'h', heroClassCode: 'Demiurge', row: 0, pickOrder: 1 },
         { id: 'f', playerId: 'g', heroClassCode: 'B', row: 0, pickOrder: 1 },
       ],
-      heroes,
+      heroes
     );
     const mage = unit(state, 'm');
     mage.damage = 0;
@@ -295,13 +301,13 @@ describe('CUT-2026-11-09 r3 range extremes AC-4/5', () => {
         { id: 'ally', playerId: 'h', heroClassCode: 'Ally', row: 1, pickOrder: 2 },
         { id: 'f', playerId: 'g', heroClassCode: 'Foe', row: 0, pickOrder: 1 },
       ],
-      heroes,
+      heroes
     );
     unit(loState, 'ally').health = 20;
     randomSpy = spyOn(Math, 'random').mockReturnValue(0);
-    expect(abbessAbilities.apply(loState, unit(loState, 'a'), { slot: 2, targetId: 'ally' }).status).toBe(
-      'done',
-    );
+    expect(
+      abbessAbilities.apply(loState, unit(loState, 'a'), { slot: 2, targetId: 'ally' }).status
+    ).toBe('done');
     expect(unit(loState, 'ally').health).toBe(20 + 24); // pyRound(40×0.6)
 
     randomSpy.mockRestore();
@@ -311,14 +317,14 @@ describe('CUT-2026-11-09 r3 range extremes AC-4/5', () => {
         { id: 'ally', playerId: 'h', heroClassCode: 'Ally', row: 1, pickOrder: 2 },
         { id: 'f', playerId: 'g', heroClassCode: 'Foe', row: 0, pickOrder: 1 },
       ],
-      heroes,
+      heroes
     );
     unit(hiState, 'ally').health = 20;
     // randInt(min,max) uses floor(random*(max-min+1)); 0.999… → max
     randomSpy = spyOn(Math, 'random').mockReturnValue(0.999999);
-    expect(abbessAbilities.apply(hiState, unit(hiState, 'a'), { slot: 2, targetId: 'ally' }).status).toBe(
-      'done',
-    );
+    expect(
+      abbessAbilities.apply(hiState, unit(hiState, 'a'), { slot: 2, targetId: 'ally' }).status
+    ).toBe('done');
     expect(unit(hiState, 'ally').health).toBe(20 + 34); // pyRound(40×0.85)
   });
 
@@ -333,7 +339,7 @@ describe('CUT-2026-11-09 r3 range extremes AC-4/5', () => {
           { id: 'a', playerId: 'h', heroClassCode: 'DemonLord', row: 0, pickOrder: 1 },
           { id: 'open', playerId: 'g', heroClassCode: 'B', row: 0, pickOrder: 1 },
         ],
-        heroes,
+        heroes
       );
 
     const lo = mk();

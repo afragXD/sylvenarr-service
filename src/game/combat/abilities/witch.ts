@@ -111,29 +111,21 @@ export const witchAbilities: AbilityHandler = {
         if (!target) {
           return { status: 'reject', message: 'Цель не найдена' };
         }
-        const fire = (label: string) => {
-          const damage = dealDamage(
-            actor,
-            target,
-            { kind: 'ranged', damageMult: 1, armorIgnore: 0.2, source: 'ARROWS' },
-            state
+        const damage = dealDamage(
+          actor,
+          target,
+          { kind: 'ranged', damageMult: 1, armorIgnore: 0.2, source: 'ARROWS' },
+          state
+        );
+        if (damage === 0) {
+          state.log.push(`${actor.displayName}: Револьвер — промах.`);
+        } else {
+          state.log.push(
+            `${actor.displayName} стреляет в ${target.displayName} ${formatLastLogDamage(damage)}.`
           );
-          if (damage === 0) {
-            state.log.push(`${actor.displayName}: ${label} — промах.`);
-          } else {
-            state.log.push(
-              `${actor.displayName} стреляет в ${target.displayName} ${formatLastLogDamage(damage)}.`
-            );
-            markDeadIfNeeded(state, target);
-          }
-          actor.gun -= 1;
-        };
-        fire('Револьвер');
-        // AM: lvl>8 && 75%; при actor.lvl=5 — 25% proxy «двойного выстрела»
-        if (actor.gun > 0 && target.alive && randInt(1, 100) <= 25) {
-          fire('Второй выстрел');
-          actor.morale += 5;
+          markDeadIfNeeded(state, target);
         }
+        actor.gun -= 1;
         return { status: 'done' };
       }
       const target = meleeOrAll(state, actor, false).find((unit) => unit.id === input.targetId);

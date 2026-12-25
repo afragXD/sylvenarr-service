@@ -269,7 +269,7 @@ describe('Master Bot AI', () => {
     expect(action!.action).toBe('defend');
   });
 
-  test('Пироман не тратит Смолу гномов (слот 4) на чистого мага/хилера без физического оружия', () => {
+  test('Оракул не тратит Знамение Галлеана (слот 3) на чистого мага/хилера без физического оружия', () => {
     const catalog = loadHeroCatalog();
     const rules = resolveBattleRules();
     const picks = buildDraftPicks({
@@ -280,28 +280,28 @@ describe('Master Bot AI', () => {
         { heroClassCode: 'Dracolich', row: 1 },
       ],
       guest: [
-        { heroClassCode: 'Pyro', row: 1 },
+        { heroClassCode: 'Oracle', row: 1 },
         { heroClassCode: 'Patriarch', row: 1 },
       ],
       catalog,
     });
     const state = createBattleState({
-      matchId: 'pyro-no-enchant-mage-test',
+      matchId: 'oracle-no-enchant-mage-test',
       hostPlayerId: 'human',
       guestPlayerId: 'bot',
       picks,
       heroes: catalog,
       rules,
     });
-    const pyro = state.units.find((u) => u.heroClassCode === 'Pyro')!;
+    const oracle = state.units.find((u) => u.heroClassCode === 'Oracle')!;
     const patriarch = state.units.find((u) => u.heroClassCode === 'Patriarch')!;
-    state.activeUnitId = pyro.id;
+    state.activeUnitId = oracle.id;
     state.turnPlayerId = 'bot';
 
     const action = chooseBotAction(state, 'master', { botPlayerId: 'bot' });
     expect(action).not.toBeNull();
     const wastedEnchant =
-      action!.action === 'ability' && action!.slot === 4 && action!.targetId === patriarch.id;
+      action!.action === 'ability' && action!.slot === 3 && action!.targetId === patriarch.id;
     expect(wastedEnchant).toBe(false);
   });
 

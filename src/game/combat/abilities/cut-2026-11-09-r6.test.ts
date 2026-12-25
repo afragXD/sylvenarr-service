@@ -1,18 +1,12 @@
 import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 
-import { dealDamage } from '../damage';
-import {
-  grantEffect,
-  hasEffect,
-  tickEffectsOnTurnEnd,
-  tickEffectsOnTurnStart,
-} from '../effects';
+import { grantEffect, hasEffect, tickEffectsOnTurnStart } from '../effects';
 import { applyAction, createBattleState } from '../engine';
 import { levelUpUnit } from '../level';
-import { chargeHintFor, stepsUntilCharge } from './charge-hints';
 import type { BattleState, BattleUnit, HeroClassStats } from '../types';
 import { abbessAbilities } from './abbess';
 import { archlichAbilities } from './archlich';
+import { chargeHintFor, stepsUntilCharge } from './charge-hints';
 import { demonLordAbilities } from './demon-lord';
 import { knightAbilities } from './knight';
 import { titanAbilities } from './titan';
@@ -31,7 +25,8 @@ const hero = (code: string, overrides: Partial<HeroClassStats> = {}): HeroClassS
   mana: 40,
   maxMana: 40,
   gold: 400,
-  size: code === 'DemonLord' || code === 'Titan' || code === 'Archlich' || code === 'Dracolich' ? 2 : 1,
+  size:
+    code === 'DemonLord' || code === 'Titan' || code === 'Archlich' || code === 'Dracolich' ? 2 : 1,
   ...overrides,
 });
 
@@ -46,8 +41,14 @@ const rules = {
 };
 
 function makeState(
-  picks: Array<{ id: string; playerId: string; heroClassCode: string; row: 0 | 1; pickOrder: number }>,
-  heroes: Map<string, HeroClassStats>,
+  picks: Array<{
+    id: string;
+    playerId: string;
+    heroClassCode: string;
+    row: 0 | 1;
+    pickOrder: number;
+  }>,
+  heroes: Map<string, HeroClassStats>
 ): BattleState {
   return createBattleState({
     matchId: 'r6',
@@ -122,7 +123,7 @@ describe('CUT-2026-11-09 r6: срок через applyAction(wait)', () => {
           ['Detective', hero('Detective', { initiative: 99 })],
           ['Abbess', hero('Abbess', { initiative: 50, mana: 30, maxMana: 30 })],
           ['Knight', hero('Knight', { initiative: 1 })],
-        ]),
+        ])
       );
       const det = unit(state, 'det');
       const abb = unit(state, 'abb');
@@ -195,7 +196,7 @@ describe('CUT-2026-11-09 r6: срок через applyAction(wait)', () => {
             ['Knight', hero('Knight', { initiative: 80 })],
             ['Detective', hero('Detective', { initiative: 40 })],
             ['B', hero('B', { initiative: 1 })],
-          ]),
+          ])
         );
         const knight = unit(state, 'k');
         const ally = unit(state, 'ally');
@@ -204,7 +205,7 @@ describe('CUT-2026-11-09 r6: срок через applyAction(wait)', () => {
         if (mode === 'A') {
           advanceUntil(state, 'k');
           expect(knightAbilities.apply(state, knight, { slot: 3, targetId: 'ally' }).status).toBe(
-            'done',
+            'done'
           );
           expect(effectRounds(ally, 'BLESSED')).toBe(2);
           // Носитель баффа — ally: ждёт и закрывает 2 раунда
@@ -223,7 +224,7 @@ describe('CUT-2026-11-09 r6: срок через applyAction(wait)', () => {
           wait(state, 'ally', 'h');
           advanceUntil(state, 'k');
           expect(knightAbilities.apply(state, knight, { slot: 3, targetId: 'ally' }).status).toBe(
-            'done',
+            'done'
           );
           expect(effectRounds(ally, 'BLESSED')).toBe(2);
           advanceUntil(state, 'ally');
@@ -237,7 +238,7 @@ describe('CUT-2026-11-09 r6: срок через applyAction(wait)', () => {
         } else {
           advanceUntil(state, 'k');
           expect(knightAbilities.apply(state, knight, { slot: 3, targetId: 'ally' }).status).toBe(
-            'done',
+            'done'
           );
           for (let i = 0; i < 2; i += 1) {
             advanceUntil(state, 'ally');
@@ -269,7 +270,7 @@ describe('CUT-2026-11-09 r6: срок через applyAction(wait)', () => {
             ['Knight', hero('Knight', { initiative: 90, armor: 100, health: 800 })],
             ['Detective', hero('Detective', { initiative: 40 })],
             ['B', hero('B', { initiative: 1 })],
-          ]),
+          ])
         );
         const carrier = unit(state, 'c');
         carrier.armor = 100;
@@ -323,7 +324,7 @@ describe('CUT-2026-11-09 r6: срок через applyAction(wait)', () => {
         ['Knight', hero('Knight', { initiative: 99 })],
         ['Abbess', hero('Abbess', { initiative: 50, mana: 30, maxMana: 30 })],
         ['B', hero('B', { initiative: 1 })],
-      ]),
+      ])
     );
     const carrier = unit(state, 'c');
     const abb = unit(state, 'ally');
@@ -362,7 +363,7 @@ describe('CUT-2026-11-09 r6 AC-4 abbess floor', () => {
         ['Titan', hero('Titan', { initiative: 99, mana: 40, maxMana: 40 })],
         ['Abbess', hero('Abbess', { initiative: 50, mana: 40, maxMana: 40 })],
         ['Knight', hero('Knight', { initiative: 1, health: 200 })],
-      ]),
+      ])
     );
     const foe = unit(state, 'f');
     foe.initialMaxHp = 200;
@@ -377,16 +378,16 @@ describe('CUT-2026-11-09 r6 AC-4 abbess floor', () => {
       if (i % 2 === 0) {
         unit(state, 't').mana = 40;
         unit(state, 't').abilityCds = {};
-        expect(titanAbilities.apply(state, unit(state, 't'), { slot: 1, targetId: 'f' }).status).toBe(
-          'done',
-        );
+        expect(
+          titanAbilities.apply(state, unit(state, 't'), { slot: 1, targetId: 'f' }).status
+        ).toBe('done');
       } else {
         unit(state, 'a').mana = 40;
         unit(state, 'a').abilityCds = {};
         foe.resists = {};
-        expect(abbessAbilities.apply(state, unit(state, 'a'), { slot: 4, targetId: 'f' }).status).toBe(
-          'done',
-        );
+        expect(
+          abbessAbilities.apply(state, unit(state, 'a'), { slot: 4, targetId: 'f' }).status
+        ).toBe('done');
       }
       expect(foe.maxHp).toBeGreaterThanOrEqual(floor);
     }
@@ -423,7 +424,7 @@ describe('CUT-2026-11-09 r6 AC-5 DemonLord numbers', () => {
         ['DemonLord', hero('DemonLord', { initiative: 99, health: 400 })],
         ['Knight', hero('Knight', { damage: 30 })],
         ['B', hero('B')],
-      ]),
+      ])
     );
     const demon = unit(state, 'd');
     demon.maxHp = 400;
@@ -445,7 +446,7 @@ describe('CUT-2026-11-09 r6 AC-5 DemonLord numbers', () => {
       new Map([
         ['DemonLord', hero('DemonLord', { health: 228 })],
         ['B', hero('B')],
-      ]),
+      ])
     );
     const demon = unit(state, 'd');
     demon.maxHp = 228;
@@ -467,7 +468,7 @@ describe('CUT-2026-11-09 r6 AC-5 DemonLord numbers', () => {
       new Map([
         ['DemonLord', hero('DemonLord', { initiative: 99, mana: 20, maxMana: 20 })],
         ['B', hero('B', { dodge: 400 })],
-      ]),
+      ])
     );
     const demon = unit(state, 'd');
     demon.lvl = 6;
@@ -489,7 +490,7 @@ describe('CUT-2026-11-09 r6 AC-5 DemonLord numbers', () => {
         ['DemonLord', hero('DemonLord', { initiative: 99, damage: 20, accuracy: 100, luck: 0 })],
         ['Front', hero('Front', { health: 500, armor: 0, dodge: 0 })],
         ['Back', hero('Back', { health: 500, armor: 0, dodge: 0 })],
-      ]),
+      ])
     );
     unit(state, 'f0').column = 0;
     unit(state, 'f1').column = 0;
@@ -527,10 +528,13 @@ describe('CUT-2026-11-09 r6 AC-5 DemonLord numbers', () => {
         { id: 'b', playerId: 'g', heroClassCode: 'B', row: 0, pickOrder: 2 },
       ],
       new Map([
-        ['DemonLord', hero('DemonLord', { initiative: 99, damage: 200, accuracy: 100, luck: 0, health: 400 })],
+        [
+          'DemonLord',
+          hero('DemonLord', { initiative: 99, damage: 200, accuracy: 100, luck: 0, health: 400 }),
+        ],
         ['A', hero('A', { health: 30, armor: 0, dodge: 0 })],
         ['B', hero('B', { health: 30, armor: 0, dodge: 0 })],
-      ]),
+      ])
     );
     const demon = unit(state, 'd');
     demon.health = 100;
@@ -563,13 +567,13 @@ describe('CUT-2026-11-09 r6 AC-6 / AC-21 Titan Marauder', () => {
       new Map([
         ['Titan', hero('Titan', { initiative: 99, mana: 20, maxMana: 20, damage: 80 })],
         ['B', hero('B', { health: 20, armor: 0, dodge: 0 })],
-      ]),
+      ])
     );
     const titan = unit(state, 't');
     titan.ultaCharges = 0;
-    expect(titanAbilities.listAbilities(state, titan).find((a) => a.slot === 5)?.disabledReason).toMatch(
-      /Нет зарядов/,
-    );
+    expect(
+      titanAbilities.listAbilities(state, titan).find((a) => a.slot === 5)?.disabledReason
+    ).toMatch(/Нет зарядов/);
     expect(titanAbilities.apply(state, titan, { slot: 1, targetId: 'f' }).status).toBe('done');
     expect(unit(state, 'f').alive).toBe(false);
     expect(titan.ultaCharges).toBe(1);
@@ -588,7 +592,7 @@ describe('CUT-2026-11-09 r6 AC-6 / AC-21 Titan Marauder', () => {
         ['Titan', hero('Titan')],
         ['Marauder', hero('Marauder')],
         ['B', hero('B')],
-      ]),
+      ])
     );
     const titan = unit(state, 't');
     const marauder = unit(state, 'm');
@@ -625,7 +629,7 @@ describe('CUT-2026-11-09 r6 OBS charge multi-levelup', () => {
         ['Archlich', hero('Archlich', { initiative: 99, mana: 40, maxMana: 40 })],
         ['B', hero('B')],
         ['Zombie', hero('Zombie')],
-      ]),
+      ])
     );
     state.stage = 4;
     const lich = unit(state, 'lich');
@@ -662,7 +666,7 @@ describe('CUT-2026-11-09 r6 OBS charge multi-levelup', () => {
       new Map([
         ['Witch', hero('Witch')],
         ['B', hero('B')],
-      ]),
+      ])
     );
     state.stage = 5;
     const witch = unit(state, 'w');
@@ -693,7 +697,7 @@ describe('CUT-2026-11-09 r6 AC-24 Patriarch sanctum levels', () => {
         ['Abbess', hero('Abbess', { initiative: 99, mana: 40, maxMana: 40 })],
         ['Patriarch', hero('Patriarch', { initiative: 1 })],
         ['B', hero('B')],
-      ]),
+      ])
     );
     const abb = unit(state, 'a');
     const pat = unit(state, 'p');

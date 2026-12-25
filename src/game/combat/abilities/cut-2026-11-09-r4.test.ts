@@ -12,11 +12,11 @@ import {
 import { createBattleState } from '../engine';
 import { levelUpUnit } from '../level';
 import { normalizeUnit } from '../morale';
-import type { BattleState, BattleUnit, HeroClassStats } from '../types';
 import { unitChoiceLabel } from '../transform';
+import type { BattleState, BattleUnit, HeroClassStats } from '../types';
 import { abbessAbilities } from './abbess';
-import { demonLordAbilities } from './demon-lord';
 import { demiurgeAbilities } from './demiurge';
+import { demonLordAbilities } from './demon-lord';
 import { knightAbilities } from './knight';
 import { oracleAbilities } from './oracle';
 
@@ -49,9 +49,15 @@ const rules = {
 };
 
 function makeState(
-  picks: Array<{ id: string; playerId: string; heroClassCode: string; row: 0 | 1; pickOrder: number }>,
+  picks: Array<{
+    id: string;
+    playerId: string;
+    heroClassCode: string;
+    row: 0 | 1;
+    pickOrder: number;
+  }>,
   heroes: Map<string, HeroClassStats>,
-  extra: Partial<typeof rules> = {},
+  extra: Partial<typeof rules> = {}
 ): BattleState {
   return createBattleState({
     matchId: 'r4',
@@ -90,10 +96,10 @@ describe('CUT-2026-11-09 r4 AC-22 strength drift', () => {
           new Map([
             ['BeerElemental', hero('BeerElemental', { damage: 0 })],
             ['B', hero('B')],
-          ]),
+          ])
         ),
-        'b',
-      ),
+        'b'
+      )
     );
     beer.damage = 0;
     grantEffect(beer, 'STRENGTH', 2, -1);
@@ -115,7 +121,7 @@ describe('CUT-2026-11-09 r4 AC-20 GALL wait ticks', () => {
       new Map([
         ['A', hero('A')],
         ['Knight', hero('Knight', { armor: armorStart, health: 800 })],
-      ]),
+      ])
     );
     const knight = unit(state, 'k');
     knight.armor = armorStart;
@@ -191,7 +197,7 @@ describe('CUT-2026-11-09 r4 AC-20 GALL wait ticks', () => {
       new Map([
         ['A', hero('A')],
         ['Knight', hero('Knight', { armor: 4, health: 800 })],
-      ]),
+      ])
     );
     const knight = unit(state, 'k');
     knight.armor = 4;
@@ -231,7 +237,7 @@ describe('CUT-2026-11-09 r4 AC-13 spark 7', () => {
         { id: 'k', playerId: 'h', heroClassCode: 'Knight', row: 0, pickOrder: 2 },
         { id: 'f', playerId: 'g', heroClassCode: 'Foe', row: 0, pickOrder: 1 },
       ],
-      heroes,
+      heroes
     );
     const oracle = unit(state, 'o');
     const knight = unit(state, 'k');
@@ -267,9 +273,7 @@ describe('CUT-2026-11-09 r4 AC-7 DemonLord stun %', () => {
         { id: 'd', playerId: 'h', heroClassCode: 'DemonLord', row: 0, pickOrder: 1 },
         { id: 't', playerId: 'g', heroClassCode: 'DemonLord', row: 0, pickOrder: 1 },
       ],
-      new Map([
-        ['DemonLord', hero('DemonLord', { initiative: 99 })],
-      ]),
+      new Map([['DemonLord', hero('DemonLord', { initiative: 99 })]])
     );
     const target = unit(state, 't');
     target.resists = { STUN: { value: 25 } };
@@ -305,10 +309,10 @@ describe('CUT-2026-11-09 r4 AC-10 philosophical stone', () => {
           { id: 'f', playerId: 'g', heroClassCode: 'B', row: 0, pickOrder: 1 },
         ],
         new Map([
-          ['Demiurge', hero('Demiurge', { initiative: 99, mana: 10, maxMana: 10, lvl: 5 })],
+          ['Demiurge', hero('Demiurge', { initiative: 99, mana: 10, maxMana: 10 })],
           ['B', hero('B')],
         ]),
-        { fairEnabled },
+        { fairEnabled }
       );
       const mage = unit(state, 'm');
       mage.lvl = 5;
@@ -346,14 +350,14 @@ describe('CUT-2026-11-09 r4 AC-4 abbess chances', () => {
         { id: 'ally', playerId: 'h', heroClassCode: 'Ally', row: 0, pickOrder: 2 },
         { id: 'f', playerId: 'g', heroClassCode: 'Foe', row: 0, pickOrder: 1 },
       ],
-      heroes,
+      heroes
     );
     unit(allyState, 'a').lvl = 5;
     randomSpy = spyOn(Math, 'random').mockReturnValue(0); // 1 ≤ 55
     const allyLvl = unit(allyState, 'ally').lvl;
-    expect(abbessAbilities.apply(allyState, unit(allyState, 'a'), { slot: 4, targetId: 'ally' }).status).toBe(
-      'done',
-    );
+    expect(
+      abbessAbilities.apply(allyState, unit(allyState, 'a'), { slot: 4, targetId: 'ally' }).status
+    ).toBe('done');
     expect(unit(allyState, 'ally').lvl).toBeGreaterThan(allyLvl);
 
     randomSpy.mockRestore();
@@ -363,7 +367,7 @@ describe('CUT-2026-11-09 r4 AC-4 abbess chances', () => {
         { id: 'ally', playerId: 'h', heroClassCode: 'Ally', row: 0, pickOrder: 2 },
         { id: 'f', playerId: 'g', heroClassCode: 'Foe', row: 0, pickOrder: 1 },
       ],
-      heroes,
+      heroes
     );
     const foe = unit(foeState, 'f');
     foe.initialMaxHp = 200;
@@ -372,9 +376,9 @@ describe('CUT-2026-11-09 r4 AC-4 abbess chances', () => {
     unit(foeState, 'a').lvl = 5;
     foe.resists = {};
     randomSpy = spyOn(Math, 'random').mockReturnValue(0); // успех 63%
-    expect(abbessAbilities.apply(foeState, unit(foeState, 'a'), { slot: 4, targetId: 'f' }).status).toBe(
-      'done',
-    );
+    expect(
+      abbessAbilities.apply(foeState, unit(foeState, 'a'), { slot: 4, targetId: 'f' }).status
+    ).toBe('done');
     expect(foe.maxHp).toBe(170); // 200×0.85
     // Пол 50% initialMaxHp: ещё одно сокращение не ниже 100.
     foe.resists = {};
@@ -396,7 +400,10 @@ describe('CUT-2026-11-09 r4 AC-5 DemonLord blade/heal/spit', () => {
   test('Клинок ×2/×1; трёхглавый лечит 33% maxHp убитого; промах Плевка даёт HASTE', () => {
     // CUT-2026-11-09 AC-5
     const heroes = new Map([
-      ['DemonLord', hero('DemonLord', { initiative: 99, damage: 20, mana: 20, maxMana: 20, health: 400 })],
+      [
+        'DemonLord',
+        hero('DemonLord', { initiative: 99, damage: 20, mana: 20, maxMana: 20, health: 400 }),
+      ],
       ['Front', hero('Front', { initiative: 1, health: 30, armor: 0, dodge: 0 })],
       ['Back', hero('Back', { initiative: 1, health: 500, armor: 0, dodge: 0 })],
       ['Victim', hero('Victim', { initiative: 1, health: 15, armor: 0, dodge: 0 })],
@@ -407,12 +414,14 @@ describe('CUT-2026-11-09 r4 AC-5 DemonLord blade/heal/spit', () => {
         { id: 'f', playerId: 'g', heroClassCode: 'Front', row: 0, pickOrder: 1 },
         { id: 'b', playerId: 'g', heroClassCode: 'Back', row: 1, pickOrder: 2 },
       ],
-      heroes,
+      heroes
     );
     unit(blade, 'f').column = 0;
     unit(blade, 'b').column = 0;
     randomSpy = spyOn(Math, 'random').mockReturnValue(0.99);
-    expect(demonLordAbilities.apply(blade, unit(blade, 'd'), { slot: 2, targetId: 'f' }).status).toBe('done');
+    expect(
+      demonLordAbilities.apply(blade, unit(blade, 'd'), { slot: 2, targetId: 'f' }).status
+    ).toBe('done');
     expect(unit(blade, 'f').alive).toBe(false);
     expect(unit(blade, 'b').health).toBeLessThan(unit(blade, 'b').maxHp); // ×1
 
@@ -421,7 +430,7 @@ describe('CUT-2026-11-09 r4 AC-5 DemonLord blade/heal/spit', () => {
         { id: 'd', playerId: 'h', heroClassCode: 'DemonLord', row: 0, pickOrder: 1 },
         { id: 'v', playerId: 'g', heroClassCode: 'Victim', row: 0, pickOrder: 1 },
       ],
-      heroes,
+      heroes
     );
     const demon = unit(triple, 'd');
     demon.health = Math.floor(demon.maxHp / 2);
@@ -437,11 +446,13 @@ describe('CUT-2026-11-09 r4 AC-5 DemonLord blade/heal/spit', () => {
         { id: 'd', playerId: 'h', heroClassCode: 'DemonLord', row: 0, pickOrder: 1 },
         { id: 't', playerId: 'g', heroClassCode: 'Back', row: 0, pickOrder: 1 },
       ],
-      heroes,
+      heroes
     );
     unit(spit, 't').dodge = 400;
     randomSpy.mockReturnValue(0);
-    expect(demonLordAbilities.apply(spit, unit(spit, 'd'), { slot: 3, targetId: 't' }).status).toBe('done');
+    expect(demonLordAbilities.apply(spit, unit(spit, 'd'), { slot: 3, targetId: 't' }).status).toBe(
+      'done'
+    );
     expect(hasEffect(unit(spit, 'd'), 'HASTE')).toBe(true);
     expect(spit.log.some((line) => line.includes('промах'))).toBe(true);
   });
@@ -465,7 +476,7 @@ describe('CUT-2026-11-09 r4 AC-11 knight passive frequency', () => {
       new Map([
         ['Knight', hero('Knight', { initiative: 99, armor: 10 })],
         ['B', hero('B')],
-      ]),
+      ])
     );
     const knight = unit(state, 'k');
     knight.lvl = 5; // порог 70
@@ -493,7 +504,7 @@ describe('CUT-2026-11-09 r4 AC-19 Witch ammo', () => {
       new Map([
         ['Witch', hero('Witch', { initiative: 99, damage: 34 })],
         ['B', hero('B')],
-      ]),
+      ])
     );
     const witch = unit(state, 'w');
     witch.gun = 4;
@@ -522,7 +533,7 @@ describe('CUT-2026-11-09 r4 AC-16 unitChoiceLabel', () => {
         ['Demiurge', hero('Demiurge')],
         ['B', hero('B')],
         ['Ectoplasm', hero('Ectoplasm')],
-      ]),
+      ])
     );
     const mage = unit(state, 'm');
     mage.column = 1;

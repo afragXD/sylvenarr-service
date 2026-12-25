@@ -7,7 +7,7 @@ import { ITEM_PERK_BY_CATEGORY } from '../../perks/catalog';
 import { grantEffect, hasEffect } from '../effects';
 import { applyAction, createBattleState } from '../engine';
 import type { BattleState, BattleUnit, HeroClassStats } from '../types';
-import { PILOT_CLASS_CODES, listPilotAbilities } from './registry';
+import { listPilotAbilities, PILOT_CLASS_CODES } from './registry';
 import { alliesOf, enemiesOf } from './targets';
 
 const hero = (code: string, overrides: Partial<HeroClassStats> = {}): HeroClassStats => ({

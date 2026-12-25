@@ -54,86 +54,82 @@ export type PerkOffer = {
 export type AbilitySlot = 1 | 2 | 3 | 4 | 5;
 
 /** Психоз до конца матча (CUT-2026-11-01c AC-1). */
-export type MentalIllnessKind =
-  | 'paranoia'
-  | 'apathy'
-  | 'schizophrenia'
-  | 'degradation'
-  | 'masochism';
+export const MENTAL_ILLNESS_KINDS = [
+  'paranoia',
+  'apathy',
+  'schizophrenia',
+  'degradation',
+  'masochism',
+] as const;
 
-export type EffectId =
-  | 'GUARDED'
-  | 'STRENGTH'
-  | 'BLESSED'
-  | 'POISON'
-  | 'BURNING'
-  | 'BLEEDING'
-  | 'FATMAN'
-  | 'HAPPY'
-  | 'CHAINED'
-  | 'FEAR'
-  | 'VAMPWEAPON'
-  | 'REGENHP'
-  | 'HASTE'
-  | 'CHAMELEON'
-  | 'PETRIFIED'
-  | 'SLOW'
-  | 'STONEFLESH'
-  | 'CONTR'
-  | 'MARKED'
-  | 'DEATHSENTENCE'
-  | 'INTERFERENCE'
-  | 'SILENCE'
-  | 'IMPISH'
-  | 'DEFEND'
-  | 'POLYMORPH'
-  | 'INFECTED'
-  | 'FIRESHIELD'
-  | 'AIRSHIELD'
-  | 'LUCKY'
-  | 'FOCUSED'
-  | 'STUNNED'
-  | 'STUN_IMMUNE'
-  | 'WEAKNESS'
-  | 'UNLUCKY'
-  | 'GALL'
-  | 'SANCTUM'
-  | 'FIREDWEAPON'
-  | 'AIRWEAPON'
-  | 'MIND_WARD'
-  | 'INVISIBLE'
-  | 'INTERDICT'
-  | 'MAGIC_SHACKLES'
-  /** Патриарх: положительное лечение одного копируется второму один раз. */
-  | 'LOVE_SHACKLES'
-  | 'ENSLAVED'
-  | 'ROW_FORTIFY'
-  | 'ASHILLNESS'
-  | 'ABSOLUTEPOWER'
-  | 'BERSERK'
-  | 'IMAGINARY_HEALTH'
-  | 'IMMOLATION'
-  | 'DEATHWARD'
-  /** Скелет-чемпион: 50 % melee-урона атакующему. */
-  | 'PAIN_REFLECT'
-  /** Воин-призрак: Оковы взаимного терпения (на цели связи). */
-  | 'LIFE_FETTERS'
-  /** Воин-призрак: Жизнь на нитке (+урон за % потерянного ОЗ). */
-  | 'LIFE_THREAD'
-  /** Инкуб «Огненный хлыст»: при смерти жжёт союзников (FIRE). */
-  | 'ERUPTION'
-  /** Перенаправляет дебаффы на случайного врага без Отражения. */
-  | 'REFLECTION'
-  /** На старте хода: +мана (power). */
-  | 'REGENMANA'
-  /** На старте хода: −мана (power). */
-  | 'KILLMANA'
-  /** −точность на время эффекта. */
-  | 'DRUNK'
-  /** После попадания в ближнем бою — яд цели. */
-  | 'POISONEDWEAPON'
-  /** После попадания в ближнем бою — разрушение брони цели. */
-  | 'BREAKWEAPON';
+export type MentalIllnessKind = (typeof MENTAL_ILLNESS_KINDS)[number];
+
+export const ALL_EFFECT_IDS = [
+  'GUARDED',
+  'STRENGTH',
+  'BLESSED',
+  'POISON',
+  'BURNING',
+  'BLEEDING',
+  'FATMAN',
+  'HAPPY',
+  'CHAINED',
+  'FEAR',
+  'VAMPWEAPON',
+  'REGENHP',
+  'HASTE',
+  'CHAMELEON',
+  'PETRIFIED',
+  'SLOW',
+  'STONEFLESH',
+  'CONTR',
+  'MARKED',
+  'DEATHSENTENCE',
+  'INTERFERENCE',
+  'SILENCE',
+  'IMPISH',
+  'DEFEND',
+  'POLYMORPH',
+  'INFECTED',
+  'FIRESHIELD',
+  'AIRSHIELD',
+  'LUCKY',
+  'FOCUSED',
+  'STUNNED',
+  'STUN_IMMUNE',
+  'WEAKNESS',
+  'UNLUCKY',
+  'GALL',
+  'SANCTUM',
+  'FIREDWEAPON',
+  'AIRWEAPON',
+  'MIND_WARD',
+  'INVISIBLE',
+  'INTERDICT',
+  'MAGIC_SHACKLES',
+  'LOVE_SHACKLES',
+  'ENSLAVED',
+  'ROW_FORTIFY',
+  'ASHILLNESS',
+  'ABSOLUTEPOWER',
+  'BERSERK',
+  'IMAGINARY_HEALTH',
+  'IMMOLATION',
+  'DEATHWARD',
+  'PAIN_REFLECT',
+  'LIFE_FETTERS',
+  'LIFE_THREAD',
+  'ERUPTION',
+  'REFLECTION',
+  'REGENMANA',
+  'KILLMANA',
+  'DRUNK',
+  'POISONEDWEAPON',
+  'BREAKWEAPON',
+  'ADRENALINE',
+] as const;
+
+export type EffectId = (typeof ALL_EFFECT_IDS)[number];
 
 export type BattleEffect = {
   id: EffectId;
@@ -363,6 +359,8 @@ export type BattleUnit = {
   lastPerkHiddenLvl?: number;
   /** LOWHP_EXTRATURN: текущий ход уже «дополнительный». */
   lowHpExtraTurn?: boolean;
+  /** Гном-пироман «Адреналин»: после текущего действия юнит ходит повторно подряд. */
+  adrenalineExtraTurn?: boolean;
   /** Множитель получаемого лечения (по умолчанию 1). */
   healRate?: number;
   /** Наёмный саммон: не исчезает со смертью хозяина. */

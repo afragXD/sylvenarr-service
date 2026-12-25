@@ -6,32 +6,29 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { teamGold } from '../economy';
+import { pyRound } from './abilities/abbess';
 import { listPilotAbilities } from './abilities/registry';
 import { createSummon } from './abilities/summon';
 import { degradationSquareTargets } from './abilities/targets';
-import {
-  massDegradationBaseChance,
-  massDegradationLevelLoss,
-} from './abilities/witch';
-import { pyRound } from './abilities/abbess';
+import { massDegradationBaseChance, massDegradationLevelLoss } from './abilities/witch';
 import { dealDamage, estimateDamageRange, markDeadIfNeeded } from './damage';
+import { grantEffect, hasEffect } from './effects';
+import { applyAction, createBattleState, toBattleSummary } from './engine';
+import { levelUpUnit } from './level';
+import { applyClassLevelUp } from './levelup';
 import {
   addMentalIllness,
   applyIllnessTurnStart,
   applyMasochismRoundStart,
   applyMaxMoraleReward,
-  maybePunishLowMorale,
   maxMorale,
+  maybePunishLowMorale,
 } from './morale';
-import { grantEffect, hasEffect } from './effects';
-import { applyAction, createBattleState, toBattleSummary } from './engine';
-import { levelUpUnit } from './level';
-import { applyClassLevelUp } from './levelup';
 import { setWard } from './resists';
 import { ROW_BACK } from './settings';
+import { battleApiJson, withSeed } from './test/seededRandom';
 import { applyCatalogStats } from './transform';
 import type { BattleState, HeroClassStats } from './types';
-import { battleApiJson, withSeed } from './test/seededRandom';
 
 const SEED = 20261101;
 const RUNS_DIR = join(import.meta.dir, 'fixtures', 'runs');
@@ -94,7 +91,11 @@ function writeRun(fixtureId: string, result: Record<string, unknown>) {
     ranAt: RUN_AT,
     result,
   };
-  writeFileSync(join(RUNS_DIR, `${fixtureId}.json`), `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+  writeFileSync(
+    join(RUNS_DIR, `${fixtureId}.json`),
+    `${JSON.stringify(payload, null, 2)}\n`,
+    'utf8'
+  );
   console.log(`ok ${fixtureId}`);
 }
 
@@ -103,7 +104,7 @@ function duel(
   guestCode = 'B',
   hostOver: Partial<HeroClassStats> = {},
   guestOver: Partial<HeroClassStats> = {},
-  matchId = 'ac1',
+  matchId = 'ac1'
 ) {
   return createBattleState({
     matchId,
@@ -719,7 +720,7 @@ const runners: Record<string, () => Record<string, unknown>> = {
       foe,
       ally,
       { kind: 'melee', damageMult: 1, armorIgnore: 1, forceHit: true },
-      state,
+      state
     );
     const missHp = foe.health;
     foe.accuracy = 0;
@@ -759,7 +760,7 @@ const runners: Record<string, () => Record<string, unknown>> = {
       a,
       b,
       { kind: 'melee', damageMult: 1, armorIgnore: 1, forceHit: true },
-      state,
+      state
     );
     return snap(state, {
       dealt,
@@ -906,7 +907,7 @@ const runners: Record<string, () => Record<string, unknown>> = {
         heroClassCode: 'Zombie',
         displayName: 'Zombie',
         forbiddenResurrect: false,
-      },
+      }
     );
     state.activeUnitId = 'p1';
     state.turnPlayerId = 'h';
@@ -917,7 +918,11 @@ const runners: Record<string, () => Record<string, unknown>> = {
       slot: 4,
       targetId: 'a1',
     });
-    return snap(state, { firstOk: first.ok, a1Alive: a1.alive, prompt: state.prompt ?? null });
+    return snap(state, {
+      firstOk: first.ok,
+      a1Alive: a1.alive,
+      prompt: state.pendingPrompt ?? null,
+    });
   },
 
   'ac8-necro1'() {
@@ -1169,7 +1174,7 @@ const runners: Record<string, () => Record<string, unknown>> = {
       primaryLoss: massDegradationLevelLoss(10, true),
       otherLoss: massDegradationLevelLoss(10, false),
       levels: Object.fromEntries(
-        ['f0', 'f1', 'b0', 'b1'].map((id) => [id, state.units.find((u) => u.id === id)!.lvl]),
+        ['f0', 'f1', 'b0', 'b1'].map((id) => [id, state.units.find((u) => u.id === id)!.lvl])
       ),
     });
   },
@@ -1384,8 +1389,7 @@ const runners: Record<string, () => Record<string, unknown>> = {
     const foe = state.units.find((u) => u.id === 'e1')!;
     foe.maxHp = 100;
     foe.health = 32;
-    const bonus =
-      foe.maxHp > 0 && foe.health < foe.maxHp * 0.33 ? 14 + 5 : 0;
+    const bonus = foe.maxHp > 0 && foe.health < foe.maxHp * 0.33 ? 14 + 5 : 0;
     return snap(state, { hp: foe.health, maxHp: foe.maxHp, finishingBonusAtL5: bonus });
   },
 
@@ -1406,8 +1410,7 @@ const runners: Record<string, () => Record<string, unknown>> = {
     const foe = state.units.find((u) => u.id === 'e1')!;
     foe.maxHp = 100;
     foe.health = 33;
-    const bonus =
-      foe.maxHp > 0 && foe.health < foe.maxHp * 0.33 ? 14 + 5 : 0;
+    const bonus = foe.maxHp > 0 && foe.health < foe.maxHp * 0.33 ? 14 + 5 : 0;
     return snap(state, { hp: foe.health, maxHp: foe.maxHp, finishingBonusAtL5: bonus });
   },
 
@@ -1587,13 +1590,14 @@ for (const id of ids) {
         fixtureId: id,
         seed: SEED,
         log: (result.log as string[]) ?? [],
-        units: (result.units as Array<{
-          id: string;
-          heroClassCode: string;
-          health: number;
-          maxHp: number;
-          alive: boolean;
-        }>) ?? [],
+        units:
+          (result.units as Array<{
+            id: string;
+            heroClassCode: string;
+            health: number;
+            maxHp: number;
+            alive: boolean;
+          }>) ?? [],
         teamGold: result.teamGold as [number, number] | undefined,
       });
       writeRun(id, { ...result, apiJson: JSON.parse(api) });

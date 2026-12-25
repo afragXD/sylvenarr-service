@@ -68,10 +68,11 @@ const LEGACY_STATS_DICT: Record<
   },
   Detective: {
     displayName: 'Детектив',
+    // CUT-2026-12-23: иниц. 44→48.
     health: 180,
     damage: 30,
     armor: 0,
-    initiative: 44,
+    initiative: 48,
     dodge: 15,
     luck: 10,
     morale: 5,
@@ -329,9 +330,9 @@ const LEGACY_STATS_DICT: Record<
   },
   Pyro: {
     displayName: 'Гном-пироман',
-    // CUT-2026-12-18: ОЗ 220→230, сила 18→23.
+    // CUT-2026-12-18: ОЗ 220→230, сила 18→23; CUT-2026-12-23: урон 5→20.
     health: 230,
-    damage: 5,
+    damage: 20,
     armor: 10,
     initiative: 41,
     dodge: 7,

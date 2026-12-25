@@ -11,12 +11,17 @@ import { unholyDamageMult } from '../races';
 import { rollSrcChance, setWard } from '../resists';
 import { ROW_BACK, ROW_FRONT } from '../settings';
 import type { AbilityInfo, AbilitySlot, BattleState, BattleUnit } from '../types';
-import { meleeOrAll, meleeTargets, moveToOtherRow } from './targets';
+import { enemiesInColumn, meleeOrAll, meleeTargets, moveToOtherRow } from './targets';
 import type { AbilityHandler, AbilityOutcome } from './types';
 
 /** Святое копьё: рывок в передний ряд, затем удар по правилам ближнего боя. */
 function holySpearTargets(state: BattleState, actor: BattleUnit): BattleUnit[] {
-  return meleeTargets(state, { ...actor, row: ROW_FRONT });
+  const virtualActor: BattleUnit = { ...actor, row: ROW_FRONT };
+  const virtualState: BattleState = {
+    ...state,
+    units: state.units.map((unit) => (unit.id === actor.id ? virtualActor : unit)),
+  };
+  return meleeTargets(virtualState, virtualActor);
 }
 
 function abilityMeta(state: BattleState, actor: BattleUnit, slot: AbilitySlot): AbilityInfo {
@@ -187,20 +192,28 @@ export const paladinAbilities: AbilityHandler = {
       }
       actor.row = ROW_FRONT;
       grantEffect(actor, 'HASTE', 2, 20);
-      const damage = dealDamage(
-        actor,
-        target,
-        { kind: 'melee', damageMult: unholyDamageMult(target), armorIgnore: 0, source: 'HOLY' },
-        state
-      );
-      if (damage === 0) {
-        state.log.push(`${actor.displayName}: святое копьё — промах.`);
-      } else {
-        const vsUnholy = unholyDamageMult(target) > 1;
-        state.log.push(
-          `${actor.displayName} вырывается вперёд копьём по ${target.displayName} ${formatLastLogDamage(damage)}${vsUnholy ? ' (+25% по нечестивым)' : ''}.`
+      const column = enemiesInColumn(state, actor, target);
+      const strikeTargets = [target, ...column.filter((unit) => unit.id !== target.id)];
+      for (const enemy of strikeTargets) {
+        if (!actor.alive || !enemy.alive) {
+          continue;
+        }
+        const mult = unholyDamageMult(enemy);
+        const damage = dealDamage(
+          actor,
+          enemy,
+          { kind: 'melee', damageMult: mult, armorIgnore: 0, source: 'HOLY' },
+          state
         );
-        markDeadIfNeeded(state, target);
+        if (damage === 0) {
+          state.log.push(`${actor.displayName}: святое копьё — промах по ${enemy.displayName}.`);
+        } else {
+          const vsUnholy = mult > 1;
+          state.log.push(
+            `${actor.displayName} вырывается вперёд копьём по ${enemy.displayName} ${formatLastLogDamage(damage)}${vsUnholy ? ' (+25% по нечестивым)' : ''}.`
+          );
+          markDeadIfNeeded(state, enemy);
+        }
       }
       return { status: 'done' };
     }

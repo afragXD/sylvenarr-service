@@ -1,7 +1,7 @@
 import { addTeamGold, economyOn, teamGold } from '../economy';
 import { getItem } from '../items/catalog';
 import { removeItem, teamInventory } from '../items/inventory';
-import { firstActionAttackKind } from './abilities/primary-attack';
+import { firstActionAttackKind, primaryAttackKindOrNull } from './abilities/primary-attack';
 import { alliesOf } from './abilities/targets';
 import { dealDamage, formatLastLogDamage, markDeadIfNeeded, randInt } from './damage';
 import { formatLogDamage } from './damageSources';
@@ -90,9 +90,13 @@ function isMoraleImmune(unit: BattleUnit): boolean {
 }
 
 function isMageUnit(state: BattleState, unit: BattleUnit): boolean {
-  const kind = firstActionAttackKind(state, unit);
-  // Маг = основная атака магическая; иначе воин (ближняя/дальняя).
-  return kind === 'magic';
+  const kind = primaryAttackKindOrNull(state, unit);
+  if (kind !== null) {
+    // Маг/заклинатель = первый атакующий слот магический (вкл. BeerElemental, Angel, EvilTree).
+    return kind === 'magic';
+  }
+  // Саппорты без атакующих слотов (Oracle, Mermaid, Specter): маг, если СМ выше физ. атаки.
+  return unit.power > unit.damage;
 }
 
 function pickLowestHpAlly(allies: BattleUnit[]): BattleUnit {
