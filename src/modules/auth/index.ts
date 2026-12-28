@@ -130,7 +130,7 @@ export const authController = new Elysia({ prefix: '/auth', tags: ['Auth'] })
         const profile = await adapter.exchangeCode(query.code);
         const player = await AuthService.upsertOAuthPlayer(adapter.id, profile);
         cookie[PLAYER_COOKIE_NAME]!.set({
-          value: player.id,
+          value: signPlayerSession(player.id),
           ...sessionCookieOptions,
         });
         return redirect(AuthService.successRedirectUrl());

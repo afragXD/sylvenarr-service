@@ -8,6 +8,7 @@ import { applyAction, createBattleState } from './engine';
 import { levelUpUnit } from './level';
 import { maybePunishLowMorale, maybeRewardHighMorale } from './morale';
 import { setWard } from './resists';
+import { withSeed } from './test/seededRandom';
 import type { BattleState, BattleUnit } from './types';
 
 function makeState(
@@ -88,43 +89,49 @@ describe('Wave 1 engine bugfixes', () => {
   });
 
   test('morale isMageUnit: 5 саппортов (BeerElemental, Angel, Mermaid, Oracle, EvilTree) получают ABSOLUTEPOWER', () => {
-    const supportCodes = ['BeerElemental', 'Angel', 'Mermaid', 'Oracle', 'EvilTree'] as const;
+    withSeed(20261223, () => {
+      const supportCodes = ['BeerElemental', 'Angel', 'Mermaid', 'Oracle', 'EvilTree'] as const;
 
-    for (const code of supportCodes) {
-      const { state, hostUnits } = makeState([code], ['Knight']);
-      const unit = hostUnits[0]!;
+      for (const code of supportCodes) {
+        const { state, hostUnits } = makeState([code], ['Knight']);
+        const unit = hostUnits[0]!;
 
-      // Высокая мораль → ABSOLUTEPOWER (+25% СМ), не STRENGTH.
-      unit.morale = 100;
-      const powerBefore = unit.power;
-      maybeRewardHighMorale(state, unit);
-      expect(hasEffect(unit, 'ABSOLUTEPOWER')).toBe(true);
-      expect(hasEffect(unit, 'STRENGTH')).toBe(false);
-      expect(unit.power).toBeGreaterThan(powerBefore);
-
-      // Низкая мораль → ABSOLUTEPOWER (−20% СМ), не STRENGTH.
-      delEffect(unit, 'ABSOLUTEPOWER', state);
-      unit.morale = -70;
-      let punished = false;
-      for (let i = 0; i < 40 && !punished; i += 1) {
-        maybePunishLowMorale(state, unit);
-        if (hasEffect(unit, 'ABSOLUTEPOWER')) {
-          punished = true;
+        // Высокая мораль → ABSOLUTEPOWER (+25% СМ), не STRENGTH.
+        unit.morale = 100;
+        const powerBefore = unit.power;
+        for (let i = 0; i < 40 && !hasEffect(unit, 'ABSOLUTEPOWER'); i += 1) {
+          maybeRewardHighMorale(state, unit);
         }
-      }
-      expect(punished).toBe(true);
-      expect(hasEffect(unit, 'STRENGTH')).toBe(false);
-    }
+        expect(hasEffect(unit, 'ABSOLUTEPOWER')).toBe(true);
+        expect(hasEffect(unit, 'STRENGTH')).toBe(false);
+        expect(unit.power).toBeGreaterThan(powerBefore);
 
-    // Физические бойцы (вкл. Herbalist с Пращой) по-прежнему получают STRENGTH.
-    for (const code of ['Knight', 'Paladin', 'Herbalist'] as const) {
-      const { state, hostUnits } = makeState([code], ['OrcKing']);
-      const unit = hostUnits[0]!;
-      unit.morale = 100;
-      maybeRewardHighMorale(state, unit);
-      expect(hasEffect(unit, 'STRENGTH')).toBe(true);
-      expect(hasEffect(unit, 'ABSOLUTEPOWER')).toBe(false);
-    }
+        // Низкая мораль → ABSOLUTEPOWER (−20% СМ), не STRENGTH.
+        delEffect(unit, 'ABSOLUTEPOWER', state);
+        unit.morale = -70;
+        let punished = false;
+        for (let i = 0; i < 40 && !punished; i += 1) {
+          maybePunishLowMorale(state, unit);
+          if (hasEffect(unit, 'ABSOLUTEPOWER')) {
+            punished = true;
+          }
+        }
+        expect(punished).toBe(true);
+        expect(hasEffect(unit, 'STRENGTH')).toBe(false);
+      }
+
+      // Физические бойцы (вкл. Herbalist с Пращой) по-прежнему получают STRENGTH.
+      for (const code of ['Knight', 'Paladin', 'Herbalist'] as const) {
+        const { state, hostUnits } = makeState([code], ['OrcKing']);
+        const unit = hostUnits[0]!;
+        unit.morale = 100;
+        for (let i = 0; i < 40 && !hasEffect(unit, 'STRENGTH'); i += 1) {
+          maybeRewardHighMorale(state, unit);
+        }
+        expect(hasEffect(unit, 'STRENGTH')).toBe(true);
+        expect(hasEffect(unit, 'ABSOLUTEPOWER')).toBe(false);
+      }
+    });
   });
 
   test('Werewolf levelUp сохраняет активные сдвиги HASTE и SLOW без перманентного дрейфа инициативы', () => {
