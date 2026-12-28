@@ -31,6 +31,7 @@ export abstract class AppService {
       status: 'ok',
       timestamp: new Date().toISOString(),
       version: process.version || 'unknown',
+      bunVersion: Bun.version || 'unknown',
       commit,
       uptime: uptimeFormatted,
       database: {

@@ -5,6 +5,7 @@ export namespace AppModel {
     status: t.Literal('ok'),
     timestamp: t.String(),
     version: t.String(),
+    bunVersion: t.String(),
     /** SHA коммита сервиса (GIT_SHA / COMMIT_SHA / SOURCE_VERSION). */
     commit: t.String(),
     uptime: t.String(),

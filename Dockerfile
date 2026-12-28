@@ -1,5 +1,5 @@
 # Многостадийная сборка для компиляции в двоичный файл
-FROM oven/bun:1 AS build
+FROM oven/bun:1.3.14 AS build
 
 WORKDIR /app
 
@@ -27,7 +27,7 @@ RUN bun build \
     src/index.ts
 
 # Финальный минимальный образ
-FROM oven/bun:1-slim
+FROM oven/bun:1.3.14-slim
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends webp \
