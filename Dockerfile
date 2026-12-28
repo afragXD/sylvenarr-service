@@ -17,10 +17,9 @@ ARG GIT_SHA=unknown
 ENV GIT_SHA=$GIT_SHA
 ENV NODE_ENV=production
 
-# Компиляция в двоичный файл с оптимизациями
-# --minify используется поскольку проект не использует OpenTelemetry
-RUN bun build \
-    --compile \
+# AOT-компиляция в нативный двоичный файл с удалением неиспользуемых API рантайма
+RUN bun compile \
+    --trim \
     --minify-whitespace \
     --minify-syntax \
     --outfile server \
