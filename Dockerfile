@@ -1,11 +1,11 @@
 # Многостадийная сборка для компиляции в двоичный файл
-FROM oven/bun:1.3.14 AS build
+FROM oven/bun:1.5.0 AS build
 
 WORKDIR /app
 
 # Кеширование установки зависимостей
 COPY package.json bun.lock ./
-RUN bun install
+RUN bun install --frozen-lockfile
 
 # Копирование исходного кода
 COPY . .
@@ -27,7 +27,7 @@ RUN bun build \
     src/index.ts
 
 # Финальный минимальный образ
-FROM oven/bun:1.3.14-slim
+FROM oven/bun:1.5.0-slim
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends webp \
