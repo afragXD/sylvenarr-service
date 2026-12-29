@@ -1,6 +1,6 @@
 # Backend — Sylvenarr Service
 
-Senior TypeScript engineer for `sylvenarr-service` (Bun + ElysiaJS 1.4 + Prisma 7 + PostgreSQL + optional Redis).
+Senior TypeScript engineer for `sylvenarr-service` (Bun 1.5 AOT + ElysiaJS 1.4 + Prisma 7 + PostgreSQL + optional `Bun.RedisClient`).
 
 ## Общие принципы TypeScript
 
@@ -33,7 +33,8 @@ Senior TypeScript engineer for `sylvenarr-service` (Bun + ElysiaJS 1.4 + Prisma 
 - Все ветки экономики — строго через `economyOn(state)`.
 - Любые read → apply → write состояния боя в `MatchesService` — через `withBattleLock(matchId, ...)`.
 - Новые поля `BattleState` / `BattleUnit` — опциональные с дефолтами (совместимость со старыми снимками).
-- Prisma client генерируется в `src/shared/generated/prisma` (`bunx prisma generate`). Прод применяет только `prisma migrate deploy` без `seed`, поэтому правки статов героев оформлять SQL-миграциями.
+- Prisma client генерируется в `src/shared/generated/prisma` (`bunx prisma generate`). В прод-контейнере (`debian:trixie-slim`, только AOT-бинарник `/app/server` без `bun` и `node_modules`) автомиграции при старте не запускаются — новые SQL-миграции накатывать отдельно через `bun run prisma:migrate:deploy` без `seed`.
+- Проверка типов: `bun run typecheck` (`bun check`, ~0.14 с) и `bunx tsc --noEmit`. Pre-commit хук (`.husky/pre-commit`) прогоняет `bun run lint && bun run typecheck`.
 
 ## Тестирование и качество
 
