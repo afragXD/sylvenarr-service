@@ -301,36 +301,40 @@ export abstract class MatchesService {
           const state = await store.get(row.id);
           stage = state?.stage ?? null;
         }
+        const fightingStartedAt = row.fightingStartedAt?.toISOString() ?? null;
+        const createdAt = row.createdAt.toISOString();
+        const sortTime = Date.parse(fightingStartedAt ?? createdAt);
         return {
-          id: row.id,
-          status: row.status as 'drafting' | 'fighting',
-          host: row.host,
-          guest: row.guest,
-          stage,
-          spectatorCount: getSpectatorCount(row.id),
-          rules: rulesOf(row),
-          fightingStartedAt: row.fightingStartedAt?.toISOString() ?? null,
-          createdAt: row.createdAt.toISOString(),
-          tournamentContext: mapTournamentContext(row.tournamentGame),
+          sortTime,
+          item: {
+            id: row.id,
+            status: row.status as 'drafting' | 'fighting',
+            host: row.host,
+            guest: row.guest,
+            stage,
+            spectatorCount: getSpectatorCount(row.id),
+            rules: rulesOf(row),
+            fightingStartedAt,
+            createdAt,
+            tournamentContext: mapTournamentContext(row.tournamentGame),
+          },
         };
       })
     );
 
     items.sort((a, b) => {
       const tourneyDiff =
-        Number(Boolean(b.tournamentContext)) - Number(Boolean(a.tournamentContext));
+        Number(Boolean(b.item.tournamentContext)) - Number(Boolean(a.item.tournamentContext));
       if (tourneyDiff !== 0) {
         return tourneyDiff;
       }
-      if (b.spectatorCount !== a.spectatorCount) {
-        return b.spectatorCount - a.spectatorCount;
+      if (b.item.spectatorCount !== a.item.spectatorCount) {
+        return b.item.spectatorCount - a.item.spectatorCount;
       }
-      const aTime = Date.parse(a.fightingStartedAt ?? a.createdAt);
-      const bTime = Date.parse(b.fightingStartedAt ?? b.createdAt);
-      return bTime - aTime;
+      return b.sortTime - a.sortTime;
     });
 
-    return items.slice(0, limit);
+    return items.slice(0, limit).map((entry) => entry.item);
   }
 
   /**

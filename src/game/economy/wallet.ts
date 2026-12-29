@@ -78,6 +78,8 @@ export function migrateLegacyTeamGold(state: BattleState): void {
     teamsOf(state);
   }
   for (const unit of units) {
-    delete unit.gold;
+    if (unit.gold !== undefined) {
+      unit.gold = undefined;
+    }
   }
 }

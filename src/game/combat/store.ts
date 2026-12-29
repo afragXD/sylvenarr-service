@@ -1,8 +1,10 @@
-import Redis from 'ioredis';
+import { RedisClient } from 'bun';
 
 import { config } from '../../config';
 import { migrateLegacyTeamGold } from '../economy';
 import type { BattleState } from './types';
+
+const BATTLE_TTL_SECONDS = 60 * 60 * 6;
 
 export interface BattleStore {
   get(matchId: string): Promise<BattleState | null>;
@@ -34,10 +36,10 @@ class MemoryBattleStore implements BattleStore {
 }
 
 class RedisBattleStore implements BattleStore {
-  private readonly redis: Redis;
+  private readonly redis: RedisClient;
 
   constructor(redisUrl: string) {
-    this.redis = new Redis(redisUrl, { maxRetriesPerRequest: 2, lazyConnect: true });
+    this.redis = new RedisClient(redisUrl, { maxRetries: 2 });
   }
 
   private key(matchId: string): string {
@@ -45,24 +47,20 @@ class RedisBattleStore implements BattleStore {
   }
 
   async get(matchId: string): Promise<BattleState | null> {
-    if (this.redis.status !== 'ready') {
-      await this.redis.connect();
-    }
     const raw = await this.redis.get(this.key(matchId));
     return raw ? normalizeBattleState(JSON.parse(raw) as BattleState) : null;
   }
 
   async set(state: BattleState): Promise<void> {
-    if (this.redis.status !== 'ready') {
-      await this.redis.connect();
-    }
-    await this.redis.set(this.key(state.matchId), JSON.stringify(state), 'EX', 60 * 60 * 6);
+    await this.redis.send('SET', [
+      this.key(state.matchId),
+      JSON.stringify(state),
+      'EX',
+      String(BATTLE_TTL_SECONDS),
+    ]);
   }
 
   async delete(matchId: string): Promise<void> {
-    if (this.redis.status !== 'ready') {
-      await this.redis.connect();
-    }
     await this.redis.del(this.key(matchId));
   }
 }

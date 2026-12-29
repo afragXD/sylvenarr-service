@@ -1,5 +1,5 @@
+import { resolve, sep } from 'node:path';
 import { cors } from '@elysiajs/cors';
-import { staticPlugin } from '@elysiajs/static';
 import { swagger } from '@elysiajs/swagger';
 import { Elysia } from 'elysia';
 import { config } from './config';
@@ -43,13 +43,25 @@ export const app = new Elysia({
       credentials: true,
     })
   )
-  .use(
-    staticPlugin({
-      assets: 'static/public',
-      prefix: '/static',
-      alwaysStatic: true,
-    })
-  )
+  .get('/static/*', async ({ params, set }) => {
+    if (!isDev) {
+      set.status = 404;
+      return 'Not Found';
+    }
+    const relPath = params['*'];
+    const publicRoot = resolve(config.STATIC_ROOT, 'public');
+    const targetPath = resolve(publicRoot, relPath);
+    if (!targetPath.startsWith(`${publicRoot}${sep}`)) {
+      set.status = 403;
+      return 'Forbidden';
+    }
+    const file = Bun.file(targetPath);
+    if (!(await file.exists())) {
+      set.status = 404;
+      return 'Not Found';
+    }
+    return file;
+  })
   .use(appController)
   .use(authController)
   .use(heroesController)

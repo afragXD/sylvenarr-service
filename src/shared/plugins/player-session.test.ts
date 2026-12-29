@@ -24,7 +24,7 @@ describe('playerSessionPlugin in production minified Elysia bundle', () => {
       entrypoints: [join(import.meta.dir, './player-session.ts')],
       target: 'bun',
       minify: { whitespace: true, syntax: true },
-      external: ['pg', '@prisma/adapter-pg', 'ioredis'],
+      external: ['pg', '@prisma/adapter-pg'],
     });
     expect(built.success).toBe(true);
 
