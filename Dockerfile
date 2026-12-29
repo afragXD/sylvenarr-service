@@ -5,7 +5,7 @@ WORKDIR /app
 
 # Кеширование установки зависимостей
 COPY package.json bun.lock ./
-RUN bun install --frozen-lockfile
+RUN bun install --frozen-lockfile --network-concurrency=8
 
 # Копирование исходного кода
 COPY . .
