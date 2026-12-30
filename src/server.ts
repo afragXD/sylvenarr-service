@@ -18,7 +18,7 @@ import { tournamentsController } from './modules/tournaments';
 import { tournamentsWsController } from './modules/tournaments/ws';
 import { isDev } from './utils/isDev';
 
-export const app = new Elysia({
+const baseApp = new Elysia({
   aot: !isDev,
   precompile: !isDev,
   strictPath: true,
@@ -33,8 +33,13 @@ export const app = new Elysia({
     httpOnly: true,
     path: '/',
   },
-})
-  .use(swagger())
+});
+
+if (isDev) {
+  baseApp.use(swagger());
+}
+
+export const app = baseApp
   .use(
     cors({
       origin: [config.FRONTEND_URL, config.LOCAL_FRONTEND_URL, config.LOCAL_FRONTEND_URL2],

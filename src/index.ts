@@ -6,6 +6,17 @@ import {
 import { app } from './server';
 import { prisma } from './shared/db/index';
 
+if (process.argv.includes('--healthcheck')) {
+  try {
+    const res = await fetch(`http://127.0.0.1:${config.PORT}/healthcheck`, {
+      signal: AbortSignal.timeout(3000),
+    });
+    process.exit(res.ok ? 0 : 1);
+  } catch {
+    process.exit(1);
+  }
+}
+
 const signals = ['SIGINT', 'SIGTERM'];
 
 for (const signal of signals) {

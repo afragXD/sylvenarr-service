@@ -34,6 +34,7 @@ Senior TypeScript engineer for `sylvenarr-service` (Bun 1.5 AOT + ElysiaJS 1.4 +
 - Любые read → apply → write состояния боя в `MatchesService` — через `withBattleLock(matchId, ...)`.
 - Новые поля `BattleState` / `BattleUnit` — опциональные с дефолтами (совместимость со старыми снимками).
 - Prisma client генерируется в `src/shared/generated/prisma` (`bunx prisma generate`). В прод-контейнере (`debian:trixie-slim`, только AOT-бинарник `/app/server` без `bun` и `node_modules`) автомиграции при старте не запускаются — новые SQL-миграции накатывать отдельно через `bun run prisma:migrate:deploy` без `seed`.
+- Внешний порт PostgreSQL (`5432`) в прод Dokploy закрыт (`externalPort: null`), БД доступна только внутри `dokploy-network` (`sylvenarr-pg-rssk57:5432`). Для наката прод-миграций использовать SSH-туннель к IP контейнера `sylvenarr-pg-rssk57` (`ssh -N -L 15432:<PG_CONTAINER_IP>:5432 <user>@<vps>`) и `DATABASE_URL="postgresql://...@127.0.0.1:15432/sylvenarr" bun run prisma:migrate:deploy` (подробно — в `README.md`, раздел `Migrations`).
 - Проверка типов: `bun run typecheck` (`bun check`, ~0.14 с) и `bunx tsc --noEmit`. Pre-commit хук (`.husky/pre-commit`) прогоняет `bun run lint && bun run typecheck`.
 
 ## Тестирование и качество
