@@ -31,7 +31,9 @@ FROM debian:trixie-slim
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates webp \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd -r -g 1001 app \
+    && useradd -r -u 1001 -g app -s /usr/sbin/nologin app
 
 WORKDIR /app
 
@@ -45,7 +47,10 @@ COPY --from=build /app/GIT_SHA /app/GIT_SHA
 # Сцены новостей на volume кладутся руками / через POST /admin/news/upload.
 COPY --from=build /app/static /app/static-seed
 COPY docker-entrypoint.sh /app/docker-entrypoint.sh
-RUN chmod +x /app/docker-entrypoint.sh
+RUN chmod +x /app/docker-entrypoint.sh \
+    && chown -R app:app /app
+
+USER app
 
 CMD ["/app/docker-entrypoint.sh"]
 
